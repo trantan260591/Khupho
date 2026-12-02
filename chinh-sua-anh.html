@@ -19,7 +19,7 @@
     --err: #b3261e;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --bg: #11161c;
       --card: #1a2129;
       --text: #e6ebf0;
@@ -31,6 +31,18 @@
       --ok: #5cc08a;
       --err: #f08a80;
     }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11161c;
+    --card: #1a2129;
+    --text: #e6ebf0;
+    --muted: #9aa7b4;
+    --line: #2b3540;
+    --accent: #5a9be6;
+    --accent-text: #0b1420;
+    --soft: #1d2a38;
+    --ok: #5cc08a;
+    --err: #f08a80;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -403,15 +415,26 @@ function enhance(d, w, h, p) {
   }
 }
 `;
-const worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' })));
 const pending = new Map();
 let jobId = 0;
-worker.onmessage = (e) => { const cb = pending.get(e.data.id); pending.delete(e.data.id); cb && cb(e.data.buffer); };
+let worker = null;
+try {
+  worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' })));
+  worker.onmessage = (e) => { const cb = pending.get(e.data.id); pending.delete(e.data.id); cb && cb(e.data.buffer); };
+  worker.onerror = () => { worker = null; };
+} catch (_) { worker = null; }
+// Dự phòng khi trình duyệt không cho chạy Web Worker: xử lý ngay trên trang
+const enhanceInline = new Function('self', workerSrc + '; return enhance;')({});
 function runWorker(imgData, params) {
   return new Promise((resolve) => {
     const id = ++jobId;
     const copy = new Uint8ClampedArray(imgData.data); // giữ bản gốc để chỉnh lại
-    pending.set(id, (buf) => resolve(new ImageData(new Uint8ClampedArray(buf), imgData.width, imgData.height)));
+    const done = (buf) => resolve(new ImageData(new Uint8ClampedArray(buf), imgData.width, imgData.height));
+    if (!worker) {
+      setTimeout(() => { enhanceInline(copy, imgData.width, imgData.height, params); done(copy.buffer); }, 30);
+      return;
+    }
+    pending.set(id, done);
     worker.postMessage({ id, width: imgData.width, height: imgData.height, buffer: copy.buffer, p: params }, [copy.buffer]);
   });
 }
@@ -544,7 +567,8 @@ async function processItem(it) {
   it.el.querySelector('.info').innerHTML =
     `<b>${it.name}</b><br>${out.width}×${out.height} px · ${fmtSize(afterBlob.size)} (gốc ${fmtSize(it.file.size)})`;
   it.el.querySelectorAll('.actions button, .actions a').forEach((b) => b.removeAttribute('disabled'));
-  const dl = it.el.querySelector('a.dl'); dl.href = it.afterUrl; dl.download = it.name;
+  const dl = it.el.querySelector('a.dl');
+  if (!downloadsApi) { dl.href = it.afterUrl; dl.download = it.name; }
   busy.hidden = true;
 }
 
@@ -603,6 +627,7 @@ function refreshToolbar() {
 
 /* ==================== Chia sẻ / tải về ==================== */
 function canShareFiles() {
+  if (window.claude) return false; // khung xem của Claude không hỗ trợ chia sẻ
   try {
     return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] }));
   } catch (_) { return false; }
@@ -614,11 +639,35 @@ async function shareBlobs(list) {
 $('shareAll').addEventListener('click', () => {
   shareBlobs(items.filter((i) => i.blob).map((i) => ({ blob: i.blob, name: i.name })));
 });
+// Khi mở qua link Claude: dùng hộp thoại lưu tệp của Claude (cách tải thường bị chặn ở đó)
+let downloadsApi = null;
+if (window.claude && window.claude.use) {
+  window.claude.use('downloads').then((d) => { downloadsApi = d; }).catch(() => {});
+}
+async function saveItem(it) {
+  if (!it.blob) return;
+  if (downloadsApi) {
+    try { await downloadsApi.save({ filename: it.name, data: it.blob }); }
+    catch (e) {
+      if (e && e.code === 'rate_limited') { await new Promise((r) => setTimeout(r, 1500)); return saveItem(it); }
+      if (e && e.code !== 'declined') it.el.querySelector('.info').append(' — Không lưu được ở đây, hãy mở trang trên trình duyệt.');
+    }
+    return;
+  }
+  const a = document.createElement('a'); a.href = it.afterUrl; a.download = it.name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$('list').addEventListener('click', (e) => {
+  const dl = e.target.closest('a.dl');
+  if (!dl || !downloadsApi) return;
+  e.preventDefault();
+  const it = items.find((i) => i.el.contains(dl));
+  if (it) saveItem(it);
+});
 $('dlAll').addEventListener('click', async () => {
   for (const it of items) {
-    if (!it.afterUrl) continue;
-    const a = document.createElement('a'); a.href = it.afterUrl; a.download = it.name;
-    document.body.appendChild(a); a.click(); a.remove();
+    if (!it.blob) continue;
+    await saveItem(it);
     await new Promise((r) => setTimeout(r, 400));
   }
 });
