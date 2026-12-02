@@ -166,6 +166,7 @@ select{width:100%;background:var(--panel2);border:1px solid var(--line);border-r
       <option value="3000" selected>3000 px (in ảnh, lưu trữ)</option>
       <option value="2048">2048 px (Facebook, Zalo nét nhất)</option>
       <option value="1080">1080 px (Instagram)</option>
+      <option value="x2">Phóng to ×2 (cho ảnh nhỏ, tối đa 4096 px)</option>
     </select>
   </div>
   <div class="sl"><div class="sl-top"><label for="exQ">Chất lượng JPEG</label><span class="val" id="exQv"></span></div>
@@ -286,6 +287,8 @@ function hueVec(deg) {
 /* Phong cách màu (mô phỏng các dòng phim / profile máy ảnh) */
 var LOOKS = {
   none:    null,
+  /* hồ sơ màu kiểu máy ảnh: tương phản trung tông nhẹ + màu đầy đặn hơn, vùng sáng hơi ấm */
+  pro:     { sat: 1.07, con: 0.12, hi: [0.006, 0.003, -0.006] },
   vivid:   { sat: 1.16, con: 0.14 },
   warm:    { sat: 0.94, con: -0.04, fade: 0.035, sh: [-0.012, 0.006, 0.02], hi: [0.04, 0.016, -0.025] },
   classic: { sat: 0.8, con: 0.2, fade: 0.03, sh: [-0.025, 0.006, 0.025], hi: [0.025, 0.012, -0.02] },
@@ -549,13 +552,13 @@ function analyze(d, w, h, nd, nw, nh) {
   var sev = Math.pow(2, ev), after = function (q) { return enc(Math.min(4, dec(q) * sev)); };
   var p99 = after(pct(0.99)), p995 = after(pct(0.995)), p005 = after(pct(0.005));
   var hiFrac = frac(0.9, 1), loFrac = frac(0, 0.12);
-  var highlights = -clamp(10 + hiFrac * 350 + (p99 > 0.97 ? 20 : 0), 0, 75);
+  var highlights = -clamp(18 + hiFrac * 350 + (p99 > 0.97 ? 20 : 0), 0, 75);
   var shadows = clamp(8 + loFrac * 220, 5, 50) * (1 - 0.45 * lowKey);
   var whites = clamp((0.985 - p995) / 0.2 * 100 * 0.55, -30, 35);
   var blacks = clamp(-(p005 - 0.015) / 0.08 * 100 * 0.55, -40, 25);
   var contrast = clamp((0.23 - std) * 160, -10, 25);
   var mc = chroma / tot;
-  var vibrance = clamp((0.3 - mc) * 110, 6, 30), saturation = mc < 0.12 ? 4 : 0;
+  var vibrance = clamp((0.3 - mc) * 110 + 4, 10, 32), saturation = mc < 0.12 ? 4 : 0;
   var acc2 = 0, dc = 0; for (k = 0; k < 256; k++) { acc2 += dark[k]; if (acc2 >= tot * 0.01) { dc = k / 255; break; } }
   var dehaze = dc > 0.1 ? clamp((dc - 0.08) * 220, 0, 35) : 0;
   var clarity = clamp(10 + (0.22 - std) * 60, 5, 22), texture = 10;
@@ -606,15 +609,15 @@ const defaults = () => {
 const clone = (p) => JSON.parse(JSON.stringify(p));
 
 const LOOKS = [
-  ['none', 'Tự nhiên'], ['vivid', 'Rực rỡ'], ['warm', 'Phim ấm'], ['classic', 'Phim cổ điển'], ['cine', 'Điện ảnh'],
+  ['none', 'Tự nhiên'], ['pro', 'Máy ảnh chuẩn'], ['vivid', 'Rực rỡ'], ['warm', 'Phim ấm'], ['classic', 'Phim cổ điển'], ['cine', 'Điện ảnh'],
   ['soft', 'Nhẹ nhàng'], ['golden', 'Nắng vàng'], ['clean', 'Trong trẻo'], ['bw', 'Trắng đen'], ['bwhigh', 'Trắng đen mạnh'],
 ];
 const SCENES = [
-  ['auto', 'Tự động', {}],
-  ['portrait', 'Chân dung', { texture: -25, clarity: -8, sharpen: -10, vibrance: -8, temp: 4, look: 'warm', lookAmount: 45, vignette: -12 }],
-  ['landscape', 'Phong cảnh', { clarity: 12, dehaze: 10, vibrance: 15, highlights: -15, look: 'vivid', lookAmount: 50 }],
+  ['auto', 'Tự động', { look: 'pro', lookAmount: 100 }],
+  ['portrait', 'Chân dung', { texture: -22, clarity: -6, sharpen: -8, vibrance: -6, temp: 4, highlights: -8, look: 'warm', lookAmount: 40, vignette: -12, hsl: [[3, -6, 4], [2, -10, 10], [0, -5, 4], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]] }],
+  ['landscape', 'Phong cảnh', { clarity: 12, dehaze: 10, vibrance: 12, highlights: -18, shadows: 8, look: 'vivid', lookAmount: 50, hsl: [[0, 0, 0], [0, 0, 0], [-6, 0, 0], [8, -8, -4], [0, 5, -4], [-3, 10, -10], [0, 0, 0], [0, 0, 0]] }],
   ['food', 'Đồ ăn', { temp: 6, vibrance: 15, saturation: 6, texture: 12, exposure: 0.15, look: 'golden', lookAmount: 35 }],
-  ['night', 'Ban đêm', { shadows: 15, nr: 25, cnr: 20, sharpen: -15, blacks: -8, dehaze: -5 }],
+  ['night', 'Ban đêm', { shadows: 15, nr: 25, cnr: 20, sharpen: -15, blacks: -8, dehaze: -5, look: 'pro', lookAmount: 70 }],
   ['street', 'Đường phố', { clarity: 15, contrast: 10, look: 'classic', lookAmount: 70, vignette: -18, grain: 15 }],
   ['document', 'Giấy tờ', { look: 'bwhigh', lookAmount: 100, contrast: 35, whites: 45, blacks: -30, shadows: 40, sharpen: 60, clarity: 20 }],
 ];
@@ -716,9 +719,9 @@ function geom(p, bw, bh) {
   const ox = p.cropX / 100 * (W / zoom - cw) / 2, oy = p.cropY / 100 * (H / zoom - ch) / 2;
   return { cw, ch, ox, oy, a, rot };
 }
-function makeSrc(ph, maxDim, src) {
+function makeSrc(ph, maxDim, src, allowUp) {
   const g = geom(ph.p, ph.bw, ph.bh);
-  const s = maxDim ? Math.min(1, maxDim / Math.max(g.cw, g.ch)) : 1;
+  const s = maxDim ? (allowUp ? maxDim / Math.max(g.cw, g.ch) : Math.min(1, maxDim / Math.max(g.cw, g.ch))) : 1;
   const ow = Math.max(1, Math.round(g.cw * s)), oh = Math.max(1, Math.round(g.ch * s));
   const c = document.createElement('canvas'); c.width = ow; c.height = oh;
   const x = c.getContext('2d', { willReadFrequently: true });
@@ -766,8 +769,10 @@ function applyAuto(ph) {
   for (const k of AUTO_KEYS) p[k] = clampP(k, roundP(k, (ph.auto[k] || 0) * s));
   for (const k of DETAIL_KEYS) p[k] = ph.auto[k];
   const sc = SCENES.find((x) => x[0] === ph.scene) || SCENES[0];
+  p.hsl = Array.from({ length: 8 }, () => [0, 0, 0]);
   for (const [k, v] of Object.entries(sc[2])) {
     if (k === 'look') p.look = v; else if (k === 'lookAmount') p.lookAmount = v;
+    else if (k === 'hsl') p.hsl = clone(v);
     else p[k] = clampP(k, roundP(k, (DETAIL_KEYS.includes(k) || AUTO_KEYS.includes(k) ? p[k] : 0) + v));
   }
   if (!sc[2].look) { p.look = 'none'; p.lookAmount = 100; }
@@ -1101,11 +1106,14 @@ $('exSize').onchange = saveEx;
 $('exportBtn').onclick = () => { $('exProg').textContent = canShare() ? 'Trên điện thoại, chọn "Lưu hình ảnh" trong bảng chia sẻ để lưu vào thư viện ảnh.' : ''; $('exportDlg').showModal(); };
 $('exClose').onclick = () => $('exportDlg').close();
 async function renderFull(ph) {
-  const max = +$('exSize').value, g = geom(ph.p, ph.bw, ph.bh);
+  const g = geom(ph.p, ph.bw, ph.bh), up = $('exSize').value === 'x2';
+  const max = up ? Math.min(4096, Math.round(2 * Math.max(g.cw, g.ch))) : +$('exSize').value;
   const s = max ? Math.min(1, max / Math.max(g.cw, g.ch)) : 1;
   const src = s < 0.5 ? halve(ph.bmp, ph.bw, ph.bh, ph.bw * s * 1.2) : ph.bmp;
-  const img = makeSrc(ph, max, src);
-  const out = await job({ type: 'render', p: ph.p }, img);
+  const img = makeSrc(ph, max, src, up);
+  /* khi phóng to: làm nét thêm và chỉ ở đường viền để ảnh không bị mềm */
+  const p = up ? Object.assign(clone(ph.p), { sharpen: Math.min(150, ph.p.sharpen + 30), masking: Math.max(ph.p.masking, 35) }) : ph.p;
+  const out = await job({ type: 'render', p }, img);
   const c = document.createElement('canvas'); c.width = out.width; c.height = out.height; c.getContext('2d').putImageData(out, 0, 0);
   return new Promise((r) => c.toBlob(r, 'image/jpeg', $('exQ').value / 100));
 }
