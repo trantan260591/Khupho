@@ -319,6 +319,20 @@ function render(d, w, h, p) {
   var P0 = new Float32Array(n), P1 = new Float32Array(n), P2 = new Float32Array(n);
   for (i = 0, k = 0; i < n; i++, k += 4) { P0[i] = d[k] / 255; P1[i] = d[k + 1] / 255; P2[i] = d[k + 2] / 255; }
 
+  /* --- 0. Nhận vùng da theo màu (YCbCr), làm mềm biên mặt nạ --- */
+  var ss = (p.skinSmooth || 0) / 100, sb = (p.skinBright || 0) / 100, sp = (p.skinPink || 0) / 100, M = null;
+  if (ss > 0 || sb > 0 || sp > 0) {
+    M = new Float32Array(n);
+    for (i = 0; i < n; i++) {
+      var R0 = P0[i] * 255, G0 = P1[i] * 255, B0 = P2[i] * 255;
+      var Ys = 0.299 * R0 + 0.587 * G0 + 0.114 * B0;
+      var Cb = 128 - 0.1687 * R0 - 0.3313 * G0 + 0.5 * B0, Cr = 128 + 0.5 * R0 - 0.4187 * G0 - 0.0813 * B0;
+      var dd0 = ((Cb - 104) / 22) * ((Cb - 104) / 22) + ((Cr - 150) / 20) * ((Cr - 150) / 20);
+      M[i] = clamp(1.6 - dd0, 0, 1) * smooth(45, 95, Ys) * (1 - smooth(245, 255, Ys));
+    }
+    gauss(M, M, w, h, Math.max(2, Math.round(3 * sc1)), tmp);
+  }
+
   /* --- 1. Khử nhiễu (trên kênh sáng Y và kênh màu Cb/Cr) --- */
   var nr = p.nr / 100, cnr = p.cnr / 100;
   if (nr > 0 || cnr > 0) {
@@ -380,6 +394,17 @@ function render(d, w, h, p) {
   var g1 = null, g2 = null;
   if (tex !== 0) { g1 = new Float32Array(n); gauss(V, g1, w, h, Math.max(1, Math.round(0.8 * sc1)), tmp); }
   if (tex !== 0 || cla !== 0) { g2 = new Float32Array(n); gauss(V, g2, w, h, Math.max(2, Math.round(5 * sc)), tmp); }
+  /* làm mịn da: lọc giữ cạnh, chỉ ở vùng da phẳng (lông thú, tóc, chữ có kết cấu mạnh được giữ nguyên) */
+  var SM = null, TE = null;
+  if (M && ss > 0) {
+    var gcS = guidedCoef(V, w, h, Math.max(2, Math.round(5 * sc)), 0.0018, tmp);
+    SM = gcS.a; for (i = 0; i < n; i++) SM[i] = gcS.a[i] * V[i] + gcS.b[i];
+    gcS = null;
+    TE = new Float32Array(n);
+    var bl1 = new Float32Array(n); gauss(V, bl1, w, h, Math.max(1, Math.round(sc1)), tmp);
+    for (i = 0; i < n; i++) TE[i] = Math.abs(V[i] - bl1[i]);
+    bl1 = null; gauss(TE, TE, w, h, Math.max(3, Math.round(4 * sc)), tmp);
+  }
   var fg = fastGuided(V, w, h, Math.max(8, Math.round(Math.max(RW, RH) / 30)), 0.012);
   var fa = fg.a, fb = fg.b, lw = fg.lw, lh = fg.lh, ff = fg.f;
   for (y = 0; y < h; y++) {
@@ -390,10 +415,12 @@ function render(d, w, h, p) {
       var i00 = y0 * lw + x0, i01 = y0 * lw + x1, i10 = y1 * lw + x0, i11 = y1 * lw + x1;
       var A = (fa[i00] * (1 - tx) + fa[i01] * tx) * (1 - ty) + (fa[i10] * (1 - tx) + fa[i11] * tx) * ty;
       var Bc = (fb[i00] * (1 - tx) + fb[i01] * tx) * (1 - ty) + (fb[i10] * (1 - tx) + fb[i11] * tx) * ty;
-      var v = V[i], base = A * v + Bc;
+      var v = V[i], base = A * v + Bc, mk = 0;
+      if (SM) { mk = M[i] * (1 - smooth(0.006, 0.02, TE[i])); v -= ss * mk * (v - SM[i]); }
+      if (M && sb > 0) v += sb * 0.16 * M[i] * (1 - v) * smooth(0.15, 0.4, v);
       if (sh !== 0) v += sh * 0.3 * (1 - smooth(0, 0.62, base)) * smooth(0, 0.05, base);
       if (hi !== 0) v += hi * (hi < 0 ? 0.32 : 0.18) * smooth(0.35, 1.0, base);
-      if (tex !== 0) v += tex * 0.9 * (g1[i] - g2[i]);
+      if (tex !== 0) v += tex * 0.9 * (g1[i] - g2[i]) * (1 - ss * mk);
       if (cla !== 0) { var cb2 = clamp(base, 0, 1), mid = 1 - (2 * cb2 - 1) * (2 * cb2 - 1); v += cla * 0.85 * (g2[i] - base) * (0.35 + 0.65 * mid); }
       if (v > 0 && v < 1) { var cf = v * 1024, ci = cf | 0; v = CL[ci] + (CL[ci + 1] - CL[ci]) * (cf - ci); }
       v = (v - bp) / (wp - bp);
@@ -402,7 +429,7 @@ function render(d, w, h, p) {
       V[i] = v;
     }
   }
-  g1 = g2 = fg = fa = fb = null;
+  g1 = g2 = fg = fa = fb = SM = TE = null;
 
   /* --- 4. Màu sắc: độ tươi, bão hòa, HSL, phong cách, phối màu, làm tối góc --- */
   var vib = p.vibrance / 100, sat = p.saturation / 100 + Math.max(0, dz) * 0.12;
@@ -444,6 +471,19 @@ function render(d, w, h, p) {
         var co = Math.cos(th), si = Math.sin(th), cb3 = (cbh * co - crh * si) * sm, cr3 = (cbh * si + crh * co) * sm;
         Yh = Yh + lm * 0.25 * (lm > 0 ? 1 - Yh : Yh) * 2;
         r2 = Yh + cr3; b2 = Yh + cb3; g3 = (Yh - 0.299 * r2 - 0.114 * b2) / 0.587;
+      }
+      /* da hồng hào: bớt vàng, ngả hồng nhẹ, giảm bão hòa vừa phải */
+      if (M && sp > 0 && M[i] > 0.02) {
+        var mm = M[i] * sp, Ys2 = 0.299 * r2 + 0.587 * g3 + 0.114 * b2, cbs = b2 - Ys2, crs = r2 - Ys2;
+        var an2 = -0.07 * mm, ks2 = 1 - 0.42 * mm, co2 = Math.cos(an2), si2 = Math.sin(an2);
+        var cb4 = (cbs * co2 - crs * si2) * ks2, cr4 = (cbs * si2 + crs * co2) * ks2;
+        r2 = Ys2 + cr4; b2 = Ys2 + cb4; g3 = (Ys2 - 0.299 * r2 - 0.114 * b2) / 0.587;
+      }
+      if (p.curves && p.look === 'custom' && la > 0) {
+        var CV = p.curves, cr5 = clamp(r2, 0, 1) * 255, cg5 = clamp(g3, 0, 1) * 255, cb5 = clamp(b2, 0, 1) * 255;
+        var ir = Math.min(254, cr5 | 0), ig = Math.min(254, cg5 | 0), ib = Math.min(254, cb5 | 0);
+        var nr2 = CV[0][ir] + (CV[0][ir + 1] - CV[0][ir]) * (cr5 - ir), ng2 = CV[1][ig] + (CV[1][ig + 1] - CV[1][ig]) * (cg5 - ig), nb2 = CV[2][ib] + (CV[2][ib + 1] - CV[2][ib]) * (cb5 - ib);
+        r2 += (nr2 - r2) * la; g3 += (ng2 - g3) * la; b2 += (nb2 - b2) * la;
       }
       if (L && la > 0) {
         var or = r2, og = g3, ob = b2, Yl = 0.299 * r2 + 0.587 * g3 + 0.114 * b2;
@@ -610,9 +650,11 @@ const P = {
   vignette: [-100, 100, 0], grain: [0, 100, 0], lookAmount: [0, 100, 100],
   shHue: [0, 360, 215], shSat: [0, 100, 0], hiHue: [0, 360, 40], hiSat: [0, 100, 0], balance: [-100, 100, 0],
   straighten: [-15, 15, 0, 0.1], cropX: [-100, 100, 0], cropY: [-100, 100, 0],
+  skinSmooth: [0, 100, 0], skinBright: [0, 100, 0], skinPink: [0, 100, 0],
 };
 const AUTO_KEYS = ['temp', 'tint', 'exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'vibrance', 'saturation', 'dehaze', 'clarity', 'texture'];
 const DETAIL_KEYS = ['nr', 'cnr', 'sharpen', 'masking'];
+const SKIN_KEYS = ['skinSmooth', 'skinBright', 'skinPink'];
 const defaults = () => {
   const p = { look: 'none', ratio: 'orig', rot: 0, flip: false, hsl: Array.from({ length: 8 }, () => [0, 0, 0]) };
   for (const k in P) p[k] = P[k][2];
@@ -631,13 +673,19 @@ const SCENES = [
   ['food', 'Đồ ăn', { temp: 6, vibrance: 15, saturation: 6, texture: 12, exposure: 0.15, look: 'golden', lookAmount: 35 }],
   ['night', 'Ban đêm', { shadows: 15, nr: 25, cnr: 20, sharpen: -15, blacks: -8, dehaze: -5, look: 'pro', lookAmount: 70 }],
   ['street', 'Đường phố', { clarity: 15, contrast: 10, look: 'classic', lookAmount: 70, vignette: -18, grain: 15 }],
+  /* học từ cặp ảnh mẫu (tiệc sinh nhật buổi tối): trung tông sáng lên, điểm đen sâu, màu rực hơn,
+     da sáng trắng hồng và mịn, chi tiết (vải, lông, chữ) nét hơn, đỏ hơi ngả cam, nền xanh rực */
+  ['party', 'Tiệc tối – da đẹp', { temp: 10, tint: -8, whites: 10, shadows: -8, saturation: 22, texture: 8, sharpen: 30, masking: 8,
+    skinSmooth: 60, skinBright: 90, skinPink: 95, lookAmount: 100,
+    hsl: [[8, 10, -15], [0, 8, 0], [0, 0, 0], [-10, 10, 10], [-10, 10, 8], [-6, 18, 8], [0, 0, 0], [10, 5, 0]] }],
+  ['beauty', 'Làm đẹp da', { skinSmooth: 55, skinBright: 50, skinPink: 60, texture: -5, look: 'pro', lookAmount: 100 }],
   ['document', 'Giấy tờ', { look: 'bwhigh', lookAmount: 100, contrast: 35, whites: 45, blacks: -30, shadows: 40, sharpen: 60, clarity: 20 }],
 ];
 const HSL_COLORS = [['Đỏ', '#e33'], ['Cam', '#f80'], ['Vàng', '#ec2'], ['Xanh lá', '#3b4'], ['Xanh ngọc', '#2cc'], ['Xanh dương', '#36f'], ['Tím', '#93e'], ['Hồng tím', '#e3a']];
 const RATIOS = [['orig', 'Gốc'], ['1:1', '1:1'], ['4:5', '4:5'], ['3:4', '3:4'], ['2:3', '2:3'], ['16:9', '16:9'], ['9:16', '9:16']];
 
 const TABS = [
-  ['auto', 'Tự động'], ['look', 'Phong cách'], ['light', 'Ánh sáng'], ['color', 'Màu'], ['detail', 'Chi tiết'], ['fx', 'Hiệu ứng'], ['crop', 'Cắt & xoay'],
+  ['auto', 'Tự động'], ['look', 'Phong cách'], ['skin', 'Làm đẹp'], ['light', 'Ánh sáng'], ['color', 'Màu'], ['detail', 'Chi tiết'], ['fx', 'Hiệu ứng'], ['crop', 'Cắt & xoay'],
 ];
 const S = (k, label, cls) => ({ k, label, cls });
 const SLIDERS = {
@@ -649,6 +697,7 @@ const SLIDERS = {
   noise: [S('nr', 'Khử nhiễu sáng'), S('cnr', 'Khử nhiễu màu')],
   fx: [S('vignette', 'Làm tối / sáng góc'), S('grain', 'Hạt phim')],
   grade: [S('shHue', 'Màu vùng tối', 'hue'), S('shSat', 'Độ đậm vùng tối'), S('hiHue', 'Màu vùng sáng', 'hue'), S('hiSat', 'Độ đậm vùng sáng'), S('balance', 'Cân bằng tối – sáng')],
+  skin: [S('skinSmooth', 'Mịn da'), S('skinBright', 'Sáng da'), S('skinPink', 'Da trắng hồng (bớt vàng)')],
   crop: [S('straighten', 'Xoay thẳng (độ)'), S('cropX', 'Dịch khung ngang'), S('cropY', 'Dịch khung dọc')],
 };
 
@@ -788,6 +837,7 @@ function applyAuto(ph) {
   for (const k of DETAIL_KEYS) p[k] = ph.auto[k];
   const sc = SCENES.find((x) => x[0] === ph.scene) || SCENES[0];
   p.hsl = Array.from({ length: 8 }, () => [0, 0, 0]);
+  for (const k of SKIN_KEYS) p[k] = 0;
   for (const [k, v] of Object.entries(sc[2])) {
     if (k === 'look') p.look = v; else if (k === 'lookAmount') p.lookAmount = v;
     else if (k === 'hsl') p.hsl = clone(v);
@@ -1047,8 +1097,12 @@ function buildPanel() {
       <p class="note">Tự động đặt sẵn các thanh trượt ở các mục Ánh sáng, Màu, Chi tiết. Bạn có thể chỉnh tiếp từng thanh.</p>
       <div class="ai" id="aiBox" hidden><p><b>Nhờ AI chỉnh như nhiếp ảnh gia</b><br>Claude xem ảnh, nhận biết cảnh (chân dung, phong cảnh, đồ ăn…) và chọn thông số phù hợp.</p>
       <button class="btn pri" id="aiBtn">Nhờ AI chỉnh ảnh này</button><div class="out" id="aiOut"></div></div>`,
-    look: `<div class="looks" id="looks">${LOOKS.map(([id, n]) => `<button class="look" data-look="${id}"><canvas width="160" height="160"></canvas><span>${n}</span></button>`).join('')}</div>
-      <div style="margin-top:14px">${slider(S('lookAmount', 'Mức độ phong cách'))}</div>`,
+    look: `<div class="looks" id="looks">${LOOKS.map(([id, n]) => `<button class="look" data-look="${id}"><canvas width="160" height="160"></canvas><span>${n}</span></button>`).join('')}${styles.map((st, i) => `<button class="look" data-look="custom" data-ci="${i}"><canvas width="160" height="160"></canvas><span>${esc(st.name)}</span></button>`).join('')}</div>
+      <div style="margin-top:14px">${slider(S('lookAmount', 'Mức độ phong cách'))}</div>
+      <div class="ai" style="border-color:#333;background:var(--panel2)"><p><b>Học phong cách từ ảnh mẫu</b><br>Chọn một ảnh gốc và bản đã sửa của nó (từ app khác, thợ ảnh, Lightroom…). Phần mềm học cách chỉnh màu và độ sáng, rồi lưu thành phong cách riêng để dùng cho ảnh khác.</p>
+      <div class="row"><label class="btn" for="refA" id="refALbl">1. Chọn ảnh gốc</label><label class="btn" for="refB" id="refBLbl">2. Chọn ảnh đã sửa</label></div>
+      <input type="file" id="refA" accept="image/*"><input type="file" id="refB" accept="image/*">
+      <div class="out" id="learnOut"></div>${styles.length ? '<button class="btn ghost" id="clearStyles">Xóa các phong cách đã học</button>' : ''}</div>`,
     light: sliders(SLIDERS.light),
     color: `<h3>Cân bằng trắng</h3>${sliders(SLIDERS.wb)}<h3>Sắc màu</h3>${sliders(SLIDERS.pres)}
       <h3>Chỉnh theo từng màu</h3><div class="chips" id="hslChips">${HSL_COLORS.map(([n, c], i) => `<button class="chip" data-hsl="${i}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
@@ -1060,6 +1114,8 @@ function buildPanel() {
     detail: `<h3>Độ nét</h3>${sliders(SLIDERS.sharp)}<h3>Khử nhiễu</h3>${sliders(SLIDERS.noise)}<h3>Chiều sâu</h3>${sliders(SLIDERS.detail)}
       <p class="note">Kết cấu âm làm mịn da, kết cấu dương làm rõ tóc, vải, lá cây.</p>`,
     fx: sliders(SLIDERS.fx),
+    skin: `${sliders(SLIDERS.skin)}<p class="note">Phần mềm tự nhận vùng da theo màu và chỉ làm mịn chỗ da phẳng. Mắt, tóc, kính, chữ và vật có kết cấu như lông thú vẫn giữ nét.</p>
+      <p class="note">Mẹo chân dung: sang mục Cắt &amp; xoay, chọn khung 4:5 và chỉnh "Xoay thẳng" để bố cục gọn, cân như ảnh chụp chuyên nghiệp.</p>`,
     crop: `<h3>Tỉ lệ khung</h3><div class="chips" id="ratios">${RATIOS.map(([id, n]) => `<button class="chip" data-ratio="${id}">${n}</button>`).join('')}</div>
       <div class="row"><button class="btn" id="rotL">↺ Xoay trái</button><button class="btn" id="rotR">↻ Xoay phải</button><button class="btn" id="flipH">⇋ Lật ngang</button></div>
       ${sliders(SLIDERS.crop)}`,
@@ -1084,7 +1140,7 @@ function syncUI() {
   for (let j = 0; j < 3; j++) { $('h-' + j).value = e[j]; const vb = $('h-' + j).parentElement.querySelector('.val'); vb.textContent = (e[j] > 0 ? '+' : '') + e[j]; vb.classList.toggle('chg', e[j] !== 0); }
   document.querySelectorAll('[data-hsl]').forEach((b) => b.classList.toggle('on', +b.dataset.hsl === hslIdx));
   document.querySelectorAll('[data-scene]').forEach((b) => b.classList.toggle('on', b.dataset.scene === ph.scene));
-  document.querySelectorAll('[data-look]').forEach((b) => b.classList.toggle('on', b.dataset.look === p.look));
+  document.querySelectorAll('[data-look]').forEach((b) => b.classList.toggle('on', b.dataset.look === p.look && (p.look !== 'custom' || b.dataset.ci === String(p.ci))));
   document.querySelectorAll('[data-ratio]').forEach((b) => b.classList.toggle('on', b.dataset.ratio === p.ratio));
   $('s-strength').value = ph.strength; $('v-strength').textContent = ph.strength + '%';
   $('undo').disabled = !ph.undo.length; $('redo').disabled = !ph.redo.length;
@@ -1131,7 +1187,8 @@ function bindPanel() {
     else if (t.dataset.hreset) { const j = +t.dataset.hreset; commit((ph) => { ph.p.hsl[hslIdx][j] = 0; }); }
     else if (t.dataset.hsl) { hslIdx = +t.dataset.hsl; syncUI(); }
     else if (t.dataset.scene) { commit((ph) => { ph.scene = t.dataset.scene; applyAuto(ph); }); }
-    else if (t.dataset.look) { commit((ph) => { ph.p.look = t.dataset.look; }); }
+    else if (t.dataset.look) { commit((ph) => { ph.p.look = t.dataset.look; ph.p.curves = t.dataset.look === 'custom' ? styles[+t.dataset.ci].curves : null; ph.p.ci = t.dataset.ci; }); }
+    else if (t.id === 'clearStyles') { styles = []; saveStyles(); buildPanel(); syncUI(); }
     else if (t.dataset.ratio) { commit((ph) => { ph.p.ratio = t.dataset.ratio; ph.p.cropX = ph.p.cropY = 0; }); }
     else if (t.id === 'rotL') commit((ph) => { ph.p.rot = (ph.p.rot + 3) & 3; });
     else if (t.id === 'rotR') commit((ph) => { ph.p.rot = (ph.p.rot + 1) & 3; });
@@ -1154,6 +1211,68 @@ function syncAll() {
   flash('Đã áp dụng cách chỉnh của ảnh này cho ' + (photos.length - 1) + ' ảnh còn lại.');
 }
 
+/* ---------- Học phong cách từ cặp ảnh trước / sau ----------
+   Khớp phân bố (histogram) từng kênh màu của ảnh gốc với ảnh đã sửa -> 3 đường cong màu.
+   Không cần hai ảnh trùng khung (ảnh sửa có thể đã bị cắt, xoay, phóng). */
+let styles = [];
+try { styles = JSON.parse(localStorage.getItem('pheditStyles') || '[]'); } catch (_) { styles = []; }
+function saveStyles() { try { localStorage.setItem('pheditStyles', JSON.stringify(styles)); } catch (_) {} }
+const refImgs = {};
+async function smallData(file) {
+  const bmp = await decode(file), s = Math.min(1, 700 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, c.width, c.height);
+  return x.getImageData(0, 0, c.width, c.height).data;
+}
+function learnCurves(a, b) {
+  const curves = [];
+  for (let ch = 0; ch < 3; ch++) {
+    const ha = new Float64Array(256), hb = new Float64Array(256);
+    for (let i = ch; i < a.length; i += 4) ha[a[i]]++;
+    for (let i = ch; i < b.length; i += 4) hb[b[i]]++;
+    for (let v = 1; v < 256; v++) { ha[v] += ha[v - 1]; hb[v] += hb[v - 1]; }
+    const na = ha[255], nb = hb[255], cur = new Float32Array(256);
+    let j = 0;
+    for (let v = 0; v < 256; v++) {
+      const q = (ha[v] - (v ? (ha[v] - ha[v - 1]) / 2 : ha[0] / 2)) / na;
+      while (j < 255 && hb[j] / nb < q) j++;
+      const lo = j ? hb[j - 1] / nb : 0, hi = hb[j] / nb, t = hi > lo ? (q - lo) / (hi - lo) : 0;
+      cur[v] = Math.min(255, Math.max(0, j - 1 + t + 0.5)) / 255;
+    }
+    // làm mượt và giữ đơn điệu
+    const sm = new Float32Array(256);
+    for (let v = 0; v < 256; v++) { let s = 0, c = 0; for (let k = -6; k <= 6; k++) { const u = v + k; if (u >= 0 && u < 256) { s += cur[u]; c++; } } sm[v] = s / c; }
+    for (let v = 1; v < 256; v++) sm[v] = Math.max(sm[v], sm[v - 1]);
+    curves.push(Array.from(sm, (x) => Math.round(x * 1000) / 1000));
+  }
+  return curves;
+}
+async function tryLearn() {
+  if (!refImgs.a || !refImgs.b) return;
+  $('learnOut').textContent = 'Đang học cách chỉnh…';
+  try {
+    const [a, b] = await Promise.all([smallData(refImgs.a), smallData(refImgs.b)]);
+    const curves = learnCurves(a, b);
+    styles.push({ name: 'Phong cách ' + (styles.length + 1), curves }); saveStyles();
+    refImgs.a = refImgs.b = null;
+    buildPanel(); syncUI();
+    const ph = curP();
+    if (ph && ph.ready) commit((x) => { x.p.look = 'custom'; x.p.curves = curves; x.p.ci = String(styles.length - 1); x.p.lookAmount = 100; });
+    $('learnOut').textContent = 'Đã học xong và áp dụng "Phong cách ' + styles.length + '" cho ảnh này. Phong cách được lưu lại cho lần sau.';
+    renderLooks();
+  } catch (err) { $('learnOut').textContent = 'Không đọc được ảnh mẫu: ' + err.message; }
+}
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'refA' || e.target.id === 'refB') {
+    const f = e.target.files[0]; if (!f) return;
+    refImgs[e.target.id === 'refA' ? 'a' : 'b'] = f;
+    $(e.target.id + 'Lbl').classList.add('on');
+    $(e.target.id + 'Lbl').textContent = (e.target.id === 'refA' ? '1. Gốc: ' : '2. Đã sửa: ') + f.name.slice(0, 18);
+    e.target.value = '';
+    tryLearn();
+  }
+});
+
 /* ---------- Ô xem trước phong cách ---------- */
 let lookToken = 0;
 async function renderLooks() {
@@ -1163,7 +1282,7 @@ async function renderLooks() {
   const btns = document.querySelectorAll('#looks .look');
   for (const b of btns) {
     if (tok !== lookToken) return;
-    const p = Object.assign(clone(ph.p), { look: b.dataset.look, lookAmount: Math.max(60, ph.p.lookAmount) });
+    const p = Object.assign(clone(ph.p), { look: b.dataset.look, lookAmount: Math.max(60, ph.p.lookAmount), curves: b.dataset.look === 'custom' ? styles[+b.dataset.ci].curves : null });
     const out = await job({ type: 'render', p }, ph.srcTiny);
     if (tok !== lookToken) return;
     const t = document.createElement('canvas'); t.width = out.width; t.height = out.height; t.getContext('2d').putImageData(out, 0, 0);
@@ -1214,11 +1333,11 @@ async function aiEdit() {
     const img = makeSrc(Object.assign({}, ph, { p: Object.assign(defaults(), { rot: ph.p.rot, flip: ph.p.flip, ratio: ph.p.ratio, straighten: ph.p.straighten, cropX: ph.p.cropX, cropY: ph.p.cropY }) }), 1024);
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').putImageData(img, 0, 0);
     const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85));
-    const keys = AUTO_KEYS.concat(DETAIL_KEYS, ['vignette', 'grain', 'shHue', 'shSat', 'hiHue', 'hiSat']);
+    const keys = AUTO_KEYS.concat(DETAIL_KEYS, SKIN_KEYS, ['vignette', 'grain', 'shHue', 'shSat', 'hiHue', 'hiSat']);
     const ranges = keys.map((k) => `${k}: ${P[k][0]}..${P[k][1]}`).join(', ');
     const prompt = `You are a professional photo retoucher. The attached image is an unedited phone photo. Choose develop settings (Lightroom-like) that make it look like it was shot on a good camera and professionally edited: natural, true-to-life colours, correct white balance, good exposure, recovered highlights and lifted shadows, crisp but not over-sharpened, clean noise, flattering skin tones. Never over-process (no HDR look, no halos, no oversaturation).
 
-Parameters and ranges: ${ranges}. exposure is in EV stops. temp: + is warmer; tint: + is more magenta. texture: negative smooths skin. nr/cnr are luminance/colour noise reduction. masking limits sharpening to edges. vignette negative darkens corners. shHue/hiHue are split-toning hues in degrees with shSat/hiSat strength (keep small, often 0).
+Parameters and ranges: ${ranges}. exposure is in EV stops. temp: + is warmer; tint: + is more magenta. texture: negative smooths skin. skinSmooth/skinBright/skinPink (0..100) retouch only skin areas: smooth, brighten, and make skin less yellow / more pink-white (use for portraits, 0 when there are no people). nr/cnr are luminance/colour noise reduction. masking limits sharpening to edges. vignette negative darkens corners. shHue/hiHue are split-toning hues in degrees with shSat/hiSat strength (keep small, often 0).
 Available looks: ${LOOKS.map((l) => l[0]).join(', ')}. lookAmount 0..100.
 An automatic analysis suggested: ${JSON.stringify(ph.auto)} (use as a starting point; you see the image, so correct it where it is wrong).
 
