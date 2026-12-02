@@ -108,7 +108,7 @@
 <body>
 <header>
   <h1>Tự động chỉnh ảnh</h1>
-  <p>Gửi ảnh chụp từ điện thoại lên — ảnh được tự động xoay đúng chiều, cân bằng trắng, chỉnh sáng, tăng tương phản, màu sắc và độ nét. Mọi xử lý diễn ra ngay trên máy bạn, ảnh không được tải lên đâu cả.</p>
+  <p>Gửi ảnh chụp từ điện thoại lên — ảnh được tự động chỉnh như chụp bằng máy ảnh chuyên nghiệp: cân bằng trắng, phục hồi vùng tối và cháy sáng, khử nhiễu, tăng chiều sâu, màu sắc tự nhiên và sắc nét. Mọi xử lý diễn ra ngay trên máy bạn, ảnh không được tải lên đâu cả.</p>
 </header>
 
 <main>
@@ -127,7 +127,8 @@
     <div class="grid">
       <label class="field">Chế độ
         <select id="preset">
-          <option value="auto">Tự động (khuyên dùng)</option>
+          <option value="camera">Máy ảnh chuyên nghiệp (khuyên dùng)</option>
+          <option value="natural">Tự nhiên – chỉnh nhẹ nhàng</option>
           <option value="portrait">Chân dung – da mịn, ấm</option>
           <option value="landscape">Phong cảnh – màu rực</option>
           <option value="night">Thiếu sáng / buổi tối</option>
@@ -140,11 +141,23 @@
       <label class="field">Độ sáng &amp; tương phản tự động <span class="v" id="v-levels"></span>
         <input type="range" id="levels" min="0" max="100" step="5">
       </label>
+      <label class="field">Phục hồi vùng tối &amp; cháy sáng (HDR) <span class="v" id="v-hdr"></span>
+        <input type="range" id="hdr" min="0" max="100" step="5">
+      </label>
+      <label class="field">Chiều sâu / độ trong <span class="v" id="v-clarity"></span>
+        <input type="range" id="clarity" min="0" max="100" step="5">
+      </label>
       <label class="field">Màu sắc <span class="v" id="v-vibrance"></span>
         <input type="range" id="vibrance" min="0" max="100" step="5">
       </label>
       <label class="field">Độ nét <span class="v" id="v-sharpen"></span>
         <input type="range" id="sharpen" min="0" max="100" step="5">
+      </label>
+      <label class="field">Khử nhiễu (hạt sạn) <span class="v" id="v-denoise"></span>
+        <input type="range" id="denoise" min="0" max="100" step="5">
+      </label>
+      <label class="field">Viền tối ống kính <span class="v" id="v-vignette"></span>
+        <input type="range" id="vignette" min="0" max="100" step="5">
       </label>
       <label class="field">Kích thước tối đa
         <select id="maxSize">
@@ -184,100 +197,9 @@ self.onmessage = (e) => {
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
-function enhance(d, w, h, p) {
-  const n = w * h;
-  const step = Math.max(1, Math.floor(n / 400000)); // lấy mẫu để thống kê nhanh
-
-  // ---- 1. Cân bằng trắng (gray-world, bỏ qua vùng quá tối / cháy sáng) ----
-  let sr = 0, sg = 0, sb = 0, cnt = 0;
-  for (let i = 0; i < n; i += step) {
-    const k = i * 4, r = d[k], g = d[k + 1], b = d[k + 2];
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-    if (mx > 245 || mn < 12) continue;
-    sr += r; sg += g; sb += b; cnt++;
-  }
-  let gr = 1, gg = 1, gb = 1;
-  if (cnt > 100 && p.wb > 0) {
-    sr /= cnt; sg /= cnt; sb /= cnt;
-    const avg = (sr + sg + sb) / 3;
-    const s = p.wb;
-    gr = 1 + (clamp(avg / sr, 0.8, 1.25) - 1) * s;
-    gg = 1 + (clamp(avg / sg, 0.8, 1.25) - 1) * s;
-    gb = 1 + (clamp(avg / sb, 0.8, 1.25) - 1) * s;
-    if (p.warm) { gr *= 1 + 0.03 * p.warm; gb *= 1 - 0.03 * p.warm; }
-  }
-
-  // ---- 2. Histogram độ sáng sau cân bằng trắng ----
-  const hist = new Uint32Array(256);
-  let tot = 0;
-  for (let i = 0; i < n; i += step) {
-    const k = i * 4;
-    const y = 0.299 * d[k] * gr + 0.587 * d[k + 1] * gg + 0.114 * d[k + 2] * gb;
-    hist[clamp(y | 0, 0, 255)]++; tot++;
-  }
-  const pct = (q) => { let acc = 0, t = tot * q; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= t) return v; } return 255; };
-  let lo = pct(p.clipLo), hi = pct(1 - p.clipHi);
-  if (hi - lo < 40) { lo = 0; hi = 255; } // ảnh quá phẳng: không kéo giãn
-  // giới hạn mức kéo giãn để tránh hỏng ảnh
-  lo = Math.min(lo, 60); hi = Math.max(hi, 180);
-  const L = p.levels;
-  const lo2 = lo * L, hi2 = 255 - (255 - hi) * L;
-
-  // trung vị sau kéo giãn -> gamma
-  const med = pct(0.5);
-  const medN = clamp((med - lo2) / (hi2 - lo2), 0.02, 0.98);
-  let gamma = Math.log(p.target) / Math.log(medN);
-  gamma = clamp(gamma, p.gMin, p.gMax);
-  gamma = 1 + (gamma - 1) * L;
-
-  // ---- 3. Bảng tra (LUT) cho từng kênh: cân bằng trắng + levels + gamma + đường cong S ----
-  const curve = (x) => {
-    x = clamp((x - lo2) / (hi2 - lo2), 0, 1);
-    x = Math.pow(x, gamma);
-    // đường cong S nhẹ cho tương phản
-    const c = p.contrast;
-    if (c) { const s = x * x * (3 - 2 * x); x = x + (s - x) * c; }
-    return x * 255;
-  };
-  const lr = new Uint8ClampedArray(256), lg = new Uint8ClampedArray(256), lb = new Uint8ClampedArray(256);
-  for (let v = 0; v < 256; v++) {
-    lr[v] = curve(v * gr); lg[v] = curve(v * gg); lb[v] = curve(v * gb);
-  }
-
-  // ---- 4. Áp LUT + vibrance (tăng màu nhạt nhiều hơn màu đã đậm) ----
-  const vib = p.vibrance, gray = p.gray;
-  for (let k = 0; k < d.length; k += 4) {
-    let r = lr[d[k]], g = lg[d[k + 1]], b = lb[d[k + 2]];
-    if (gray) {
-      const y = 0.299 * r + 0.587 * g + 0.114 * b;
-      r = g = b = y;
-    } else if (vib) {
-      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-      const sat = mx ? (mx - mn) / mx : 0;
-      const amt = vib * (1 - sat);
-      const y = 0.299 * r + 0.587 * g + 0.114 * b;
-      r = y + (r - y) * (1 + amt);
-      g = y + (g - y) * (1 + amt);
-      b = y + (b - y) * (1 + amt);
-    }
-    d[k] = r; d[k + 1] = g; d[k + 2] = b;
-  }
-
-  // ---- 5. Tài liệu: làm trắng nền giấy ----
-  if (gray && p.paper) {
-    for (let k = 0; k < d.length; k += 4) {
-      const y = d[k];
-      const v = y > 200 ? 255 : y < 60 ? y * 0.6 : (y - 60) / 140 * 255;
-      d[k] = d[k + 1] = d[k + 2] = v;
-    }
-  }
-
-  // ---- 6. Làm nét (unsharp mask trên độ sáng) ----
-  if (p.sharpen > 0) sharpen(d, w, h, p.sharpen, Math.max(1, Math.round(Math.max(w, h) / 1500)));
-}
-
-function boxBlur(src, dst, w, h, r) {
-  const tmp = new Float32Array(w * h), win = 2 * r + 1;
+/* Làm mờ hộp 1 lần (ngang + dọc), O(n) bất kể bán kính */
+function boxBlur(src, dst, w, h, r, tmp) {
+  const win = 2 * r + 1;
   for (let y = 0; y < h; y++) {
     const row = y * w; let acc = 0;
     for (let x = -r; x <= r; x++) acc += src[row + clamp(x, 0, w - 1)];
@@ -295,18 +217,189 @@ function boxBlur(src, dst, w, h, r) {
     }
   }
 }
+/* Gaussian xấp xỉ bằng 3 lần làm mờ hộp */
+function gauss(src, w, h, r, tmp) {
+  const a = new Float32Array(src.length), b = new Float32Array(src.length);
+  boxBlur(src, a, w, h, r, tmp);
+  boxBlur(a, b, w, h, r, tmp);
+  boxBlur(b, a, w, h, r, tmp);
+  return a;
+}
 
-function sharpen(d, w, h, amount, r) {
-  const n = w * h, lum = new Float32Array(n), blur = new Float32Array(n);
-  for (let i = 0, k = 0; i < n; i++, k += 4) lum[i] = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
-  boxBlur(lum, blur, w, h, r);
-  const b2 = new Float32Array(n);
-  boxBlur(blur, b2, w, h, r); // 2 lần box ~ gaussian
+/* Bộ lọc dẫn hướng (guided filter): làm mịn nhưng giữ nguyên cạnh -> không bị quầng */
+function guided(I, w, h, r, eps, tmp) {
+  const n = I.length, mI = new Float32Array(n), A = new Float32Array(n), B = new Float32Array(n);
+  boxBlur(I, mI, w, h, r, tmp);
+  for (let i = 0; i < n; i++) A[i] = I[i] * I[i];
+  boxBlur(A, B, w, h, r, tmp);
+  for (let i = 0; i < n; i++) {
+    const m = mI[i], v = Math.max(0, B[i] - m * m), a = v / (v + eps);
+    A[i] = a; B[i] = m - a * m;
+  }
+  boxBlur(A, mI, w, h, r, tmp);
+  boxBlur(B, A, w, h, r, tmp);
+  for (let i = 0; i < n; i++) B[i] = mI[i] * I[i] + A[i];
+  return B;
+}
+
+/* Ước lượng độ nhiễu của ảnh (độ lệch chuẩn) từ trung vị Laplacian */
+function noiseSigma(Y, w, h) {
+  const bins = new Uint32Array(400); let tot = 0;
+  const step = Math.max(1, Math.floor((w * h) / 300000));
+  for (let i = w + 1; i < w * h - w - 1; i += step) {
+    const x = i % w; if (x === 0 || x === w - 1) continue;
+    const v = Math.abs(4 * Y[i] - Y[i - 1] - Y[i + 1] - Y[i - w] - Y[i + w]);
+    bins[Math.min(399, (v * 1000) | 0)]++; tot++;
+  }
+  let acc = 0, med = 0;
+  for (let b = 0; b < 400; b++) { acc += bins[b]; if (acc >= tot / 2) { med = (b + 0.5) / 1000; break; } }
+  return med * 1.4826 / Math.sqrt(20);
+}
+
+function enhance(d, w, h, p) {
+  const n = w * h;
+  const step = Math.max(1, Math.floor(n / 400000));
+  const scale = Math.max(1, Math.max(w, h) / 2500);
+  const tmp = new Float32Array(n);
+
+  /* ---------- 1. Cân bằng trắng (gray-world có giới hạn) ---------- */
+  // Chỉ dùng các điểm gần trung tính (tường, giấy, mây, đường...) để đoán màu ánh sáng,
+  // tránh việc ảnh nhiều cây xanh / trời xanh bị đẩy sang tím.
+  let sr = 0, sg = 0, sb = 0, cnt = 0, all = 0, ar = 0, ag = 0, ab = 0;
+  for (let i = 0; i < n; i += step) {
+    const k = i * 4, r = d[k], g = d[k + 1], b = d[k + 2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx > 245 || mn < 20) continue;
+    ar += r; ag += g; ab += b; all++;
+    if ((mx - mn) / mx < 0.22) { sr += r; sg += g; sb += b; cnt++; }
+  }
+  let gr = 1, gg = 1, gb = 1;
+  if (all > 100 && p.wb > 0) {
+    let lim = 0.18;
+    if (cnt < all * 0.03) { sr = ar; sg = ag; sb = ab; cnt = all; lim = 0.08; } // ít điểm trung tính: chỉnh rất nhẹ
+    sr /= cnt; sg /= cnt; sb /= cnt;
+    const avg = (sr + sg + sb) / 3, s = p.wb;
+    gr = 1 + (clamp(avg / sr, 1 - lim, 1 + lim) - 1) * s;
+    gg = 1 + (clamp(avg / sg, 1 - lim, 1 + lim) - 1) * s;
+    gb = 1 + (clamp(avg / sb, 1 - lim, 1 + lim) - 1) * s;
+  }
+  if (p.warm) { gr *= 1 + 0.03 * p.warm; gb *= 1 - 0.03 * p.warm; }
+
+  /* ---------- 2. Tách độ sáng (Y) và màu (cr, cb) ---------- */
+  const Y = new Float32Array(n), Y0 = new Float32Array(n);
+  let cr = new Float32Array(n), cb = new Float32Array(n);
+  const hist = new Uint32Array(256);
   for (let i = 0, k = 0; i < n; i++, k += 4) {
-    let diff = lum[i] - b2[i];
-    if (diff > -2 && diff < 2) continue; // bỏ qua nhiễu nhỏ
-    diff = clamp(diff * amount, -40, 40);
-    d[k] += diff; d[k + 1] += diff; d[k + 2] += diff;
+    const r = Math.min(1, d[k] * gr / 255), g = Math.min(1, d[k + 1] * gg / 255), b = Math.min(1, d[k + 2] * gb / 255);
+    const y = 0.299 * r + 0.587 * g + 0.114 * b;
+    Y[i] = y; Y0[i] = y; cr[i] = r - y; cb[i] = b - y;
+    if (i % step === 0) hist[(y * 255) | 0]++;
+  }
+  let tot = 0; for (let v = 0; v < 256; v++) tot += hist[v];
+  const pct = (q) => { let acc = 0; const t = tot * q; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= t) return v; } return 255; };
+
+  /* ---------- 3. Khử nhiễu (trước khi làm nét) ---------- */
+  if (p.denoise > 0) {
+    // nhiễu màu: làm mờ kênh màu — mắt gần như không thấy mất chi tiết
+    const rc = Math.max(1, Math.round((1 + 2 * p.denoise) * scale));
+    const cr2 = gauss(cr, w, h, rc, tmp), cb2 = gauss(cb, w, h, rc, tmp);
+    for (let i = 0; i < n; i++) { cr[i] += (cr2[i] - cr[i]) * p.denoise; cb[i] += (cb2[i] - cb[i]) * p.denoise; }
+    // nhiễu sáng: lọc giữ cạnh, độ mạnh theo mức nhiễu đo được của chính ảnh này
+    const sigma = noiseSigma(Y, w, h);
+    if (sigma > 0.002) {
+      const k = 1 + 2 * p.denoise;
+      const g = guided(Y, w, h, Math.max(2, Math.round(2 * scale)), (k * sigma) * (k * sigma), tmp);
+      const m = Math.min(1, p.denoise * 1.4);
+      for (let i = 0; i < n; i++) Y[i] += (g[i] - Y[i]) * m;
+    }
+  }
+
+  /* ---------- 4. Phơi sáng toàn cục: levels + gamma ---------- */
+  let lo = pct(p.clipLo), hi = pct(1 - p.clipHi);
+  if (hi - lo < 40) { lo = 0; hi = 255; }
+  lo = Math.min(lo, 60); hi = Math.max(hi, 170);
+  const L = p.levels;
+  const lo2 = lo / 255 * L, hi2 = 1 - (1 - hi / 255) * L;
+  const medN = clamp((pct(0.5) / 255 - lo2) / (hi2 - lo2), 0.02, 0.98);
+  let gamma = clamp(Math.log(p.target) / Math.log(medN), p.gMin, p.gMax);
+  gamma = 1 + (gamma - 1) * L;
+  const LUT = new Float32Array(1025);
+  for (let v = 0; v <= 1024; v++) LUT[v] = Math.pow(clamp((v / 1024 - lo2) / (hi2 - lo2), 0, 1), gamma);
+  for (let i = 0; i < n; i++) Y[i] = LUT[(clamp(Y[i], 0, 1) * 1024) | 0];
+
+  /* ---------- 5. Tông màu cục bộ: phục hồi vùng tối/cháy sáng (HDR) + chiều sâu (clarity) ---------- */
+  if (p.hdr > 0 || p.clarity > 0) {
+    // nền độ sáng giữ cạnh -> nâng tối / ghìm sáng mà không tạo quầng quanh vật thể
+    const base = guided(Y, w, h, Math.max(8, Math.round(Math.max(w, h) / 50)), 0.012, tmp);
+    // chi tiết trung bình (bỏ hạt nhiễu li ti) cho hiệu ứng chiều sâu
+    const mid1 = gauss(Y, w, h, Math.max(1, Math.round(1.5 * scale)), tmp);
+    const sh = p.hdr * 0.9, hl = p.hdr * 0.9, cl = p.clarity * 1.2;
+    for (let i = 0; i < n; i++) {
+      const b = base[i], detail = mid1[i] - b;
+      const lift = sh * b * (1 - b) * (1 - b);        // nâng vùng tối
+      const comp = hl * b * b * (1 - b) * 0.9;        // ghìm vùng sáng
+      const mid = 4 * b * (1 - b);                    // clarity chủ yếu ở trung tông
+      Y[i] = Y[i] + lift - comp + detail * cl * mid;
+    }
+  }
+
+  /* ---------- 6. Đường cong kiểu phim: tương phản trung tông, vùng sáng chuyển mềm ---------- */
+  const c = p.contrast;
+  for (let i = 0; i < n; i++) {
+    let x = clamp(Y[i], 0, 1);
+    if (c) { const s = x * x * (3 - 2 * x); x += (s - x) * c; }
+    if (x > 0.85) x = 0.85 + (x - 0.85) * (1 - 0.25 * (x - 0.85) / 0.15); // vai mềm
+    Y[i] = x;
+  }
+
+  /* ---------- 7. Tài liệu: làm trắng nền giấy ---------- */
+  if (p.gray && p.paper) {
+    for (let i = 0; i < n; i++) {
+      const y = Y[i];
+      Y[i] = y > 0.78 ? 1 : y < 0.24 ? y * 0.6 : (y - 0.24) / 0.54;
+    }
+  }
+
+  /* ---------- 8. Làm nét: chi tiết nhỏ, có ngưỡng chống nhiễu và chống viền sáng ---------- */
+  if (p.sharpen > 0) {
+    const s = gauss(Y, w, h, Math.max(1, Math.round(scale)), tmp);
+    // ngưỡng theo nhiễu còn lại: chỉ làm nét chi tiết thật, không làm nổi hạt sạn
+    const amt = p.sharpen, th = Math.max(0.006, 2.5 * noiseSigma(Y, w, h));
+    for (let i = 0; i < n; i++) {
+      let diff = Y[i] - s[i], a = Math.abs(diff);
+      if (a < th) continue;
+      diff = (a - th) * Math.sign(diff) * amt;
+      Y[i] = clamp(Y[i] + clamp(diff, -0.1, 0.1), 0, 1);
+    }
+  }
+
+  /* ---------- 9. Ghép lại màu: giữ độ bão hòa, vibrance, bảo vệ màu da, chống tràn màu ---------- */
+  const vib = p.vibrance, vig = p.vignette;
+  const cx = w / 2, cy = h / 2, rad2 = cx * cx + cy * cy;
+  for (let i = 0, k = 0; i < n; i++, k += 4) {
+    let y = Y[i];
+    if (vig) {
+      const xx = (i % w) - cx, yy = ((i / w) | 0) - cy;
+      const t = (xx * xx + yy * yy) / rad2;           // 0 ở giữa, 1 ở góc
+      y *= 1 - vig * 0.4 * t * t;
+    }
+    if (p.gray) { d[k] = d[k + 1] = d[k + 2] = y * 255; continue; }
+    let kc = clamp(Math.pow((y + 0.03) / (Y0[i] + 0.03), 0.6), 0.6, 2);
+    const r0 = cr[i], b0 = cb[i];
+    if (vib) {
+      const sat = Math.min(1, Math.sqrt(r0 * r0 + b0 * b0) * 2.5);
+      const skin = r0 > 0 && b0 < 0 && -b0 < r0 * 1.6 ? 0.5 : 1; // tông da: tăng ít hơn
+      kc *= 1 + vib * (1 - sat) * skin;
+    }
+    if (y > 0.88) kc *= 1 - (y - 0.88) * 1.2;           // vùng rất sáng nhạt màu dần như phim
+    let r = y + r0 * kc, b = y + b0 * kc;
+    let g = (y - 0.299 * r - 0.114 * b) / 0.587;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    let t = 1;
+    if (mx > 1) t = Math.min(t, (1 - y) / (mx - y));
+    if (mn < 0) t = Math.min(t, y / (y - mn));
+    if (t < 1) { r = y + (r - y) * t; g = y + (g - y) * t; b = y + (b - y) * t; }
+    d[k] = r * 255; d[k + 1] = g * 255; d[k + 2] = b * 255;
   }
 }
 `;
@@ -325,19 +418,20 @@ function runWorker(imgData, params) {
 
 /* ==================== Cài đặt ==================== */
 const PRESETS = {
-  auto:      { wb: 70, levels: 80, vibrance: 35, sharpen: 40 },
-  portrait:  { wb: 60, levels: 70, vibrance: 20, sharpen: 15 },
-  landscape: { wb: 70, levels: 90, vibrance: 60, sharpen: 55 },
-  night:     { wb: 50, levels: 100, vibrance: 30, sharpen: 20 },
-  document:  { wb: 100, levels: 100, vibrance: 0, sharpen: 70 },
+  camera:    { wb: 70, levels: 75, hdr: 50, clarity: 40, vibrance: 30, sharpen: 45, denoise: 35, vignette: 15 },
+  natural:   { wb: 60, levels: 60, hdr: 35, clarity: 20, vibrance: 20, sharpen: 30, denoise: 25, vignette: 0 },
+  portrait:  { wb: 60, levels: 65, hdr: 40, clarity: 10, vibrance: 15, sharpen: 25, denoise: 60, vignette: 20 },
+  landscape: { wb: 70, levels: 85, hdr: 65, clarity: 60, vibrance: 50, sharpen: 55, denoise: 25, vignette: 10 },
+  night:     { wb: 50, levels: 100, hdr: 70, clarity: 25, vibrance: 25, sharpen: 25, denoise: 80, vignette: 0 },
+  document:  { wb: 100, levels: 100, hdr: 0, clarity: 40, vibrance: 0, sharpen: 70, denoise: 30, vignette: 0 },
 };
 const $ = (id) => document.getElementById(id);
-const sliders = ['wb', 'levels', 'vibrance', 'sharpen'];
+const sliders = ['wb', 'levels', 'hdr', 'clarity', 'vibrance', 'sharpen', 'denoise', 'vignette'];
 
 function loadSettings() {
   let s = {};
-  try { s = JSON.parse(localStorage.getItem('autoEnhanceSettings') || '{}'); } catch (_) {}
-  $('preset').value = s.preset || 'auto';
+  try { s = JSON.parse(localStorage.getItem('autoEnhanceSettings2') || '{}'); } catch (_) {}
+  $('preset').value = PRESETS[s.preset] ? s.preset : 'camera';
   const base = PRESETS[$('preset').value];
   sliders.forEach((k) => { $(k).value = s[k] ?? base[k]; });
   if (s.maxSize != null) $('maxSize').value = s.maxSize;
@@ -347,7 +441,7 @@ function loadSettings() {
 function saveSettings() {
   const s = { preset: $('preset').value, maxSize: $('maxSize').value, quality: $('quality').value };
   sliders.forEach((k) => { s[k] = $(k).value; });
-  try { localStorage.setItem('autoEnhanceSettings', JSON.stringify(s)); } catch (_) {}
+  try { localStorage.setItem('autoEnhanceSettings2', JSON.stringify(s)); } catch (_) {}
 }
 function showValues() {
   sliders.forEach((k) => { $('v-' + k).textContent = $(k).value + '%'; });
@@ -357,8 +451,9 @@ function params() {
   const preset = $('preset').value;
   const v = (k) => $(k).value / 100;
   const p = {
-    wb: v('wb'), levels: v('levels'), vibrance: v('vibrance') * 0.8, sharpen: v('sharpen') * 1.2,
-    clipLo: 0.005, clipHi: 0.005, target: 0.47, gMin: 0.7, gMax: 1.35, contrast: 0.15 * v('levels'),
+    wb: v('wb'), levels: v('levels'), hdr: v('hdr'), clarity: v('clarity'), vibrance: v('vibrance') * 0.8,
+    sharpen: v('sharpen') * 1.6, denoise: v('denoise'), vignette: v('vignette'),
+    clipLo: 0.003, clipHi: 0.003, target: 0.46, gMin: 0.7, gMax: 1.35, contrast: 0.2 * v('levels'),
     warm: 0, gray: false, paper: false,
   };
   if (preset === 'portrait') { p.warm = 1; p.contrast *= 0.5; p.target = 0.5; }
@@ -386,10 +481,18 @@ function toSource(bmp) {
   const max = +$('maxSize').value;
   let w = bmp.width, h = bmp.height;
   if (max && Math.max(w, h) > max) { const s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+  // Thu nhỏ từng nửa một để ảnh mịn, không răng cưa (giống thuật toán của phần mềm chỉnh ảnh)
+  let src = bmp, sw = bmp.width, sh = bmp.height;
+  while (sw / 2 >= w * 1.1) {
+    const nw = Math.round(sw / 2), nh = Math.round(sh / 2);
+    const t = document.createElement('canvas'); t.width = nw; t.height = nh;
+    const tc = t.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(src, 0, 0, nw, nh);
+    src = t; sw = nw; sh = nh;
+  }
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(bmp, 0, 0, w, h);
+  ctx.drawImage(src, 0, 0, w, h);
   return ctx.getImageData(0, 0, w, h);
 }
 
