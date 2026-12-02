@@ -16,14 +16,15 @@
    PICTURE chính bức ảnh đang chỉnh, có biểu đồ histogram và so sánh trước/sau
    COLOUR nền than chì trung tính (không ảnh hưởng mắt nhìn màu), chữ trắng ngà, điểm nhấn xanh chanh
    TYPE Be Vietnam Pro cho cả tiêu đề và chữ
-   LAYOUT máy tính: ảnh trái + bảng 360px phải; điện thoại: ảnh dính trên cùng, bảng cuộn bên dưới */
+   LAYOUT máy tính: ảnh trái + bảng 370px phải; điện thoại: ảnh chiếm gần hết màn hình, bảng chỉnh và thanh tab ở đáy như ứng dụng */
 :root{color-scheme:dark;--bg:#141414;--panel:#1d1d1d;--panel2:#262626;--line:#333;--ink:#ececec;--mute:#9a9a9a;--acc:#d7f75b;--acc-ink:#141414;--warn:#ff8a7a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
+html,body{margin:0;background:var(--bg);color:var(--ink);height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
 body{font:15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,select,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
-.top{display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:3}
+.top{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:3}
 .top h1{font-size:17px;font-weight:700;margin:0 auto 0 0;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .btn{flex:0 0 auto}
 .btn.on{border-color:var(--acc);color:var(--acc)}
@@ -37,8 +38,8 @@ button,select,input{font:inherit;color:inherit}
 .btn svg{width:18px;height:18px}
 input[type=file]{display:none}
 
-.app{display:grid;grid-template-columns:minmax(0,1fr)}
-.stage{position:sticky;top:0;z-index:2;background:#0d0d0d;height:46svh;min-height:260px;display:flex;flex-direction:column}
+.app{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.stage{flex:1 1 auto;min-height:0;background:#0d0d0d;display:flex;flex-direction:column}
 .view{position:relative;flex:1;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .lay{position:absolute;inset:0;pointer-events:none}
 .lay canvas{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -52,7 +53,12 @@ input[type=file]{display:none}
 .tag{position:absolute;top:10px;font-size:12px;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.6);pointer-events:none}
 .busy{position:absolute;right:10px;bottom:10px;font-size:12px;padding:3px 9px;border-radius:6px;background:rgba(0,0,0,.65)}
 #hist{position:absolute;left:10px;bottom:10px;width:150px;height:56px;background:rgba(0,0,0,.55);border-radius:6px}
-.bar{display:flex;gap:6px;align-items:center;padding:6px 10px;border-top:1px solid #222;overflow-x:auto}
+.bar{flex:0 0 auto;display:flex;gap:6px;align-items:center;padding:5px 10px;border-top:1px solid #222;overflow-x:auto}
+.strip{flex:0 0 auto}
+#saveBtn.ready{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(215,247,91,.25)}}
+@media(prefers-reduced-motion:reduce){#saveBtn.ready{animation:none}}
+@media(max-width:600px){.top h1{font-size:15px}.bar .btn{padding:5px 8px;font-size:13px;min-height:34px}.bar .lbl{display:none}.strip{padding:4px 10px}.strip button,.strip .add .btn{width:44px!important;height:44px!important}.panel{max-height:40svh}}
 .bar .btn{flex:0 0 auto;min-height:36px;padding:6px 10px;font-size:14px}
 .bar .sp{flex:1}
 .strip{display:flex;gap:6px;padding:6px 10px 8px;overflow-x:auto;scroll-snap-type:x mandatory}
@@ -61,11 +67,13 @@ input[type=file]{display:none}
 .strip canvas{width:100%;height:100%;object-fit:cover;display:block}
 .strip .add{display:grid;place-items:center;color:var(--mute);font-size:26px}
 
-.panel{background:var(--panel);padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
-.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;position:sticky;top:46svh;background:var(--panel);z-index:1;border-bottom:1px solid var(--line)}
+.panel{flex:0 0 auto;max-height:44svh;display:flex;flex-direction:column;background:var(--panel)}
+#secs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.panel.collapsed #secs{display:none}
+.tabs{order:2;flex:0 0 auto;display:flex;gap:2px;overflow-x:auto;padding:6px 8px max(6px,env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
 .tabs button{flex:0 0 auto;border:0;background:transparent;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--mute);white-space:nowrap;font-weight:500}
 .tabs button.on{background:var(--panel2);color:var(--ink)}
-.sec{padding:14px 16px}
+.sec{padding:12px 16px}
 .sec h3{font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 8px}
 .sec h3:first-child{margin-top:0}
 .sl{margin:0 0 10px}
@@ -108,10 +116,10 @@ select{width:100%;background:var(--panel2);border:1px solid var(--line);border-r
 .wb-n{--track:linear-gradient(90deg,#3fbf5a,#ddd,#d34fd0)}
 .hue{--track:linear-gradient(90deg,#f33,#fb3,#ff3,#3f3,#3ff,#33f,#f3f,#f33)}
 @media(min-width:900px){
-  .app{grid-template-columns:minmax(0,1fr) 370px;height:calc(100svh - 61px)}
-  .stage{position:relative;height:auto;top:auto}
-  .panel{overflow-y:auto;border-left:1px solid var(--line)}
-  .tabs{top:0;flex-wrap:wrap}
+  .app{display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:minmax(0,1fr)}
+  .panel{max-height:none;border-left:1px solid var(--line)}
+  .tabs{order:0;flex-wrap:wrap;border-top:0;border-bottom:1px solid var(--line);padding:8px 12px}
+  .panel.collapsed #secs{display:block}
   .app.nophoto{grid-template-columns:minmax(0,1fr)}
 }
 </style>
@@ -119,7 +127,8 @@ select{width:100%;background:var(--panel2);border:1px solid var(--line);border-r
 <header class="top">
   <h1>Tự động chỉnh ảnh</h1>
   <label class="btn" for="pick" title="Thêm ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Thêm ảnh</span></label>
-  <button class="btn pri" id="exportBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Xuất ảnh</button>
+  <button class="btn" id="exportBtn" title="Tùy chọn lưu ảnh (kích thước, chất lượng)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="btn pri" id="saveBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg><span id="saveLbl">Lưu ảnh</span></button>
   <input type="file" id="pick" accept="image/*" multiple>
   <input type="file" id="cam" accept="image/*" capture="environment">
 </header>
@@ -154,9 +163,9 @@ select{width:100%;background:var(--panel2);border:1px solid var(--line);border-r
       <button class="btn ghost" id="zoomOut" title="Thu nhỏ">−</button>
       <button class="btn ghost" id="zoomPct" title="Nhấn để xem vừa khung / 100%">Vừa</button>
       <button class="btn ghost" id="zoomIn" title="Phóng to">+</button>
-      <button class="btn ghost" id="holdBtn" title="Nhấn giữ để xem ảnh gốc">Giữ xem gốc</button>
-      <button class="btn ghost" id="splitBtn" title="So sánh trước / sau">Trước | Sau</button>
-      <button class="btn ghost" id="histBtn" title="Biểu đồ sáng">Histogram</button>
+      <button class="btn ghost" id="holdBtn" title="Nhấn giữ để xem ảnh gốc"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Giữ xem gốc</span></button>
+      <button class="btn ghost" id="splitBtn" title="So sánh trước / sau"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span class="lbl">Trước | Sau</span></button>
+      <button class="btn ghost" id="histBtn" title="Biểu đồ sáng (histogram)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M9 20V4M14 20v-8M19 20v-5"/></svg><span class="lbl">Histogram</span></button>
     </div>
     <div class="strip" id="strip" hidden></div>
   </section>
@@ -168,7 +177,7 @@ select{width:100%;background:var(--panel2);border:1px solid var(--line);border-r
 </div>
 
 <dialog id="exportDlg">
-  <h2>Xuất ảnh</h2>
+  <h2>Tùy chọn lưu ảnh</h2>
   <div class="sl"><div class="sl-top"><label for="exSize">Kích thước</label></div>
     <select id="exSize">
       <option value="0">Giữ nguyên độ phân giải</option>
@@ -708,19 +717,24 @@ const GLUE = `self.onmessage = (e) => { const m = e.data; try {
   if (m.type === 'render') { const d = new Uint8ClampedArray(m.buf); render(d, m.w, m.h, m.p); self.postMessage({ id: m.id, buf: d.buffer }, [d.buffer]); }
   else { self.postMessage({ id: m.id, auto: analyze(new Uint8ClampedArray(m.buf), m.w, m.h, m.nbuf ? new Uint8ClampedArray(m.nbuf) : null, m.nw, m.nh) }); }
 } catch (err) { self.postMessage({ id: m.id, error: String(err) }); } };`;
-let worker = null;
-const pending = new Map();
+const WORKER_URL = (() => { try { return URL.createObjectURL(new Blob([ENGINE, '\n', GLUE], { type: 'text/javascript' })); } catch (_) { return null; } })();
+function mkWorker() {
+  const W = { w: null, pending: new Map() };
+  try {
+    W.w = new Worker(WORKER_URL);
+    W.w.onmessage = (e) => {
+      const en = W.pending.get(e.data.id); if (!en) return; W.pending.delete(e.data.id);
+      if (e.data.error) return en.rej(new Error(e.data.error));
+      if (e.data.auto) return en.res(e.data.auto);
+      en.res(new ImageData(new Uint8ClampedArray(e.data.buf), en.w, en.h));
+    };
+    W.w.onerror = () => { W.w = null; for (const en of W.pending.values()) runInline(en); W.pending.clear(); };
+  } catch (_) { W.w = null; }
+  return W;
+}
+/* main: xem trước; bg: chuẩn bị sẵn ảnh độ phân giải cao để bấm Lưu là có ngay */
+const workers = { main: mkWorker(), bg: mkWorker() };
 let jid = 0;
-try {
-  worker = new Worker(URL.createObjectURL(new Blob([ENGINE, '\n', GLUE], { type: 'text/javascript' })));
-  worker.onmessage = (e) => {
-    const en = pending.get(e.data.id); if (!en) return; pending.delete(e.data.id);
-    if (e.data.error) return en.rej(new Error(e.data.error));
-    if (e.data.auto) return en.res(e.data.auto);
-    en.res(new ImageData(new Uint8ClampedArray(e.data.buf), en.w, en.h));
-  };
-  worker.onerror = () => { worker = null; for (const en of pending.values()) runInline(en); pending.clear(); };
-} catch (_) { worker = null; }
 function runInline(en) {
   setTimeout(() => {
     try {
@@ -730,16 +744,17 @@ function runInline(en) {
     } catch (err) { en.rej(err); }
   }, 0);
 }
-function job(msg, img) {
+function job(msg, img, which) {
+  const W = workers[which || 'main'];
   return new Promise((res, rej) => {
     const en = { res, rej, msg, img, w: img.width, h: img.height };
-    if (!worker) return runInline(en);
+    if (!W.w) return runInline(en);
     const id = ++jid, copy = new Uint8ClampedArray(img.data);
-    pending.set(id, en);
+    W.pending.set(id, en);
     const m = { type: msg.type, id, w: img.width, h: img.height, buf: copy.buffer, p: msg.p };
     const tr = [copy.buffer];
     if (msg.nd) { const nb = msg.nd.slice(); m.nbuf = nb.buffer; m.nw = msg.nw; m.nh = msg.nh; tr.push(nb.buffer); }
-    worker.postMessage(m, tr);
+    W.w.postMessage(m, tr);
   });
 }
 
@@ -812,7 +827,7 @@ async function addFiles(files) {
     ph.base = halve(ph.bmp, ph.bw, ph.bh, 1800);
     photos.push(ph);
     addThumb(ph);
-    if (cur < 0) select(photos.length - 1);
+    if (cur < 0) { if (window.innerWidth < 900) $('panel').classList.add('collapsed'); select(photos.length - 1); }
     await prepare(ph);
   }
 }
@@ -851,6 +866,7 @@ const roundP = (k, v) => { const st = P[k][3] || 1; return Math.round(v / st) * 
 /* ---------- Hiển thị ---------- */
 let rendering = false, dirty = null, splitOn = false, histOn = false;
 function requestRender(mode) {
+  lastEdit = Date.now();
   if (rendering) { dirty = dirty === 'full' || mode === 'full' ? 'full' : 'fast'; return; }
   doRender(mode);
 }
@@ -867,7 +883,7 @@ async function doRender(mode) {
     const out = await job({ type: 'render', p: ph.p }, mode === 'fast' ? ph.srcFast : ph.srcFull);
     if (ph === curP()) {
       drawTo($('out'), out, ph.srcFull.width, ph.srcFull.height); fit();
-      if (mode === 'full') { drawHist(out); thumbFrom($('out'), ph); scheduleDetail(0); }
+      if (mode === 'full') { drawHist(out); thumbFrom($('out'), ph); scheduleDetail(0); schedulePrerender(); }
     }
   } catch (err) { flash('Lỗi khi xử lý: ' + err.message); }
   rendering = false; showBusy();
@@ -1068,8 +1084,8 @@ function select(i) {
 function refreshChrome() {
   const has = photos.length > 0;
   $('app').classList.toggle('nophoto', !has);
-  $('empty').hidden = has; $('bar').hidden = !has; $('strip').hidden = !has; $('panel').hidden = !has;
-  $('exportBtn').disabled = !has; $('hist').hidden = !(has && histOn);
+  $('empty').hidden = has; $('bar').hidden = !has; $('strip').hidden = photos.length < 2; $('panel').hidden = !has;
+  $('exportBtn').disabled = !has; if (typeof updateSaveBtn === 'function') updateSaveBtn(); $('hist').hidden = !(has && histOn);
   $('exAll').textContent = 'Xuất tất cả (' + photos.length + ')';
 }
 {
@@ -1153,6 +1169,8 @@ function commit(fn, mode) {
 function bindPanel() {
   $('tabs').onclick = (e) => {
     const b = e.target.closest('[data-tab]'); if (!b) return;
+    if (b.dataset.tab === tab) { $('panel').classList.toggle('collapsed'); return; }
+    $('panel').classList.remove('collapsed');
     tab = b.dataset.tab;
     document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
     document.querySelectorAll('[data-sec]').forEach((s) => { s.hidden = s.dataset.sec !== tab; });
@@ -1362,11 +1380,11 @@ const canShare = () => { if (window.claude) return false; try { return !!(naviga
 try { const s = JSON.parse(localStorage.getItem('pheditExport') || '{}'); if (s.size != null) $('exSize').value = s.size; if (s.q) $('exQ').value = s.q; } catch (_) {}
 const saveEx = () => { try { localStorage.setItem('pheditExport', JSON.stringify({ size: $('exSize').value, q: $('exQ').value })); } catch (_) {} };
 $('exQv').textContent = $('exQ').value + '%';
-$('exQ').oninput = () => { $('exQv').textContent = $('exQ').value + '%'; saveEx(); };
-$('exSize').onchange = saveEx;
-$('exportBtn').onclick = () => { $('exProg').textContent = canShare() ? 'Trên điện thoại, chọn "Lưu hình ảnh" trong bảng chia sẻ để lưu vào thư viện ảnh.' : ''; $('exportDlg').showModal(); };
+$('exQ').oninput = () => { $('exQv').textContent = $('exQ').value + '%'; saveEx(); schedulePrerender(600); };
+$('exSize').onchange = () => { saveEx(); schedulePrerender(300); };
+$('exportBtn').onclick = () => { $('exProg').textContent = canShare() ? 'Trên iPhone: bấm Lưu, rồi chọn "Lưu hình ảnh" trong bảng chia sẻ để ảnh vào thẳng thư viện Ảnh.' : ''; $('exportDlg').showModal(); };
 $('exClose').onclick = () => $('exportDlg').close();
-async function renderFull(ph) {
+async function renderFull(ph, which) {
   const g = geom(ph.p, ph.bw, ph.bh), up = $('exSize').value === 'x2';
   const max = up ? Math.min(4096, Math.round(2 * Math.max(g.cw, g.ch))) : +$('exSize').value;
   const s = max ? Math.min(1, max / Math.max(g.cw, g.ch)) : 1;
@@ -1374,7 +1392,7 @@ async function renderFull(ph) {
   const img = makeSrc(ph, max, src, up);
   /* khi phóng to: làm nét thêm và chỉ ở đường viền để ảnh không bị mềm */
   const p = up ? Object.assign(clone(ph.p), { sharpen: Math.min(150, ph.p.sharpen + 30), masking: Math.max(ph.p.masking, 35) }) : ph.p;
-  const out = await job({ type: 'render', p }, img);
+  const out = await job({ type: 'render', p }, img, which);
   const c = document.createElement('canvas'); c.width = out.width; c.height = out.height; c.getContext('2d').putImageData(out, 0, 0);
   return new Promise((r) => c.toBlob(r, 'image/jpeg', $('exQ').value / 100));
 }
@@ -1414,13 +1432,68 @@ async function exportList(list) {
   btns.forEach((b) => { b.disabled = false; });
 }
 $('exOne').onclick = () => curP() && exportList([curP()]);
+
+/* ---------- Lưu một chạm ----------
+   Sau khi bạn ngừng chỉnh khoảng 1,5 giây, ảnh độ phân giải cao được chuẩn bị sẵn ở chế độ nền.
+   Bấm "Lưu" là mở ngay bảng chia sẻ của iPhone với tất cả ảnh -> chọn "Lưu hình ảnh" một lần. */
+const exportCache = new Map();
+let lastEdit = 0, preTimer = 0, preRunning = false, saveWanted = false;
+const exKey = (ph) => JSON.stringify(ph.p) + '|' + $('exSize').value + '|' + $('exQ').value;
+const fresh = (ph) => { const c = exportCache.get(ph); return !!(c && c.key === exKey(ph)); };
+const readyList = () => photos.filter((p) => p.ready);
+const allFresh = () => readyList().length > 0 && readyList().every(fresh) && photos.every((p) => p.ready);
+function schedulePrerender(delay) { clearTimeout(preTimer); preTimer = setTimeout(prerender, delay === undefined ? 1500 : delay); updateSaveBtn(); }
+async function prerender() {
+  if (preRunning) return;
+  if (!saveWanted && Date.now() - lastEdit < 1200) { schedulePrerender(1200); return; }
+  preRunning = true;
+  try {
+    for (;;) {
+      const ph = readyList().find((p) => !fresh(p)); if (!ph) break;
+      const key = exKey(ph);
+      const blob = await renderFull(ph, 'bg');
+      if (exKey(ph) === key && photos.includes(ph)) exportCache.set(ph, { key, blob });
+      updateSaveBtn();
+      if (!saveWanted && Date.now() - lastEdit < 1200) { schedulePrerender(1200); break; }
+    }
+  } catch (err) { flash('Không chuẩn bị được ảnh: ' + err.message); saveWanted = false; }
+  preRunning = false; updateSaveBtn();
+  if (saveWanted && allFresh()) {
+    saveWanted = false;
+    if (canShare()) { $('saveBtn').classList.add('ready'); $('saveLbl').textContent = 'Chạm để lưu'; flash('Ảnh đã sẵn sàng. Chạm "Chạm để lưu" rồi chọn "Lưu hình ảnh".'); }
+    else saveAll();
+  }
+}
+function updateSaveBtn() {
+  const b = $('saveBtn'), n = readyList().length; if (!b) return;
+  b.disabled = !photos.length;
+  if (b.classList.contains('ready') && allFresh()) return;
+  b.classList.remove('ready');
+  if (saveWanted) { const done = readyList().filter(fresh).length; $('saveLbl').textContent = `Đang chuẩn bị ${done}/${photos.length}…`; }
+  else $('saveLbl').textContent = photos.length > 1 ? `Lưu ${photos.length} ảnh` : 'Lưu ảnh';
+}
+async function saveAll() {
+  const files = readyList().map((p) => ({ name: p.name, blob: exportCache.get(p).blob }));
+  $('saveBtn').classList.remove('ready'); updateSaveBtn();
+  try {
+    await deliver(files);
+    if (!canShare()) flash(`Đã lưu ${files.length} ảnh.`);
+  } catch (err) {
+    flash(err && err.code === 'host_unavailable' ? 'Ứng dụng này không lưu được tệp. Hãy mở trang trên trình duyệt.' : 'Không lưu được: ' + ((err && (err.message || err.code)) || 'lỗi không rõ'));
+  }
+}
+$('saveBtn').onclick = () => {
+  if (!photos.length) return;
+  if (allFresh()) { saveAll(); return; }
+  saveWanted = true; updateSaveBtn(); schedulePrerender(0);
+};
 $('exAll').onclick = () => exportList(photos);
 
 /* ---------- Thông báo nhỏ ---------- */
 let flashT;
 function flash(msg) {
   let el = $('flash');
-  if (!el) { el = document.createElement('div'); el.id = 'flash'; el.style.cssText = 'position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2b2b2b;border:1px solid #444;padding:10px 14px;border-radius:10px;z-index:9;max-width:calc(100vw - 32px);font-size:14px'; document.body.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'flash'; el.style.cssText = 'position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#2b2b2b;border:1px solid #444;padding:10px 14px;border-radius:10px;z-index:9;max-width:calc(100vw - 32px);font-size:14px'; document.body.appendChild(el); }
   el.textContent = msg; el.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => { el.hidden = true; }, 5000);
 }
 
