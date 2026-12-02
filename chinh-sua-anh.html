@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tự động chỉnh ảnh</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1b2430;
+    --muted: #5d6b7a;
+    --line: #dde3ea;
+    --accent: #1e5fa8;
+    --accent-text: #ffffff;
+    --soft: #e8f0fa;
+    --ok: #1f7a4a;
+    --err: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11161c;
+      --card: #1a2129;
+      --text: #e6ebf0;
+      --muted: #9aa7b4;
+      --line: #2b3540;
+      --accent: #5a9be6;
+      --accent-text: #0b1420;
+      --soft: #1d2a38;
+      --ok: #5cc08a;
+      --err: #f08a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header { padding: 20px 16px 8px; max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 1.4rem; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 1100px; margin: 0 auto; padding: 8px 16px 48px; }
+
+  .drop {
+    border: 2px dashed var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    padding: 28px 16px;
+    text-align: center;
+    transition: border-color .15s, background .15s;
+  }
+  .drop.over { border-color: var(--accent); background: var(--soft); }
+  .drop p { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+  .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button, .btn {
+    font: inherit;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  button.primary, .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  input[type=file] { display: none; }
+
+  .settings {
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+  .settings summary { cursor: pointer; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; margin-top: 12px; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+  label.field span.v { color: var(--text); font-variant-numeric: tabular-nums; }
+  select, input[type=range] { width: 100%; }
+  select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 18px 0 10px; }
+  .toolbar .count { color: var(--muted); margin-right: auto; }
+
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .compare { position: relative; background: #000; aspect-ratio: 4 / 3; overflow: hidden; touch-action: pan-y; user-select: none; }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .compare .before { clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
+  .compare .handle { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; background: #fff; box-shadow: 0 0 4px rgba(0,0,0,.6); transform: translateX(-1px); pointer-events: none; }
+  .compare .handle::after { content: "⇆"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-size: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  .compare .tag { position: absolute; top: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: .75rem; pointer-events: none; }
+  .compare .tag.l { left: 8px; } .compare .tag.r { right: 8px; }
+  .compare .busy { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.45); font-size: .9rem; }
+  .meta { padding: 10px 12px 0; font-size: .85rem; color: var(--muted); word-break: break-all; }
+  .meta b { color: var(--text); font-weight: 600; }
+  .actions { padding: 10px 12px 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions button, .actions .btn { padding: 8px 12px; font-size: .9rem; text-decoration: none; }
+  .err { color: var(--err); padding: 12px; }
+  .empty { text-align: center; color: var(--muted); padding: 24px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tự động chỉnh ảnh</h1>
+  <p>Gửi ảnh chụp từ điện thoại lên — ảnh được tự động xoay đúng chiều, cân bằng trắng, chỉnh sáng, tăng tương phản, màu sắc và độ nét. Mọi xử lý diễn ra ngay trên máy bạn, ảnh không được tải lên đâu cả.</p>
+</header>
+
+<main>
+  <div class="drop" id="drop">
+    <div class="btns">
+      <label class="btn primary" for="pick">📁 Chọn ảnh</label>
+      <label class="btn" for="cam">📷 Chụp ảnh</label>
+    </div>
+    <input type="file" id="pick" accept="image/*" multiple>
+    <input type="file" id="cam" accept="image/*" capture="environment">
+    <p>Hoặc kéo thả ảnh vào đây. Có thể chọn nhiều ảnh cùng lúc.</p>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Cài đặt chỉnh sửa</summary>
+    <div class="grid">
+      <label class="field">Chế độ
+        <select id="preset">
+          <option value="auto">Tự động (khuyên dùng)</option>
+          <option value="portrait">Chân dung – da mịn, ấm</option>
+          <option value="landscape">Phong cảnh – màu rực</option>
+          <option value="night">Thiếu sáng / buổi tối</option>
+          <option value="document">Tài liệu / giấy tờ – trắng đen rõ nét</option>
+        </select>
+      </label>
+      <label class="field">Cân bằng trắng <span class="v" id="v-wb"></span>
+        <input type="range" id="wb" min="0" max="100" step="5">
+      </label>
+      <label class="field">Độ sáng &amp; tương phản tự động <span class="v" id="v-levels"></span>
+        <input type="range" id="levels" min="0" max="100" step="5">
+      </label>
+      <label class="field">Màu sắc <span class="v" id="v-vibrance"></span>
+        <input type="range" id="vibrance" min="0" max="100" step="5">
+      </label>
+      <label class="field">Độ nét <span class="v" id="v-sharpen"></span>
+        <input type="range" id="sharpen" min="0" max="100" step="5">
+      </label>
+      <label class="field">Kích thước tối đa
+        <select id="maxSize">
+          <option value="0">Giữ nguyên</option>
+          <option value="4096">4096 px</option>
+          <option value="2560" selected>2560 px (gửi Zalo, Facebook)</option>
+          <option value="1600">1600 px (nhẹ)</option>
+          <option value="1080">1080 px (rất nhẹ)</option>
+        </select>
+      </label>
+      <label class="field">Chất lượng JPEG <span class="v" id="v-quality"></span>
+        <input type="range" id="quality" min="60" max="100" step="1" value="90">
+      </label>
+    </div>
+  </details>
+
+  <div class="toolbar" id="toolbar" hidden>
+    <span class="count" id="count"></span>
+    <button id="shareAll" hidden>📤 Chia sẻ / Lưu tất cả</button>
+    <button class="primary" id="dlAll">⬇️ Tải tất cả</button>
+    <button id="clear">Xóa hết</button>
+  </div>
+
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty">Chưa có ảnh nào.</div>
+</main>
+
+<script>
+/* ==================== Bộ xử lý ảnh (chạy trong Web Worker) ==================== */
+const workerSrc = `
+self.onmessage = (e) => {
+  const { id, width, height, buffer, p } = e.data;
+  const data = new Uint8ClampedArray(buffer);
+  enhance(data, width, height, p);
+  self.postMessage({ id, buffer: data.buffer }, [data.buffer]);
+};
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+function enhance(d, w, h, p) {
+  const n = w * h;
+  const step = Math.max(1, Math.floor(n / 400000)); // lấy mẫu để thống kê nhanh
+
+  // ---- 1. Cân bằng trắng (gray-world, bỏ qua vùng quá tối / cháy sáng) ----
+  let sr = 0, sg = 0, sb = 0, cnt = 0;
+  for (let i = 0; i < n; i += step) {
+    const k = i * 4, r = d[k], g = d[k + 1], b = d[k + 2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx > 245 || mn < 12) continue;
+    sr += r; sg += g; sb += b; cnt++;
+  }
+  let gr = 1, gg = 1, gb = 1;
+  if (cnt > 100 && p.wb > 0) {
+    sr /= cnt; sg /= cnt; sb /= cnt;
+    const avg = (sr + sg + sb) / 3;
+    const s = p.wb;
+    gr = 1 + (clamp(avg / sr, 0.8, 1.25) - 1) * s;
+    gg = 1 + (clamp(avg / sg, 0.8, 1.25) - 1) * s;
+    gb = 1 + (clamp(avg / sb, 0.8, 1.25) - 1) * s;
+    if (p.warm) { gr *= 1 + 0.03 * p.warm; gb *= 1 - 0.03 * p.warm; }
+  }
+
+  // ---- 2. Histogram độ sáng sau cân bằng trắng ----
+  const hist = new Uint32Array(256);
+  let tot = 0;
+  for (let i = 0; i < n; i += step) {
+    const k = i * 4;
+    const y = 0.299 * d[k] * gr + 0.587 * d[k + 1] * gg + 0.114 * d[k + 2] * gb;
+    hist[clamp(y | 0, 0, 255)]++; tot++;
+  }
+  const pct = (q) => { let acc = 0, t = tot * q; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= t) return v; } return 255; };
+  let lo = pct(p.clipLo), hi = pct(1 - p.clipHi);
+  if (hi - lo < 40) { lo = 0; hi = 255; } // ảnh quá phẳng: không kéo giãn
+  // giới hạn mức kéo giãn để tránh hỏng ảnh
+  lo = Math.min(lo, 60); hi = Math.max(hi, 180);
+  const L = p.levels;
+  const lo2 = lo * L, hi2 = 255 - (255 - hi) * L;
+
+  // trung vị sau kéo giãn -> gamma
+  const med = pct(0.5);
+  const medN = clamp((med - lo2) / (hi2 - lo2), 0.02, 0.98);
+  let gamma = Math.log(p.target) / Math.log(medN);
+  gamma = clamp(gamma, p.gMin, p.gMax);
+  gamma = 1 + (gamma - 1) * L;
+
+  // ---- 3. Bảng tra (LUT) cho từng kênh: cân bằng trắng + levels + gamma + đường cong S ----
+  const curve = (x) => {
+    x = clamp((x - lo2) / (hi2 - lo2), 0, 1);
+    x = Math.pow(x, gamma);
+    // đường cong S nhẹ cho tương phản
+    const c = p.contrast;
+    if (c) { const s = x * x * (3 - 2 * x); x = x + (s - x) * c; }
+    return x * 255;
+  };
+  const lr = new Uint8ClampedArray(256), lg = new Uint8ClampedArray(256), lb = new Uint8ClampedArray(256);
+  for (let v = 0; v < 256; v++) {
+    lr[v] = curve(v * gr); lg[v] = curve(v * gg); lb[v] = curve(v * gb);
+  }
+
+  // ---- 4. Áp LUT + vibrance (tăng màu nhạt nhiều hơn màu đã đậm) ----
+  const vib = p.vibrance, gray = p.gray;
+  for (let k = 0; k < d.length; k += 4) {
+    let r = lr[d[k]], g = lg[d[k + 1]], b = lb[d[k + 2]];
+    if (gray) {
+      const y = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = g = b = y;
+    } else if (vib) {
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      const sat = mx ? (mx - mn) / mx : 0;
+      const amt = vib * (1 - sat);
+      const y = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = y + (r - y) * (1 + amt);
+      g = y + (g - y) * (1 + amt);
+      b = y + (b - y) * (1 + amt);
+    }
+    d[k] = r; d[k + 1] = g; d[k + 2] = b;
+  }
+
+  // ---- 5. Tài liệu: làm trắng nền giấy ----
+  if (gray && p.paper) {
+    for (let k = 0; k < d.length; k += 4) {
+      const y = d[k];
+      const v = y > 200 ? 255 : y < 60 ? y * 0.6 : (y - 60) / 140 * 255;
+      d[k] = d[k + 1] = d[k + 2] = v;
+    }
+  }
+
+  // ---- 6. Làm nét (unsharp mask trên độ sáng) ----
+  if (p.sharpen > 0) sharpen(d, w, h, p.sharpen, Math.max(1, Math.round(Math.max(w, h) / 1500)));
+}
+
+function boxBlur(src, dst, w, h, r) {
+  const tmp = new Float32Array(w * h), win = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w; let acc = 0;
+    for (let x = -r; x <= r; x++) acc += src[row + clamp(x, 0, w - 1)];
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = acc / win;
+      acc += src[row + Math.min(x + r + 1, w - 1)] - src[row + Math.max(x - r, 0)];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let acc = 0;
+    for (let y = -r; y <= r; y++) acc += tmp[clamp(y, 0, h - 1) * w + x];
+    for (let y = 0; y < h; y++) {
+      dst[y * w + x] = acc / win;
+      acc += tmp[Math.min(y + r + 1, h - 1) * w + x] - tmp[Math.max(y - r, 0) * w + x];
+    }
+  }
+}
+
+function sharpen(d, w, h, amount, r) {
+  const n = w * h, lum = new Float32Array(n), blur = new Float32Array(n);
+  for (let i = 0, k = 0; i < n; i++, k += 4) lum[i] = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+  boxBlur(lum, blur, w, h, r);
+  const b2 = new Float32Array(n);
+  boxBlur(blur, b2, w, h, r); // 2 lần box ~ gaussian
+  for (let i = 0, k = 0; i < n; i++, k += 4) {
+    let diff = lum[i] - b2[i];
+    if (diff > -2 && diff < 2) continue; // bỏ qua nhiễu nhỏ
+    diff = clamp(diff * amount, -40, 40);
+    d[k] += diff; d[k + 1] += diff; d[k + 2] += diff;
+  }
+}
+`;
+const worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' })));
+const pending = new Map();
+let jobId = 0;
+worker.onmessage = (e) => { const cb = pending.get(e.data.id); pending.delete(e.data.id); cb && cb(e.data.buffer); };
+function runWorker(imgData, params) {
+  return new Promise((resolve) => {
+    const id = ++jobId;
+    const copy = new Uint8ClampedArray(imgData.data); // giữ bản gốc để chỉnh lại
+    pending.set(id, (buf) => resolve(new ImageData(new Uint8ClampedArray(buf), imgData.width, imgData.height)));
+    worker.postMessage({ id, width: imgData.width, height: imgData.height, buffer: copy.buffer, p: params }, [copy.buffer]);
+  });
+}
+
+/* ==================== Cài đặt ==================== */
+const PRESETS = {
+  auto:      { wb: 70, levels: 80, vibrance: 35, sharpen: 40 },
+  portrait:  { wb: 60, levels: 70, vibrance: 20, sharpen: 15 },
+  landscape: { wb: 70, levels: 90, vibrance: 60, sharpen: 55 },
+  night:     { wb: 50, levels: 100, vibrance: 30, sharpen: 20 },
+  document:  { wb: 100, levels: 100, vibrance: 0, sharpen: 70 },
+};
+const $ = (id) => document.getElementById(id);
+const sliders = ['wb', 'levels', 'vibrance', 'sharpen'];
+
+function loadSettings() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem('autoEnhanceSettings') || '{}'); } catch (_) {}
+  $('preset').value = s.preset || 'auto';
+  const base = PRESETS[$('preset').value];
+  sliders.forEach((k) => { $(k).value = s[k] ?? base[k]; });
+  if (s.maxSize != null) $('maxSize').value = s.maxSize;
+  if (s.quality != null) $('quality').value = s.quality;
+  showValues();
+}
+function saveSettings() {
+  const s = { preset: $('preset').value, maxSize: $('maxSize').value, quality: $('quality').value };
+  sliders.forEach((k) => { s[k] = $(k).value; });
+  try { localStorage.setItem('autoEnhanceSettings', JSON.stringify(s)); } catch (_) {}
+}
+function showValues() {
+  sliders.forEach((k) => { $('v-' + k).textContent = $(k).value + '%'; });
+  $('v-quality').textContent = $('quality').value + '%';
+}
+function params() {
+  const preset = $('preset').value;
+  const v = (k) => $(k).value / 100;
+  const p = {
+    wb: v('wb'), levels: v('levels'), vibrance: v('vibrance') * 0.8, sharpen: v('sharpen') * 1.2,
+    clipLo: 0.005, clipHi: 0.005, target: 0.47, gMin: 0.7, gMax: 1.35, contrast: 0.15 * v('levels'),
+    warm: 0, gray: false, paper: false,
+  };
+  if (preset === 'portrait') { p.warm = 1; p.contrast *= 0.5; p.target = 0.5; }
+  if (preset === 'landscape') { p.contrast = 0.25 * v('levels'); p.clipLo = 0.01; p.clipHi = 0.008; }
+  if (preset === 'night') { p.target = 0.42; p.gMin = 0.5; p.clipLo = 0.01; p.clipHi = 0.002; }
+  if (preset === 'document') { p.gray = true; p.paper = true; p.contrast = 0.3; p.clipLo = 0.02; p.clipHi = 0.05; p.target = 0.6; }
+  return p;
+}
+
+/* ==================== Quản lý ảnh ==================== */
+const items = [];
+
+async function decode(file) {
+  // Trình duyệt tự xoay ảnh theo EXIF khi dùng imageOrientation: 'from-image'
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (_) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode(); return img;
+    } finally { URL.revokeObjectURL(url); }
+  }
+}
+
+function toSource(bmp) {
+  const max = +$('maxSize').value;
+  let w = bmp.width, h = bmp.height;
+  if (max && Math.max(w, h) > max) { const s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, w, h);
+  return ctx.getImageData(0, 0, w, h);
+}
+
+function toBlob(imgData, type, q) {
+  const c = document.createElement('canvas'); c.width = imgData.width; c.height = imgData.height;
+  c.getContext('2d').putImageData(imgData, 0, 0);
+  return new Promise((res) => c.toBlob(res, type, q));
+}
+
+function outName(name) {
+  return name.replace(/\.[^.]+$/, '') + '_dachinh.jpg';
+}
+const fmtSize = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
+
+async function addFiles(files) {
+  for (const file of files) {
+    if (!file.type.startsWith('image/') && !/\.(heic|heif|jpe?g|png|webp)$/i.test(file.name)) continue;
+    const it = { file, name: outName(file.name), el: makeCard(file.name) };
+    items.push(it);
+    refreshToolbar();
+    try {
+      it.bmp = await decode(file);
+      await processItem(it);
+    } catch (err) {
+      it.el.querySelector('.compare').innerHTML =
+        '<div class="err">Không đọc được ảnh này. Nếu là ảnh HEIC của iPhone, hãy mở trang bằng Safari hoặc đổi cài đặt Camera sang "Tương thích nhất" (JPEG).</div>';
+      it.failed = true;
+    }
+  }
+}
+
+async function processItem(it) {
+  if (!it.bmp) return;
+  const busy = it.el.querySelector('.busy'); busy.hidden = false;
+  it.src = toSource(it.bmp);
+  const out = await runWorker(it.src, params());
+  const q = $('quality').value / 100;
+  const [beforeBlob, afterBlob] = await Promise.all([
+    it.beforeBlob || toBlob(it.src, 'image/jpeg', 0.85), toBlob(out, 'image/jpeg', q),
+  ]);
+  it.beforeBlob = beforeBlob;
+  it.blob = afterBlob;
+  if (it.afterUrl) URL.revokeObjectURL(it.afterUrl);
+  it.afterUrl = URL.createObjectURL(afterBlob);
+  if (!it.beforeUrl) it.beforeUrl = URL.createObjectURL(beforeBlob);
+  it.el.querySelector('.after').src = it.afterUrl;
+  it.el.querySelector('.before').src = it.beforeUrl;
+  it.el.querySelector('.compare').style.aspectRatio = `${out.width} / ${out.height}`;
+  it.el.querySelector('.info').innerHTML =
+    `<b>${it.name}</b><br>${out.width}×${out.height} px · ${fmtSize(afterBlob.size)} (gốc ${fmtSize(it.file.size)})`;
+  it.el.querySelectorAll('.actions button, .actions a').forEach((b) => b.removeAttribute('disabled'));
+  const dl = it.el.querySelector('a.dl'); dl.href = it.afterUrl; dl.download = it.name;
+  busy.hidden = true;
+}
+
+function makeCard(name) {
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.innerHTML = `
+    <div class="compare" style="--pos:50%">
+      <img class="after" alt="Ảnh sau khi chỉnh">
+      <img class="before" alt="Ảnh gốc">
+      <div class="handle"></div>
+      <span class="tag l">Gốc</span><span class="tag r">Đã chỉnh</span>
+      <div class="busy">Đang xử lý…</div>
+    </div>
+    <div class="meta info">${name.replace(/[<>&]/g, '')}</div>
+    <div class="actions">
+      <a class="btn primary dl" disabled>⬇️ Tải về</a>
+      <button class="share" disabled hidden>📤 Chia sẻ</button>
+      <button class="remove">Xóa</button>
+    </div>`;
+  const cmp = el.querySelector('.compare');
+  const move = (x) => {
+    const r = cmp.getBoundingClientRect();
+    cmp.style.setProperty('--pos', clampPct((x - r.left) / r.width * 100) + '%');
+  };
+  let drag = false;
+  cmp.addEventListener('pointerdown', (e) => { drag = true; cmp.setPointerCapture(e.pointerId); move(e.clientX); });
+  cmp.addEventListener('pointermove', (e) => { if (drag) move(e.clientX); });
+  cmp.addEventListener('pointerup', () => { drag = false; });
+  cmp.addEventListener('pointercancel', () => { drag = false; });
+
+  const shareBtn = el.querySelector('.share');
+  if (canShareFiles()) shareBtn.hidden = false;
+  shareBtn.addEventListener('click', () => {
+    const it = items.find((i) => i.el === el);
+    if (it && it.blob) shareBlobs([{ blob: it.blob, name: it.name }]);
+  });
+  el.querySelector('.remove').addEventListener('click', () => {
+    const idx = items.findIndex((i) => i.el === el);
+    if (idx >= 0) { revoke(items[idx]); items.splice(idx, 1); }
+    el.remove(); refreshToolbar();
+  });
+  $('list').appendChild(el);
+  return el;
+}
+const clampPct = (v) => Math.max(0, Math.min(100, v));
+function revoke(it) { it.afterUrl && URL.revokeObjectURL(it.afterUrl); it.beforeUrl && URL.revokeObjectURL(it.beforeUrl); it.bmp && it.bmp.close && it.bmp.close(); }
+
+function refreshToolbar() {
+  const ok = items.filter((i) => !i.failed).length;
+  $('toolbar').hidden = items.length === 0;
+  $('empty').hidden = items.length > 0;
+  $('count').textContent = `${ok} ảnh`;
+  $('shareAll').hidden = !canShareFiles();
+}
+
+/* ==================== Chia sẻ / tải về ==================== */
+function canShareFiles() {
+  try {
+    return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] }));
+  } catch (_) { return false; }
+}
+async function shareBlobs(list) {
+  const files = list.map((x) => new File([x.blob], x.name, { type: 'image/jpeg' }));
+  try { await navigator.share({ files }); } catch (_) { /* người dùng hủy */ }
+}
+$('shareAll').addEventListener('click', () => {
+  shareBlobs(items.filter((i) => i.blob).map((i) => ({ blob: i.blob, name: i.name })));
+});
+$('dlAll').addEventListener('click', async () => {
+  for (const it of items) {
+    if (!it.afterUrl) continue;
+    const a = document.createElement('a'); a.href = it.afterUrl; a.download = it.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    await new Promise((r) => setTimeout(r, 400));
+  }
+});
+$('clear').addEventListener('click', () => {
+  items.forEach(revoke); items.length = 0; $('list').innerHTML = ''; refreshToolbar();
+});
+
+/* ==================== Sự kiện ==================== */
+['pick', 'cam'].forEach((id) => $(id).addEventListener('change', (e) => { addFiles([...e.target.files]); e.target.value = ''; }));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => addFiles([...e.dataTransfer.files]));
+document.addEventListener('paste', (e) => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length) addFiles(files);
+});
+
+let timer;
+function reprocessAll(resetBefore) {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    for (const it of items) {
+      if (it.failed) continue;
+      if (resetBefore) { it.beforeBlob = null; if (it.beforeUrl) URL.revokeObjectURL(it.beforeUrl); it.beforeUrl = null; }
+      await processItem(it);
+    }
+  }, 250);
+}
+$('preset').addEventListener('change', () => {
+  const base = PRESETS[$('preset').value];
+  sliders.forEach((k) => { $(k).value = base[k]; });
+  showValues(); saveSettings(); reprocessAll(false);
+});
+sliders.forEach((k) => $(k).addEventListener('input', () => { showValues(); saveSettings(); reprocessAll(false); }));
+$('quality').addEventListener('input', () => { showValues(); saveSettings(); reprocessAll(false); });
+$('maxSize').addEventListener('change', () => { saveSettings(); reprocessAll(true); });
+
+loadSettings();
+refreshToolbar();
+</script>
+</body>
+</html>
