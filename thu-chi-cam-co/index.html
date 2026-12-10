@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý thu chi - Cầm cố & lãi suất</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --text:#1f2933; --muted:#6b7785; --line:#e3e8ee;
+    --primary:#1e3a5f; --primary-2:#2d5a8c; --green:#1f8a4c; --green-bg:#e6f5ec;
+    --red:#c0392b; --red-bg:#fdecea; --orange:#b9770e; --orange-bg:#fdf3e1;
+    --gray-bg:#eef1f4; --blue-bg:#e8f0fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  header{background:var(--primary);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+  header h1{font-size:17px;margin:0;font-weight:600;white-space:nowrap}
+  nav{display:flex;gap:4px;flex-wrap:wrap}
+  nav button{background:transparent;color:#cfdced;border:0;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px}
+  nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+  nav button.active{background:#fff;color:var(--primary);font-weight:600}
+  main{padding:16px;max-width:1280px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 12px}
+  .card h3{font-size:14px;margin:16px 0 8px;color:var(--primary)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .stat .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+  .stat .val{font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .stat .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .val.red{color:var(--red)} .val.green{color:var(--green)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .toolbar .grow{flex:1}
+  input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #cbd3dc;border-radius:6px;background:#fff;color:inherit;min-width:0}
+  input:focus,select:focus,textarea:focus{outline:2px solid #9fbbe0;border-color:var(--primary-2)}
+  textarea{resize:vertical;min-height:56px}
+  button.btn{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #cbd3dc;background:#fff;cursor:pointer;color:var(--text);white-space:nowrap}
+  button.btn:hover{background:#f0f3f6}
+  button.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  button.btn.primary:hover{background:var(--primary-2)}
+  button.btn.green{background:var(--green);border-color:var(--green);color:#fff}
+  button.btn.danger{color:var(--red);border-color:#e9b5af}
+  button.btn.danger:hover{background:var(--red-bg)}
+  button.btn.sm{padding:4px 9px;font-size:13px}
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f7f9fb;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.click{cursor:pointer} tr.click:hover td{background:#f6f9fd}
+  tfoot td{font-weight:700;background:#f7f9fb}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+  .b-green{background:var(--green-bg);color:var(--green)}
+  .b-red{background:var(--red-bg);color:var(--red)}
+  .b-orange{background:var(--orange-bg);color:var(--orange)}
+  .b-gray{background:var(--gray-bg);color:var(--muted)}
+  .b-blue{background:var(--blue-bg);color:var(--primary-2)}
+  .muted{color:var(--muted)} .small{font-size:12px}
+  .red{color:var(--red)} .green{color:var(--green)}
+  .empty{text-align:center;color:var(--muted);padding:24px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .info{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px}
+  .info dt{color:var(--muted)} .info dd{margin:0;font-weight:500}
+  .back{background:none;border:0;color:var(--primary-2);cursor:pointer;padding:0;margin-bottom:10px;font:inherit}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .link{color:var(--primary-2);cursor:pointer;text-decoration:underline}
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:100;overflow-y:auto}
+  .modal{background:#fff;border-radius:12px;width:100%;max-width:640px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .modal.wide{max-width:860px}
+  .modal-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .modal-h h3{margin:0;font-size:16px}
+  .modal-b{padding:16px 18px}
+  .modal-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+  .x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+  .form label.full{grid-column:1/-1}
+  .form label input,.form label select,.form label textarea{color:var(--text)}
+  .req::after{content:" *";color:var(--red)}
+  .col-item{border:1px dashed #c4ced9;border-radius:8px;padding:10px;margin-bottom:8px;background:#fafcfe}
+  .col-item .form{gap:8px 10px}
+  .note{background:var(--blue-bg);border-radius:8px;padding:10px 12px;color:#284a73;font-size:13px;margin-bottom:12px}
+  .warn{background:var(--orange-bg);color:#7a520a}
+  .total-line{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-weight:600}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#22303f;color:#fff;padding:10px 18px;border-radius:8px;z-index:200;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  @media (max-width:720px){
+    .grid2,.form{grid-template-columns:1fr}
+    main{padding:10px}
+    header h1{font-size:15px}
+    nav button{padding:6px 8px;font-size:13px}
+  }
+  @media print{
+    header,.no-print,.back,.actions,.toolbar{display:none!important}
+    body{background:#fff}
+    .card{border:0;padding:0}
+    main{max-width:none;padding:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="shopTitle">💰 Quản lý cầm cố & thu chi</h1>
+  <nav id="nav">
+    <button data-view="dashboard">Tổng quan</button>
+    <button data-view="customers">Khách hàng</button>
+    <button data-view="loans">Hợp đồng cầm cố</button>
+    <button data-view="interest">Lãi theo tháng</button>
+    <button data-view="assets">Tài sản cầm cố</button>
+    <button data-view="ledger">Sổ thu chi</button>
+    <button data-view="settings">Dữ liệu</button>
+  </nav>
+</header>
+<main id="app"></main>
+<div id="modalRoot"></div>
+
+<script>
+'use strict';
+/* =================== DỮ LIỆU =================== */
+const STORE_KEY = 'qlcc_thuchi_v1';
+let DB = { customers: [], loans: [], txns: [], settings: { shopName: '', seq: 0 } };
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      DB = Object.assign({ customers: [], loans: [], txns: [], settings: { shopName: '', seq: 0 } }, d);
+      DB.settings = Object.assign({ shopName: '', seq: 0 }, DB.settings);
+    }
+  } catch (e) { alert('Không đọc được dữ liệu đã lưu: ' + e.message); }
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+  catch (e) { alert('Không lưu được dữ liệu: ' + e.message); }
+}
+
+const TXN_KINDS = {
+  giai_ngan: { label: 'Giải ngân cho vay', dir: 'chi' },
+  vay_them:  { label: 'Cho vay thêm', dir: 'chi' },
+  lai:       { label: 'Thu lãi', dir: 'thu' },
+  goc:       { label: 'Thu gốc', dir: 'thu' },
+  thanh_ly:  { label: 'Thanh lý tài sản', dir: 'thu' },
+  thu_khac:  { label: 'Thu khác', dir: 'thu' },
+  chi_khac:  { label: 'Chi khác', dir: 'chi' },
+};
+const ASSET_TYPES = ['Xe máy', 'Ô tô', 'Điện thoại', 'Laptop / Máy tính', 'Vàng / Trang sức', 'Sổ đỏ / Giấy tờ nhà đất', 'Đồng hồ', 'Thiết bị điện tử', 'Khác'];
+const ASSET_STATUS = { holding: 'Đang giữ', returned: 'Đã trả khách', liquidated: 'Đã thanh lý' };
+const LOAN_STATUS = { active: 'Đang vay', closed: 'Đã tất toán', liquidated: 'Đã thanh lý' };
+
+/* =================== TIỆN ÍCH =================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('vi-VN');
+const fmt = n => nf.format(Math.round(n || 0));
+const money = n => fmt(n) + ' đ';
+const parseMoney = s => { const v = parseInt(String(s ?? '').replace(/[^\d]/g, ''), 10); return isNaN(v) ? 0 : v; };
+const pad = n => String(n).padStart(2, '0');
+const toStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => toStr(new Date());
+const thisMonth = () => today().slice(0, 7);
+const fmtD = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+const fmtM = s => { const [y, m] = s.split('-'); return `Tháng ${Number(m)}/${y}`; };
+function addMonths(s, n) {
+  const d = parseD(s), day = d.getDate();
+  const r = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  const last = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+  r.setDate(Math.min(day, last));
+  return toStr(r);
+}
+const daysBetween = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
+const custById = id => DB.customers.find(c => c.id === id);
+const loanById = id => DB.loans.find(l => l.id === id);
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+function attachMoneyInputs(root) {
+  $$('input.money', root).forEach(inp => {
+    const f = () => { const v = parseMoney(inp.value); inp.value = inp.value.trim() === '' ? '' : fmt(v); };
+    inp.addEventListener('input', () => {
+      const v = parseMoney(inp.value);
+      inp.value = inp.value.replace(/[^\d]/g, '') === '' ? '' : fmt(v);
+    });
+    f();
+  });
+}
+function rateText(l) {
+  return l.rateType === 'fixed' ? `${money(l.rate)}/tháng` : `${String(l.rate).replace('.', ',')}%/tháng`;
+}
+
+/* =================== TÍNH LÃI =================== */
+/** Dư nợ gốc tại ngày d (tính cả giao dịch trong ngày d) */
+function principalAt(loan, d, txns) {
+  let p = loan.principal;
+  for (const t of txns) {
+    if (t.date > d) continue;
+    if (t.kind === 'vay_them') p += t.amount;
+    if (t.kind === 'goc') p -= t.amount;
+  }
+  return Math.max(0, p);
+}
+
+/**
+ * Lập lịch các kỳ lãi của hợp đồng.
+ * Kỳ k: từ (ngày vay + k-1 tháng) đến (ngày vay + k tháng); hạn đóng lãi = ngày cuối kỳ (đóng lãi cuối kỳ).
+ */
+function loanInfo(loan, asOf = today()) {
+  const txns = DB.txns.filter(t => t.loanId === loan.id);
+  const isOpen = loan.status === 'active';
+  const periods = [];
+  for (let k = 1; k <= 600; k++) {
+    const start = addMonths(loan.startDate, k - 1);
+    const due = addMonths(loan.startDate, k);
+    if (isOpen) { if (start > asOf) break; }
+    else if (!loan.closedDate || start >= loan.closedDate) break;
+    const base = principalAt(loan, start, txns);
+    if (base <= 0 && loan.rateType !== 'fixed') break;
+    const amount = loan.rateType === 'fixed' ? Math.round(loan.rate) : Math.round(base * loan.rate / 100);
+    const paidTx = txns.filter(t => t.kind === 'lai' && t.period === k);
+    const paid = paidTx.reduce((s, t) => s + t.amount, 0);
+    const remain = Math.max(0, amount - paid);
+    let status, cls;
+    if (paid >= amount) { status = 'Đã đóng'; cls = 'b-green'; }
+    else if (!isOpen) { status = paid > 0 ? 'Đóng một phần (đã đóng HĐ)' : 'Không thu (đã đóng HĐ)'; cls = 'b-gray'; }
+    else if (due < asOf) { status = paid > 0 ? 'Quá hạn - đóng thiếu' : 'Quá hạn - chưa đóng'; cls = 'b-red'; }
+    else if (due === asOf) { status = paid > 0 ? 'Đến hạn - đóng thiếu' : 'Đến hạn hôm nay'; cls = 'b-orange'; }
+    else { status = paid > 0 ? 'Đóng trước một phần' : 'Chưa đến hạn'; cls = 'b-blue'; }
+    const overdueDays = isOpen && remain > 0 && due < asOf ? daysBetween(due, asOf) : 0;
+    const lastPaid = paidTx.length ? paidTx.map(t => t.date).sort().pop() : '';
+    periods.push({ k, start, due, base, amount, paid, remain, status, cls, overdueDays, lastPaid });
+  }
+  const outstanding = principalAt(loan, '9999-12-31', txns);
+  const interestPaid = txns.filter(t => t.kind === 'lai').reduce((s, t) => s + t.amount, 0);
+  const overdue = periods.filter(p => p.overdueDays > 0 || (isOpen && p.due === asOf && p.remain > 0));
+  const owed = overdue.reduce((s, p) => s + p.remain, 0);
+  const firstUnpaid = periods.find(p => p.remain > 0);
+  const nextDue = isOpen ? (firstUnpaid ? firstUnpaid.due : addMonths(loan.startDate, periods.length + 1)) : '';
+  const principalPaid = txns.filter(t => t.kind === 'goc').reduce((s, t) => s + t.amount, 0);
+  const totalLent = loan.principal + txns.filter(t => t.kind === 'vay_them').reduce((s, t) => s + t.amount, 0);
+  return { txns, periods, outstanding, interestPaid, owed, overdue, nextDue, principalPaid, totalLent, maxOverdue: Math.max(0, ...overdue.map(p => p.overdueDays)) };
+}
+
+/** Lấy (hoặc dự tính) kỳ lãi có hạn đóng nằm trong tháng ym */
+function periodsDueInMonth(loan, ym) {
+  const res = [];
+  // đảm bảo lịch được mở rộng tới cuối tháng đang xem
+  const asOf = lastDayOfMonth(ym) > today() ? lastDayOfMonth(ym) : today();
+  const full = loanInfo(loan, asOf);
+  const realToday = today();
+  for (const p of full.periods) {
+    if (p.due.slice(0, 7) !== ym) continue;
+    // tính lại trạng thái theo ngày hôm nay
+    const q = Object.assign({}, p);
+    if (loan.status === 'active' && q.remain > 0) {
+      if (q.due < realToday) { q.status = q.paid > 0 ? 'Quá hạn - đóng thiếu' : 'Quá hạn - chưa đóng'; q.cls = 'b-red'; q.overdueDays = daysBetween(q.due, realToday); }
+      else if (q.due === realToday) { q.status = 'Đến hạn hôm nay'; q.cls = 'b-orange'; q.overdueDays = 0; }
+      else { q.status = q.paid > 0 ? 'Đóng trước một phần' : 'Chưa đến hạn'; q.cls = 'b-blue'; q.overdueDays = 0; }
+    }
+    res.push(q);
+  }
+  return res;
+}
+function lastDayOfMonth(ym) { const [y, m] = ym.split('-').map(Number); return toStr(new Date(y, m, 0)); }
+
+/* =================== ĐIỀU HƯỚNG =================== */
+let state = { view: 'dashboard', param: null };
+function go(view, param = null) {
+  state = { view, param };
+  location.hash = param ? `${view}/${param}` : view;
+}
+function route() {
+  const [v, p] = location.hash.replace(/^#/, '').split('/');
+  state = { view: v || 'dashboard', param: p || null };
+  render();
+}
+window.addEventListener('hashchange', route);
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]'); if (b) go(b.dataset.view);
+});
+
+function render() {
+  const base = { customer: 'customers', loan: 'loans' }[state.view] || state.view;
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === base));
+  $('#shopTitle').textContent = '💰 ' + (DB.settings.shopName || 'Quản lý cầm cố & thu chi');
+  const views = { dashboard: vDashboard, customers: vCustomers, customer: vCustomer, loans: vLoans, loan: vLoan, interest: vInterest, assets: vAssets, ledger: vLedger, settings: vSettings };
+  const fn = views[state.view] || vDashboard;
+  $('#app').innerHTML = fn();
+  bindView();
+  window.scrollTo(0, 0);
+}
+let viewBinders = [];
+function onRender(fn) { viewBinders.push(fn); }
+function bindView() { const b = viewBinders; viewBinders = []; b.forEach(f => f()); }
+
+/* =================== MODAL =================== */
+function openModal({ title, body, footer = '', wide = false, onOpen }) {
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="modal-bg"><div class="modal ${wide ? 'wide' : ''}">
+    <div class="modal-h"><h3>${esc(title)}</h3><button class="x" data-close>&times;</button></div>
+    <div class="modal-b">${body}</div>
+    ${footer ? `<div class="modal-f">${footer}</div>` : ''}
+  </div></div>`;
+  const bg = $('.modal-bg', root);
+  bg.addEventListener('mousedown', e => { if (e.target === bg) closeModal(); });
+  $$('[data-close]', root).forEach(b => b.addEventListener('click', closeModal));
+  attachMoneyInputs(root);
+  if (onOpen) onOpen(root);
+  const first = $('input:not([type=checkbox]),select,textarea', root); if (first) first.focus();
+}
+function closeModal() { $('#modalRoot').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* =================== TỔNG QUAN =================== */
+function allLoanInfos() { return DB.loans.map(l => ({ loan: l, info: loanInfo(l) })); }
+function vDashboard() {
+  const t = today(), ym = thisMonth();
+  const infos = allLoanInfos();
+  const active = infos.filter(x => x.loan.status === 'active');
+  const outstanding = active.reduce((s, x) => s + x.info.outstanding, 0);
+  const owed = active.reduce((s, x) => s + x.info.owed, 0);
+  const overdueLoans = active.filter(x => x.info.owed > 0).sort((a, b) => b.info.maxOverdue - a.info.maxOverdue);
+  const monthTx = DB.txns.filter(x => x.date.slice(0, 7) === ym);
+  const monthInterest = monthTx.filter(x => x.kind === 'lai').reduce((s, x) => s + x.amount, 0);
+  const monthThu = monthTx.filter(x => TXN_KINDS[x.kind].dir === 'thu').reduce((s, x) => s + x.amount, 0);
+  const monthChi = monthTx.filter(x => TXN_KINDS[x.kind].dir === 'chi').reduce((s, x) => s + x.amount, 0);
+  const in7 = toStr(new Date(parseD(t).getTime() + 7 * 86400000));
+  const upcoming = [];
+  for (const x of active) {
+    const inf = loanInfo(x.loan, in7);
+    for (const p of inf.periods) if (p.remain > 0 && p.due > t && p.due <= in7) upcoming.push({ loan: x.loan, p });
+  }
+  upcoming.sort((a, b) => a.p.due.localeCompare(b.p.due));
+  const holdingAssets = active.reduce((s, x) => s + (x.loan.collaterals || []).filter(c => c.status === 'holding').length, 0);
+  const hasData = DB.customers.length > 0;
+
+  onRender(() => {
+    $$('[data-loan]').forEach(el => el.addEventListener('click', () => go('loan', el.dataset.loan)));
+    const b1 = $('#qNewLoan'); if (b1) b1.onclick = () => loanForm();
+    const b2 = $('#qNewCus'); if (b2) b2.onclick = () => customerForm();
+    const b3 = $('#qSample'); if (b3) b3.onclick = loadSample;
+    $$('[data-pay]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); payInterestForm(el.dataset.pay); }));
+  });
+
+  return `
+  ${!hasData ? `<div class="card"><h2>Chào mừng!</h2>
+    <p>Phần mềm giúp bạn quản lý: <b>khách hàng</b>, <b>hợp đồng cầm cố</b> (số tiền vay, lãi suất hàng tháng), <b>tài sản cầm cố</b>,
+    theo dõi <b>khách đã đóng lãi / chưa đóng lãi</b> từng tháng và <b>sổ thu chi</b>.</p>
+    <p class="muted">Dữ liệu được lưu ngay trên trình duyệt của máy này. Hãy vào mục <b>Dữ liệu</b> để sao lưu thường xuyên.</p>
+    <div class="actions"><button class="btn primary" id="qNewCus">+ Thêm khách hàng đầu tiên</button><button class="btn" id="qSample">Dùng thử với dữ liệu mẫu</button></div></div>` : ''}
+  <div class="stats">
+    <div class="stat"><div class="lbl">Dư nợ gốc đang cho vay</div><div class="val">${money(outstanding)}</div><div class="sub">${active.length} hợp đồng đang hoạt động</div></div>
+    <div class="stat"><div class="lbl">Lãi quá hạn chưa đóng</div><div class="val red">${money(owed)}</div><div class="sub">${overdueLoans.length} hợp đồng nợ lãi</div></div>
+    <div class="stat"><div class="lbl">Lãi đã thu ${fmtM(ym).toLowerCase()}</div><div class="val green">${money(monthInterest)}</div><div class="sub">&nbsp;</div></div>
+    <div class="stat"><div class="lbl">Thu / Chi ${fmtM(ym).toLowerCase()}</div><div class="val" style="font-size:17px"><span class="green">+${fmt(monthThu)}</span> / <span class="red">-${fmt(monthChi)}</span></div><div class="sub">Chênh lệch: ${money(monthThu - monthChi)}</div></div>
+    <div class="stat"><div class="lbl">Tài sản đang giữ</div><div class="val">${holdingAssets}</div><div class="sub">${DB.customers.length} khách hàng</div></div>
+  </div>
+  ${hasData ? `<div class="toolbar"><button class="btn primary" id="qNewLoan">+ Lập hợp đồng cầm cố mới</button><button class="btn" id="qNewCus">+ Thêm khách hàng</button></div>` : ''}
+  <div class="grid2">
+    <div class="card"><h2>🔴 Khách quá hạn / đến hạn chưa đóng lãi</h2>
+      ${overdueLoans.length ? `<div class="tbl-wrap"><table><thead><tr><th>Khách hàng</th><th>HĐ</th><th class="num">Số kỳ nợ</th><th class="num">Lãi nợ</th><th class="num">Trễ</th><th></th></tr></thead><tbody>
+      ${overdueLoans.map(x => `<tr class="click" data-loan="${x.loan.id}"><td>${esc(custById(x.loan.customerId)?.name)}<div class="small muted">${esc(custById(x.loan.customerId)?.phone)}</div></td><td>${esc(x.loan.code)}</td><td class="num">${x.info.overdue.length}</td><td class="num red">${fmt(x.info.owed)}</td><td class="num">${x.info.maxOverdue ? x.info.maxOverdue + ' ngày' : 'Hôm nay'}</td><td><button class="btn sm green" data-pay="${x.loan.id}">Đóng lãi</button></td></tr>`).join('')}
+      </tbody></table></div>` : `<div class="empty">Không có khách nào nợ lãi 👍</div>`}
+    </div>
+    <div class="card"><h2>🟠 Sắp đến hạn đóng lãi (7 ngày tới)</h2>
+      ${upcoming.length ? `<div class="tbl-wrap"><table><thead><tr><th>Khách hàng</th><th>HĐ</th><th>Kỳ</th><th>Hạn đóng</th><th class="num">Số tiền</th></tr></thead><tbody>
+      ${upcoming.map(x => `<tr class="click" data-loan="${x.loan.id}"><td>${esc(custById(x.loan.customerId)?.name)}</td><td>${esc(x.loan.code)}</td><td>${x.p.k}</td><td>${fmtD(x.p.due)}</td><td class="num">${fmt(x.p.remain)}</td></tr>`).join('')}
+      </tbody></table></div>` : `<div class="empty">Không có kỳ lãi nào đến hạn trong 7 ngày tới</div>`}
+    </div>
+  </div>`;
+}
+
+/* =================== KHÁCH HÀNG =================== */
+let cusQuery = '';
+function vCustomers() {
+  const q = cusQuery.toLowerCase();
+  const list = DB.customers.filter(c => !q || [c.name, c.phone, c.idNo, c.address].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+  onRender(() => {
+    const s = $('#cusSearch'); s.oninput = () => { cusQuery = s.value; const pos = s.selectionStart; render(); const n = $('#cusSearch'); n.focus(); n.setSelectionRange(pos, pos); };
+    $('#addCus').onclick = () => customerForm();
+    $$('[data-cus]').forEach(el => el.addEventListener('click', () => go('customer', el.dataset.cus)));
+  });
+  return `<div class="card"><h2>Danh sách khách hàng (${DB.customers.length})</h2>
+    <div class="toolbar"><input id="cusSearch" class="grow" placeholder="🔍 Tìm theo tên, số điện thoại, CCCD, địa chỉ..." value="${esc(cusQuery)}"><button class="btn primary" id="addCus">+ Thêm khách hàng</button></div>
+    ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>Họ tên</th><th>Điện thoại</th><th>CCCD</th><th class="num">HĐ đang vay</th><th class="num">Dư nợ gốc</th><th class="num">Lãi đã đóng</th><th class="num">Lãi đang nợ</th><th>Tình trạng</th></tr></thead><tbody>
+    ${list.map(c => {
+      const loans = DB.loans.filter(l => l.customerId === c.id);
+      const infos = loans.map(l => ({ l, i: loanInfo(l) }));
+      const act = infos.filter(x => x.l.status === 'active');
+      const out = act.reduce((s, x) => s + x.i.outstanding, 0);
+      const paid = infos.reduce((s, x) => s + x.i.interestPaid, 0);
+      const owed = act.reduce((s, x) => s + x.i.owed, 0);
+      const st = !act.length ? '<span class="badge b-gray">Không có HĐ đang vay</span>' : owed > 0 ? '<span class="badge b-red">Chưa đóng lãi</span>' : '<span class="badge b-green">Đóng lãi đầy đủ</span>';
+      return `<tr class="click" data-cus="${c.id}"><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.address)}</div></td><td>${esc(c.phone)}</td><td>${esc(c.idNo)}</td><td class="num">${act.length}</td><td class="num">${fmt(out)}</td><td class="num green">${fmt(paid)}</td><td class="num ${owed ? 'red' : ''}">${fmt(owed)}</td><td>${st}</td></tr>`;
+    }).join('')}</tbody></table></div>` : `<div class="empty">${DB.customers.length ? 'Không tìm thấy khách hàng phù hợp' : 'Chưa có khách hàng nào'}</div>`}
+  </div>`;
+}
+
+function customerForm(id, after) {
+  const c = id ? custById(id) : { name: '', phone: '', idNo: '', idDate: '', address: '', note: '' };
+  openModal({
+    title: id ? 'Sửa thông tin khách hàng' : 'Thêm khách hàng mới',
+    body: `<div class="form">
+      <label class="full"><span class="req">Họ và tên</span><input id="f_name" value="${esc(c.name)}"></label>
+      <label>Số điện thoại<input id="f_phone" value="${esc(c.phone)}" inputmode="tel"></label>
+      <label>Số CCCD / CMND<input id="f_idNo" value="${esc(c.idNo)}"></label>
+      <label>Ngày cấp / Nơi cấp<input id="f_idDate" value="${esc(c.idDate)}"></label>
+      <label>Địa chỉ<input id="f_address" value="${esc(c.address)}"></label>
+      <label class="full">Ghi chú<textarea id="f_note">${esc(c.note)}</textarea></label></div>`,
+    footer: `<button class="btn" data-close>Hủy</button><button class="btn primary" id="f_save">Lưu</button>`,
+    onOpen: r => {
+      $('#f_save', r).onclick = () => {
+        const name = $('#f_name', r).value.trim();
+        if (!name) { alert('Vui lòng nhập họ tên'); return; }
+        const data = { name, phone: $('#f_phone', r).value.trim(), idNo: $('#f_idNo', r).value.trim(), idDate: $('#f_idDate', r).value.trim(), address: $('#f_address', r).value.trim(), note: $('#f_note', r).value.trim() };
+        let cid = id;
+        if (id) Object.assign(c, data);
+        else { cid = uid(); DB.customers.push(Object.assign({ id: cid, createdAt: today() }, data)); }
+        save(); closeModal(); toast('Đã lưu khách hàng');
+        if (after) after(cid); else render();
+      };
+    }
+  });
+}
+
+function vCustomer() {
+  const c = custById(state.param);
+  if (!c) return `<div class="card empty">Không tìm thấy khách hàng. <span class="link" onclick="go('customers')">Quay lại</span></div>`;
+  const loans = DB.loans.filter(l => l.customerId === c.id).sort((a, b) => b.startDate.localeCompare(a.startDate));
+  const infos = loans.map(l => ({ l, i: loanInfo(l) }));
+  const act = infos.filter(x => x.l.status === 'active');
+  const out = act.reduce((s, x) => s + x.i.outstanding, 0);
+  const paid = infos.reduce((s, x) => s + x.i.interestPaid, 0);
+  const owed = act.reduce((s, x) => s + x.i.owed, 0);
+  const txns = DB.txns.filter(t => t.customerId === c.id).sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+  const thu = txns.filter(t => TXN_KINDS[t.kind].dir === 'thu').reduce((s, t) => s + t.amount, 0);
+  const chi = txns.filter(t => TXN_KINDS[t.kind].dir === 'chi').reduce((s, t) => s + t.amount, 0);
+  onRender(() => {
+    $('#cEdit').onclick = () => customerForm(c.id);
+    $('#cDel').onclick = () => {
+      if (loans.length) { alert('Khách hàng đã có hợp đồng. Hãy xóa các hợp đồng trước khi xóa khách hàng.'); return; }
+      if (!confirm(`Xóa khách hàng "${c.name}"?`)) return;
+      DB.customers = DB.customers.filter(x => x.id !== c.id);
+      DB.txns = DB.txns.filter(t => t.customerId !== c.id);
+      save(); go('customers');
+    };
+    $('#cNewLoan').onclick = () => loanForm(null, c.id);
+    $$('[data-loan]').forEach(el => el.addEventListener('click', () => go('loan', el.dataset.loan)));
+  });
+  return `<button class="back" onclick="go('customers')">← Danh sách khách hàng</button>
+  <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>👤 ${esc(c.name)}</h2>
+    <div class="actions"><button class="btn primary" id="cNewLoan">+ Lập hợp đồng mới</button><button class="btn" id="cEdit">Sửa</button><button class="btn danger" id="cDel">Xóa</button></div></div>
+    <dl class="info"><dt>Điện thoại</dt><dd>${esc(c.phone) || '—'}</dd><dt>CCCD/CMND</dt><dd>${esc(c.idNo) || '—'} ${c.idDate ? `<span class="muted">(${esc(c.idDate)})</span>` : ''}</dd><dt>Địa chỉ</dt><dd>${esc(c.address) || '—'}</dd>${c.note ? `<dt>Ghi chú</dt><dd>${esc(c.note)}</dd>` : ''}</dl>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="lbl">Dư nợ gốc hiện tại</div><div class="val">${money(out)}</div><div class="sub">${act.length} HĐ đang vay / ${loans.length} HĐ</div></div>
+    <div class="stat"><div class="lbl">Tổng lãi đã đóng</div><div class="val green">${money(paid)}</div></div>
+    <div class="stat"><div class="lbl">Lãi đang nợ (quá hạn)</div><div class="val ${owed ? 'red' : ''}">${money(owed)}</div></div>
+    <div class="stat"><div class="lbl">Tổng thu / chi với khách</div><div class="val" style="font-size:17px"><span class="green">+${fmt(thu)}</span> / <span class="red">-${fmt(chi)}</span></div></div>
+  </div>
+  <div class="card"><h2>Hợp đồng cầm cố & tài sản</h2>
+    ${infos.length ? `<div class="tbl-wrap"><table><thead><tr><th>Mã HĐ</th><th>Ngày vay</th><th>Tài sản cầm cố</th><th class="num">Dư nợ gốc</th><th>Lãi suất</th><th class="num">Lãi đã đóng</th><th class="num">Lãi nợ</th><th>Trạng thái</th></tr></thead><tbody>
+    ${infos.map(({ l, i }) => `<tr class="click" data-loan="${l.id}"><td><b>${esc(l.code)}</b></td><td>${fmtD(l.startDate)}</td><td>${collateralSummary(l)}</td><td class="num">${fmt(i.outstanding)}</td><td>${rateText(l)}</td><td class="num green">${fmt(i.interestPaid)}</td><td class="num ${i.owed ? 'red' : ''}">${fmt(i.owed)}</td><td>${loanStatusBadge(l, i)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">Khách chưa có hợp đồng nào</div>'}
+  </div>
+  <div class="card"><h2>Lịch sử thu chi của khách</h2>${txnTable(txns, { showCustomer: false })}</div>`;
+}
+
+function collateralSummary(l) {
+  const cs = l.collaterals || [];
+  if (!cs.length) return '<span class="muted">—</span>';
+  return cs.map(c => `<div>${esc(c.type)}: <b>${esc(c.name)}</b>${c.serial ? ` <span class="muted small">(${esc(c.serial)})</span>` : ''}</div>`).join('');
+}
+function loanStatusBadge(l, i) {
+  if (l.status === 'closed') return '<span class="badge b-gray">Đã tất toán</span>';
+  if (l.status === 'liquidated') return '<span class="badge b-gray">Đã thanh lý</span>';
+  if (i.owed > 0) return `<span class="badge b-red">Nợ lãi ${i.overdue.length} kỳ</span>`;
+  return '<span class="badge b-green">Đang vay - đúng hạn</span>';
+}
+
+/* =================== HỢP ĐỒNG =================== */
+let loanFilter = { q: '', status: 'active' };
+function vLoans() {
+  const q = loanFilter.q.toLowerCase();
+  const list = DB.loans.filter(l => {
+    if (loanFilter.status === 'owed') { if (l.status !== 'active') return false; }
+    else if (loanFilter.status !== 'all' && l.status !== loanFilter.status) return false;
+    if (!q) return true;
+    const c = custById(l.customerId);
+    return [l.code, c?.name, c?.phone, ...(l.collaterals || []).map(x => x.name + ' ' + x.serial + ' ' + x.type)].join(' ').toLowerCase().includes(q);
+  }).map(l => ({ l, i: loanInfo(l) }))
+    .filter(x => loanFilter.status !== 'owed' || x.i.owed > 0)
+    .sort((a, b) => b.l.startDate.localeCompare(a.l.startDate));
+  const sumOut = list.reduce((s, x) => s + (x.l.status === 'active' ? x.i.outstanding : 0), 0);
+  const sumOwed = list.reduce((s, x) => s + (x.l.status === 'active' ? x.i.owed : 0), 0);
+  onRender(() => {
+    const s = $('#loanSearch'); s.oninput = () => { loanFilter.q = s.value; const pos = s.selectionStart; render(); const n = $('#loanSearch'); n.focus(); n.setSelectionRange(pos, pos); };
+    $('#loanStatus').onchange = e => { loanFilter.status = e.target.value; render(); };
+    $('#addLoan').onclick = () => loanForm();
+    $$('[data-loan]').forEach(el => el.addEventListener('click', () => go('loan', el.dataset.loan)));
+    $$('[data-pay]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); payInterestForm(el.dataset.pay); }));
+  });
+  return `<div class="card"><h2>Hợp đồng cầm cố</h2>
+    <div class="toolbar"><input id="loanSearch" class="grow" placeholder="🔍 Tìm mã HĐ, tên khách, tài sản, biển số, IMEI..." value="${esc(loanFilter.q)}">
+      <select id="loanStatus">${[['active', 'Đang vay'], ['owed', 'Đang nợ lãi'], ['closed', 'Đã tất toán'], ['liquidated', 'Đã thanh lý'], ['all', 'Tất cả']].map(([v, t]) => `<option value="${v}" ${loanFilter.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <button class="btn primary" id="addLoan">+ Lập hợp đồng mới</button></div>
+    ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>Mã HĐ</th><th>Khách hàng</th><th>Tài sản cầm cố</th><th>Ngày vay</th><th class="num">Dư nợ gốc</th><th>Lãi suất</th><th class="num">Lãi/tháng</th><th>Hạn đóng lãi tới</th><th class="num">Lãi nợ</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    ${list.map(({ l, i }) => {
+      const c = custById(l.customerId);
+      const monthly = l.rateType === 'fixed' ? l.rate : Math.round(i.outstanding * l.rate / 100);
+      return `<tr class="click" data-loan="${l.id}"><td><b>${esc(l.code)}</b></td><td>${esc(c?.name)}<div class="small muted">${esc(c?.phone)}</div></td><td>${collateralSummary(l)}</td><td>${fmtD(l.startDate)}</td><td class="num">${fmt(i.outstanding)}</td><td>${rateText(l)}</td><td class="num">${l.status === 'active' ? fmt(monthly) : '—'}</td><td>${i.nextDue ? fmtD(i.nextDue) : '—'}</td><td class="num ${i.owed ? 'red' : ''}">${l.status === 'active' ? fmt(i.owed) : '—'}</td><td>${loanStatusBadge(l, i)}</td><td>${l.status === 'active' ? `<button class="btn sm green" data-pay="${l.id}">Đóng lãi</button>` : ''}</td></tr>`;
+    }).join('')}</tbody><tfoot><tr><td colspan="4">Tổng (${list.length} HĐ)</td><td class="num">${fmt(sumOut)}</td><td colspan="3"></td><td class="num red">${fmt(sumOwed)}</td><td colspan="2"></td></tr></tfoot></table></div>` : '<div class="empty">Không có hợp đồng nào</div>'}
+  </div>`;
+}
+
+function nextLoanCode() {
+  DB.settings.seq = (DB.settings.seq || 0) + 1;
+  return 'HD' + String(DB.settings.seq).padStart(4, '0');
+}
+
+function collateralRow(c = {}) {
+  c = Object.assign({ type: 'Xe máy', name: '', serial: '', value: '', storage: '', docs: '', status: 'holding', id: uid() }, c);
+  return `<div class="col-item" data-cid="${esc(c.id)}"><div class="form">
+    <label>Loại tài sản<select class="c_type">${ASSET_TYPES.map(t => `<option ${t === c.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label><span class="req">Tên / mô tả tài sản</span><input class="c_name" value="${esc(c.name)}" placeholder="VD: Honda Vision đỏ 2021, iPhone 14 Pro 256GB, nhẫn vàng 18K 2 chỉ..."></label>
+    <label>Biển số / Số khung / IMEI / Số seri<input class="c_serial" value="${esc(c.serial)}"></label>
+    <label>Giá trị ước tính (đ)<input class="c_value money" inputmode="numeric" value="${c.value ? fmt(c.value) : ''}"></label>
+    <label>Giấy tờ kèm theo<input class="c_docs" value="${esc(c.docs)}" placeholder="VD: Cà vẹt xe, hóa đơn, hộp..."></label>
+    <label>Nơi cất giữ<input class="c_storage" value="${esc(c.storage)}" placeholder="VD: Kho A, két số 2..."></label>
+    <label>Tình trạng<select class="c_status">${Object.entries(ASSET_STATUS).map(([k, v]) => `<option value="${k}" ${k === c.status ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label style="justify-content:flex-end"><button class="btn sm danger c_del" type="button">Bỏ tài sản này</button></label>
+  </div></div>`;
+}
+
+function loanForm(id, presetCustomer) {
+  const editing = !!id;
+  const l = id ? loanById(id) : { customerId: presetCustomer || '', principal: '', rate: 3, rateType: 'percent', startDate: today(), note: '', collaterals: [{}] };
+  if (!DB.customers.length && !editing) {
+    if (confirm('Chưa có khách hàng. Thêm khách hàng mới ngay?')) customerForm(null, cid => loanForm(null, cid));
+    return;
+  }
+  const custOpts = DB.customers.slice().sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+    .map(c => `<option value="${c.id}" ${c.id === l.customerId ? 'selected' : ''}>${esc(c.name)}${c.phone ? ' - ' + esc(c.phone) : ''}</option>`).join('');
+  const hasTx = editing && DB.txns.some(t => t.loanId === id && t.kind !== 'giai_ngan');
+  openModal({
+    title: editing ? `Sửa hợp đồng ${l.code}` : 'Lập hợp đồng cầm cố mới', wide: true,
+    body: `<div class="form">
+      <label class="full"><span class="req">Khách hàng</span><div style="display:flex;gap:6px"><select id="l_cus" style="flex:1"><option value="">-- Chọn khách hàng --</option>${custOpts}</select><button class="btn" type="button" id="l_newCus">+ Khách mới</button></div></label>
+      <label><span class="req">Số tiền vay (đ)</span><input id="l_principal" class="money" inputmode="numeric" value="${l.principal ? fmt(l.principal) : ''}"></label>
+      <label><span class="req">Ngày vay</span><input id="l_start" type="date" value="${l.startDate}"></label>
+      <label>Cách tính lãi<select id="l_rateType"><option value="percent" ${l.rateType === 'percent' ? 'selected' : ''}>Theo % / tháng trên dư nợ gốc</option><option value="fixed" ${l.rateType === 'fixed' ? 'selected' : ''}>Số tiền lãi cố định mỗi tháng</option></select></label>
+      <label><span class="req" id="l_rateLbl">Lãi suất (%/tháng)</span><input id="l_rate" value="${l.rateType === 'fixed' ? fmt(l.rate) : String(l.rate).replace('.', ',')}" inputmode="decimal"></label>
+      <label class="full">Ghi chú<textarea id="l_note">${esc(l.note)}</textarea></label>
+      <div class="full note" id="l_preview"></div>
+    </div>
+    ${hasTx ? '<div class="note warn">Hợp đồng đã có giao dịch đóng lãi / trả gốc. Nếu đổi số tiền vay, ngày vay hoặc lãi suất thì lịch lãi sẽ được tính lại.</div>' : ''}
+    <h3 style="margin:14px 0 8px;font-size:15px">🏷️ Tài sản cầm cố</h3>
+    <div id="l_cols">${(l.collaterals && l.collaterals.length ? l.collaterals : [{}]).map(collateralRow).join('')}</div>
+    <button class="btn sm" type="button" id="l_addCol">+ Thêm tài sản</button>`,
+    footer: `<button class="btn" data-close>Hủy</button><button class="btn primary" id="l_save">${editing ? 'Lưu thay đổi' : 'Lập hợp đồng & giải ngân'}</button>`,
+    onOpen: r => {
+      const typeSel = $('#l_rateType', r), rateInp = $('#l_rate', r);
+      const getRate = () => typeSel.value === 'fixed' ? parseMoney(rateInp.value) : parseFloat(rateInp.value.replace(',', '.')) || 0;
+      const preview = () => {
+        const p = parseMoney($('#l_principal', r).value), rt = getRate();
+        const m = typeSel.value === 'fixed' ? rt : Math.round(p * rt / 100);
+        const s = $('#l_start', r).value;
+        $('#l_preview', r).innerHTML = `Tiền lãi mỗi tháng: <b>${money(m)}</b>${s ? ` · Hạn đóng lãi kỳ đầu: <b>${fmtD(addMonths(s, 1))}</b>, sau đó ngày ${Number(s.slice(8))} hàng tháng` : ''}${typeSel.value === 'percent' && p ? ` · Quy đổi ≈ ${fmt(m / 30 / (p / 1e6))} đ/triệu/ngày` : ''}`;
+      };
+      const onType = () => {
+        $('#l_rateLbl', r).textContent = typeSel.value === 'fixed' ? 'Tiền lãi mỗi tháng (đ)' : 'Lãi suất (%/tháng)';
+        if (typeSel.value === 'fixed') { rateInp.classList.add('money'); rateInp.value = rateInp.value ? fmt(parseMoney(rateInp.value)) : ''; }
+        else rateInp.classList.remove('money');
+        preview();
+      };
+      typeSel.onchange = () => { rateInp.value = ''; onType(); };
+      rateInp.addEventListener('input', () => { if (typeSel.value === 'fixed') rateInp.value = rateInp.value.replace(/[^\d]/g, '') ? fmt(parseMoney(rateInp.value)) : ''; preview(); });
+      $('#l_principal', r).addEventListener('input', preview);
+      $('#l_start', r).addEventListener('change', preview);
+      onType();
+      const bindCols = () => {
+        attachMoneyInputs($('#l_cols', r));
+        $$('.c_del', r).forEach(b => b.onclick = () => { b.closest('.col-item').remove(); });
+      };
+      bindCols();
+      $('#l_addCol', r).onclick = () => { $('#l_cols', r).insertAdjacentHTML('beforeend', collateralRow()); bindCols(); };
+      $('#l_newCus', r).onclick = () => {
+        // lưu tạm dữ liệu form rồi mở form khách hàng
+        closeModal();
+        customerForm(null, cid => loanForm(null, cid));
+      };
+      $('#l_save', r).onclick = () => {
+        const customerId = $('#l_cus', r).value;
+        const principal = parseMoney($('#l_principal', r).value);
+        const startDate = $('#l_start', r).value;
+        const rate = getRate();
+        if (!customerId) return alert('Vui lòng chọn khách hàng');
+        if (!principal) return alert('Vui lòng nhập số tiền vay');
+        if (!startDate) return alert('Vui lòng chọn ngày vay');
+        if (!(rate > 0)) return alert('Vui lòng nhập lãi suất / tiền lãi hợp lệ');
+        const collaterals = $$('.col-item', r).map(el => ({
+          id: el.dataset.cid, type: $('.c_type', el).value, name: $('.c_name', el).value.trim(), serial: $('.c_serial', el).value.trim(),
+          value: parseMoney($('.c_value', el).value), docs: $('.c_docs', el).value.trim(), storage: $('.c_storage', el).value.trim(), status: $('.c_status', el).value
+        })).filter(c => c.name);
+        if (!collaterals.length && !confirm('Hợp đồng chưa có tài sản cầm cố (chưa nhập tên tài sản). Vẫn lưu?')) return;
+        const data = { customerId, principal, startDate, rate, rateType: typeSel.value, note: $('#l_note', r).value.trim(), collaterals };
+        let lid = id;
+        if (editing) {
+          Object.assign(l, data);
+          const g = DB.txns.find(t => t.loanId === id && t.kind === 'giai_ngan');
+          if (g) Object.assign(g, { amount: principal, date: startDate, customerId });
+          DB.txns.forEach(t => { if (t.loanId === id) t.customerId = customerId; });
+        } else {
+          lid = uid();
+          const code = nextLoanCode();
+          DB.loans.push(Object.assign({ id: lid, code, status: 'active', createdAt: today() }, data));
+          DB.txns.push({ id: uid(), ts: Date.now(), date: startDate, kind: 'giai_ngan', amount: principal, customerId, loanId: lid, note: `Giải ngân HĐ ${code}` });
+        }
+        save(); closeModal(); toast(editing ? 'Đã lưu hợp đồng' : 'Đã lập hợp đồng');
+        go('loan', lid); if (editing) render();
+      };
+    }
+  });
+}
+
+function vLoan() {
+  const l = loanById(state.param);
+  if (!l) return `<div class="card empty">Không tìm thấy hợp đồng. <span class="link" onclick="go('loans')">Quay lại</span></div>`;
+  const c = custById(l.customerId);
+  const i = loanInfo(l);
+  const txns = i.txns.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+  const isOpen = l.status === 'active';
+  const sumDue = i.periods.reduce((s, p) => s + p.amount, 0), sumPaid = i.periods.reduce((s, p) => s + p.paid, 0);
+  onRender(() => {
+    const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
+    on('#lPay', () => payInterestForm(l.id));
+    on('#lPrincipal', () => principalForm(l.id));
+    on('#lMore', () => moreLoanForm(l.id));
+    on('#lClose', () => closeLoanForm(l.id));
+    on('#lLiq', () => liquidateForm(l.id));
+    on('#lEdit', () => loanForm(l.id));
+    on('#lPrint', () => window.print());
+    on('#lReopen', () => {
+      if (!confirm('Mở lại hợp đồng này? (Các giao dịch tất toán/thanh lý đã ghi vẫn giữ nguyên, bạn có thể xóa trong lịch sử bên dưới nếu ghi nhầm)')) return;
+      l.status = 'active'; delete l.closedDate; (l.collaterals || []).forEach(x => x.status = 'holding'); save(); render();
+    });
+    on('#lDel', () => {
+      if (!confirm(`Xóa hợp đồng ${l.code} và TOÀN BỘ giao dịch liên quan (giải ngân, đóng lãi, trả gốc)? Không thể hoàn tác.`)) return;
+      DB.loans = DB.loans.filter(x => x.id !== l.id); DB.txns = DB.txns.filter(t => t.loanId !== l.id);
+      save(); go('customer', l.customerId);
+    });
+    $$('[data-payk]').forEach(b => b.onclick = () => payInterestForm(l.id, Number(b.dataset.payk)));
+    bindTxnTable();
+  });
+  return `<button class="back" onclick="history.back()">← Quay lại</button>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+      <div><h2 style="margin-bottom:4px">📄 Hợp đồng ${esc(l.code)} ${loanStatusBadge(l, i)}</h2>
+      <div>Khách hàng: <span class="link" onclick="go('customer','${l.customerId}')"><b>${esc(c?.name)}</b></span> ${c?.phone ? '· ' + esc(c.phone) : ''} ${c?.idNo ? '· CCCD ' + esc(c.idNo) : ''}</div></div>
+      <div class="actions">
+        ${isOpen ? `<button class="btn green" id="lPay">💵 Đóng lãi</button><button class="btn" id="lPrincipal">Trả bớt gốc</button><button class="btn" id="lMore">Vay thêm</button><button class="btn primary" id="lClose">✅ Tất toán / chuộc đồ</button><button class="btn danger" id="lLiq">Thanh lý tài sản</button>` : `<button class="btn" id="lReopen">Mở lại HĐ</button>`}
+        <button class="btn" id="lEdit">Sửa</button><button class="btn" id="lPrint">🖨️ In</button><button class="btn danger" id="lDel">Xóa</button>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <dl class="info">
+        <dt>Ngày vay</dt><dd>${fmtD(l.startDate)}</dd>
+        <dt>Số tiền vay ban đầu</dt><dd>${money(l.principal)}</dd>
+        ${i.totalLent !== l.principal ? `<dt>Tổng đã cho vay</dt><dd>${money(i.totalLent)}</dd>` : ''}
+        <dt>Đã trả gốc</dt><dd>${money(i.principalPaid)}</dd>
+        <dt>Dư nợ gốc còn lại</dt><dd><b>${money(i.outstanding)}</b></dd>
+        <dt>Lãi suất</dt><dd>${rateText(l)} · Đóng lãi ngày ${Number(l.startDate.slice(8))} hàng tháng</dd>
+        ${!isOpen ? `<dt>Ngày kết thúc</dt><dd>${fmtD(l.closedDate)} (${LOAN_STATUS[l.status]})</dd>` : ''}
+        ${l.note ? `<dt>Ghi chú</dt><dd>${esc(l.note)}</dd>` : ''}
+      </dl>
+      <dl class="info">
+        <dt>Tổng lãi đã đóng</dt><dd class="green">${money(i.interestPaid)}</dd>
+        <dt>Lãi quá hạn chưa đóng</dt><dd class="${i.owed ? 'red' : ''}">${money(i.owed)} ${i.overdue.length ? `(${i.overdue.length} kỳ, trễ nhất ${i.maxOverdue} ngày)` : ''}</dd>
+        ${isOpen ? `<dt>Hạn đóng lãi tiếp theo</dt><dd>${fmtD(i.nextDue)}</dd>` : ''}
+      </dl>
+    </div>
+    <h3>🏷️ Tài sản cầm cố</h3>
+    ${(l.collaterals || []).length ? `<div class="tbl-wrap"><table><thead><tr><th>Loại</th><th>Tên / mô tả</th><th>Biển số / IMEI / Seri</th><th class="num">Giá trị ước tính</th><th>Giấy tờ kèm</th><th>Nơi cất</th><th>Tình trạng</th></tr></thead><tbody>
+    ${l.collaterals.map(x => `<tr><td>${esc(x.type)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.serial)}</td><td class="num">${x.value ? fmt(x.value) : ''}</td><td>${esc(x.docs)}</td><td>${esc(x.storage)}</td><td>${assetBadge(x.status)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="muted">Chưa khai báo tài sản. Bấm "Sửa" để thêm.</div>'}
+  </div>
+  <div class="card"><h2>📅 Lịch đóng lãi hàng tháng</h2>
+    ${i.periods.length ? `<div class="tbl-wrap"><table><thead><tr><th>Kỳ</th><th>Thời gian</th><th>Hạn đóng</th><th class="num">Dư nợ tính lãi</th><th class="num">Lãi phải đóng</th><th class="num">Đã đóng</th><th class="num">Còn thiếu</th><th>Ngày đóng</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    ${i.periods.map(p => `<tr><td>${p.k}</td><td class="small">${fmtD(p.start)} → ${fmtD(p.due)}</td><td>${fmtD(p.due)}</td><td class="num">${fmt(p.base)}</td><td class="num">${fmt(p.amount)}</td><td class="num green">${fmt(p.paid)}</td><td class="num ${p.remain && isOpen ? 'red' : ''}">${fmt(p.remain)}</td><td>${fmtD(p.lastPaid)}</td><td><span class="badge ${p.cls}">${p.status}${p.overdueDays ? ` ${p.overdueDays} ngày` : ''}</span></td><td>${isOpen && p.remain > 0 ? `<button class="btn sm green" data-payk="${p.k}">Đóng</button>` : ''}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="4">Tổng</td><td class="num">${fmt(sumDue)}</td><td class="num">${fmt(sumPaid)}</td><td class="num">${fmt(sumDue - sumPaid)}</td><td colspan="3"></td></tr></tfoot></table></div>` : '<div class="empty">Chưa có kỳ lãi nào</div>'}
+    <p class="small muted">Mỗi kỳ = 1 tháng tính từ ngày vay. Lãi kỳ = dư nợ gốc đầu kỳ × lãi suất. Khách đóng lãi vào cuối mỗi kỳ.</p>
+  </div>
+  <div class="card"><h2>🧾 Lịch sử giao dịch</h2>${txnTable(txns, { showCustomer: false, showLoan: false })}</div>`;
+}
+function assetBadge(s) { return `<span class="badge ${s === 'holding' ? 'b-blue' : s === 'returned' ? 'b-green' : 'b-gray'}">${ASSET_STATUS[s] || s}</span>`; }
+
+/* ---------- Đóng lãi ---------- */
+function payInterestForm(loanId, focusK) {
+  const l = loanById(loanId);
+  const date0 = today();
+  // Lấy lịch mở rộng 12 tháng để cho phép đóng trước
+  const info = loanInfo(l, addMonths(date0, 12));
+  const unpaid = info.periods.filter(p => p.remain > 0);
+  const c = custById(l.customerId);
+  if (!unpaid.length) { alert('Không có kỳ lãi nào cần đóng.'); return; }
+  const firstFuture = unpaid.findIndex(p => p.due > date0);
+  const defaultCount = focusK ? unpaid.findIndex(p => p.k === focusK) + 1 : Math.max(1, firstFuture === -1 ? unpaid.length : firstFuture || 1);
+  openModal({
+    title: `Đóng lãi - ${l.code} - ${c?.name || ''}`, wide: true,
+    body: `<div class="note">Đánh dấu các kỳ khách đóng lãi. Có thể sửa số tiền nếu khách đóng thiếu / đóng tròn số.</div>
+    <div class="form" style="margin-bottom:10px"><label>Ngày đóng<input type="date" id="p_date" value="${date0}"></label><label>Ghi chú<input id="p_note" placeholder="VD: chuyển khoản, tiền mặt..."></label></div>
+    <div class="tbl-wrap"><table><thead><tr><th></th><th>Kỳ</th><th>Hạn đóng</th><th class="num">Lãi phải đóng</th><th class="num">Đã đóng</th><th class="num">Số tiền đóng lần này</th><th>Trạng thái</th></tr></thead><tbody>
+    ${unpaid.map((p, idx) => `<tr><td><input type="checkbox" class="p_chk" data-k="${p.k}" ${idx < defaultCount ? 'checked' : ''}></td><td>${p.k}</td><td>${fmtD(p.due)}</td><td class="num">${fmt(p.amount)}</td><td class="num">${fmt(p.paid)}</td><td class="num"><input class="money p_amt" data-k="${p.k}" value="${fmt(p.remain)}" style="width:130px;text-align:right"></td><td><span class="badge ${p.due > date0 ? 'b-blue' : p.cls}">${p.due > date0 ? 'Đóng trước' : p.status}</span></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="total-line" style="margin-top:10px"><span>Tổng tiền lãi thu lần này</span><span id="p_total"></span></div>`,
+    footer: `<button class="btn" data-close>Hủy</button><button class="btn green" id="p_save">Xác nhận đã thu lãi</button>`,
+    onOpen: r => {
+      const calc = () => {
+        let s = 0; $$('.p_chk', r).forEach(ch => { if (ch.checked) s += parseMoney($(`.p_amt[data-k="${ch.dataset.k}"]`, r).value); });
+        $('#p_total', r).textContent = money(s);
+      };
+      $$('.p_chk,.p_amt', r).forEach(el => el.addEventListener('input', calc)); calc();
+      $('#p_save', r).onclick = () => {
+        const date = $('#p_date', r).value; if (!date) return alert('Chọn ngày đóng');
+        const note = $('#p_note', r).value.trim();
+        const items = $$('.p_chk', r).filter(ch => ch.checked).map(ch => ({ k: Number(ch.dataset.k), amt: parseMoney($(`.p_amt[data-k="${ch.dataset.k}"]`, r).value) })).filter(x => x.amt > 0);
+        if (!items.length) return alert('Chọn ít nhất một kỳ có số tiền > 0');
+        for (const it of items) DB.txns.push({ id: uid(), ts: Date.now(), date, kind: 'lai', amount: it.amt, customerId: l.customerId, loanId: l.id, period: it.k, note: `Lãi kỳ ${it.k} HĐ ${l.code}${note ? ' - ' + note : ''}` });
+        save(); closeModal(); toast('Đã ghi nhận đóng lãi'); render();
+      };
+    }
+  });
+}
+
+/* ---------- Trả gốc / vay thêm ---------- */
+function principalForm(loanId) {
+  const l = loanById(loanId), i = loanInfo(l);
+  openModal({
+    title: `Trả bớt gốc - ${l.code}`,
+    body: `<div class="note">Dư nợ gốc hiện tại: <b>${money(i.outstanding)}</b>. Sau khi trả bớt gốc, lãi các kỳ sau sẽ tính trên dư nợ mới.</div>
+    <div class="form"><label><span class="req">Số tiền trả gốc</span><input id="g_amt" class="money" inputmode="numeric"></label><label>Ngày trả<input id="g_date" type="date" value="${today()}"></label><label class="full">Ghi chú<input id="g_note"></label></div>`,
+    footer: `<button class="btn" data-close>Hủy</button><button class="btn primary" id="g_save">Lưu</button>`,
+    onOpen: r => $('#g_save', r).onclick = () => {
+      const amt = parseMoney($('#g_amt', r).value), date = $('#g_date', r).value;
+      if (!amt) return alert('Nhập số tiền');
+      if (amt > i.outstanding) return alert('Số tiền lớn hơn dư nợ gốc');
+      if (amt === i.outstanding && confirm('Khách trả hết gốc. Chuyển sang Tất toán hợp đồng (tính cả lãi còn nợ)?')) { closeModal(); closeLoanForm(loanId); return; }
+      DB.txns.push({ id: uid(), ts: Date.now(), date, kind: 'goc', amount: amt, customerId: l.customerId, loanId: l.id, note: `Trả bớt gốc HĐ ${l.code}${$('#g_note', r).value ? ' - ' + $('#g_note', r).value : ''}` });
+      save(); closeModal(); toast('Đã ghi nhận trả gốc'); render();
+    }
+  });
+}
+function moreLoanForm(loanId) {
+  const l = loanById(loanId), i = loanInfo(l);
+  openModal({
+    title: `Cho vay thêm - ${l.code}`,
+    body: `<div class="note">Dư nợ gốc hiện tại: <b>${money(i.outstanding)}</b>. Khoản vay thêm sẽ được cộng vào dư nợ và tính lãi từ kỳ sau.</div>
+    <div class="form"><label><span class="req">Số tiền vay thêm</span><input id="v_amt" class="money" inputmode="numeric"></label><label>Ngày<input id="v_date" type="date" value="${today()}"></label><label class="full">Ghi chú<input id="v_note"></label></div>`,
+    footer: `<button class="btn" data-close>Hủy</button><button class="btn primary" id="v_save">Lưu</button>`,
+    onOpen: r => $('#v_save', r).onclick = () => {
+      const amt = parseMoney($('#v_amt', r).value), date = $('#v_date', r).value;
+      if (!amt) return alert('Nhập số tiền');
+      DB.txns.push({ id: uid(), ts: Date.now(), date, kind: 'vay_them', amount: amt, customerId: l.customerId, loanId: l.id, note: `Vay thêm HĐ ${l.code}${$('#v_note', r).value ? ' - ' + $('#v_note', r).value : ''}` });
+      save(); closeModal(); toast('Đã ghi nhận vay thêm'); render();
+    }
+  });
+}
+
+/* ---------- Tất toán ---------- */
+function settlementCalc(l, date, prorate) {
+  const info = loanInfo(l, date);
+  const items = [];
+  for (const p of info.periods) {
+    if (p.remain <= 0) continue;
+    if (p.due <= date) items.push({ k: p.k, label: `Lãi kỳ ${p.k} (hạn ${fmtD(p.due)})`, amt: p.remain });
+    else if (p.start < date || (p.start === date && false)) {
+      const total = daysBetween(p.start, p.due), used = daysBetween(p.start, date);
+      const amt = prorate ? Math.max(0, Math.round(p.amount * used / total) - p.paid) : p.remain;
+      if (amt > 0) items.push({ k: p.k, label: `Lãi kỳ ${p.k} ${prorate ? `tính theo ngày (${used}/${total} ngày)` : '(cả kỳ)'}`, amt });
+    }
+  }
+  return { items, principal: principalAt(l, '9999-12-31', info.txns) };
+}
+function closeLoanForm(loanId) {
+  const l = loanById(loanId), c = custById(l.customerId);
+  openModal({
+    title: `Tất toán / Chuộc tài sản - ${l.code} - ${c?.name || ''}`,
+    body: `<div class="form" style="margin-bottom:10px"><label>Ngày tất toán<input id="s_date" type="date" value="${today()}"></label>
+      <label style="flex-direction:row;align-items:center;gap:8px;margin-top:20px"><input type="checkbox" id="s_pro" checked> Tính lãi kỳ đang chạy theo số ngày thực tế</label></div>
+      <div id="s_list"></div>
+      <label class="small muted" style="display:block;margin-top:10px">Ghi chú<input id="s_note" style="width:100%"></label>
+      <div class="note" style="margin-top:10px">Sau khi tất toán, tài sản cầm cố được chuyển sang trạng thái <b>Đã trả khách</b>.</div>`,
+    footer: `<button class="btn" data-close>Hủy</button><button class="btn primary" id="s_save">Xác nhận tất toán</button>`,
+    onOpen: r => {
+      let calc;
+      const draw = () => {
+        calc = settlementCalc(l, $('#s_date', r).value || today(), $('#s_pro', r).checked);
+        $('#s_list', r).innerHTML = `<table><tbody>
+          <tr><td>Gốc còn lại</td><td class="num"><input class="money" id="s_goc" value="${fmt(calc.principal)}" style="width:150px;text-align:right"></td></tr>
+          ${calc.items.map((it, idx) => `<tr><td>${it.label}</td><td class="num"><input class="money s_lai" data-idx="${idx}" value="${fmt(it.amt)}" style="width:150px;text-align:right"></td></tr>`).join('')}
+          ${!calc.items.length ? '<tr><td class="muted" colspan="2">Không còn lãi phải đóng</td></tr>' : ''}
+        </tbody><tfoot><tr><td>Tổng khách phải trả</td><td class="num" id="s_total"></td></tr></tfoot></table>`;
+        attachMoneyInputs($('#s_list', r));
+        const sum = () => { let s = parseMoney($('#s_goc', r).value); $$('.s_lai', r).forEach(x => s += parseMoney(x.value)); $('#s_total', r).textContent = money(s); };
+        $$('#s_list input', r).forEach(x => x.addEventListener('input', sum)); sum();
+      };
+      $('#s_date', r).onchange = draw; $('#s_pro', r).onchange = draw; draw();
+      $('#s_save', r).onclick = () => {
+        const date = $('#s_date', r).value; if (!date) return alert('Chọn ngày');
+        const note = $('#s_note', r).value.trim();
+        const goc = parseMoney($('#s_goc', r).value);
+        const ts = Date.now();
+        $$('.s_lai', r).forEach(x => {
+          const it = calc.items[Number(x.dataset.idx)], amt = parseMoney(x.value);
+          if (amt > 0) DB.txns.push({ id: uid(), ts, date, kind: 'lai', amount: amt, customerId: l.customerId, loanId: l.id, period: it.k, note: `Lãi kỳ ${it.k} (tất toán) HĐ ${l.code}` });
+        });
+        if (goc > 0) DB.txns.push({ id: uid(), ts: ts + 1, date, kind: 'goc', amount: goc, customerId: l.customerId, loanId: l.id, note: `Tất toán gốc HĐ ${l.code}${note ? ' - ' + note : ''}` });
+        l.status = 'closed'; l.closedDate = date;
+        (l.collaterals || []).forEach(x => { if (x.status === 'holding') x.status = 'returned'; });
+        save(); closeModal(); toast('Đã tất toán hợp đồng'); render();
+      };
+    }
+  });
+}
+
+/* ---------- Thanh lý ---------- */
+function liquidateForm(loanId) {
+  const l = loanById(loanId), i = loanInfo(l);
+  openModal({
+    title: `Thanh lý tài sản - ${l.code}`,
+    body: `<div class="note warn">Dùng khi khách không chuộc đồ. Hợp đồng sẽ đóng lại, tài sản chuyển sang <b>Đã thanh lý</b>.<br>
+      Dư nợ gốc: <b>${money(i.outstanding)}</b> · Lãi quá hạn chưa đóng: <b>${money(i.owed)}</b></div>
+      <div class="form"><label><span class="req">Số tiền bán được</span><input id="t_amt" class="money" inputmode="numeric"></label><label>Ngày thanh lý<input id="t_date" type="date" value="${today()}"></label>
+      <label class="full">Ghi chú<input id="t_note" placeholder="VD: bán cho ai, giá..."></label></div>
+      <div id="t_pl" class="total-line" style="margin-top:10px"></div>`,
+    footer: `<button class="btn" data-close>Hủy</button><button class="btn danger" id="t_save">Xác nhận thanh lý</button>`,
+    onOpen: r => {
+      const pl = () => { const a = parseMoney($('#t_amt', r).value), d = a - i.outstanding; $('#t_pl', r).innerHTML = `<span>Lãi / lỗ so với gốc còn lại</span><span class="${d >= 0 ? 'green' : 'red'}">${d >= 0 ? '+' : ''}${money(d)}</span>`; };
+      $('#t_amt', r).addEventListener('input', pl); pl();
+      $('#t_save', r).onclick = () => {
+        const amt = parseMoney($('#t_amt', r).value), date = $('#t_date', r).value;
+        if (!date) return alert('Chọn ngày');
+        if (!confirm('Xác nhận thanh lý tài sản và đóng hợp đồng?')) return;
+        if (amt > 0) DB.txns.push({ id: uid(), ts: Date.now(), date, kind: 'thanh_ly', amount: amt, customerId: l.customerId, loanId: l.id, note: `Thanh lý tài sản HĐ ${l.code}${$('#t_note', r).value ? ' - ' + $('#t_note', r).value : ''}` });
+        l.status = 'liquidated'; l.closedDate = date;
+        (l.collaterals || []).forEach(x => { if (x.status === 'holding') x.status = 'liquidated'; });
+        save(); closeModal(); toast('Đã thanh lý'); render();
+      };
+    }
+  });
+}
+
+/* =================== LÃI THEO THÁNG =================== */
+let interestMonth = thisMonth(), interestFilter = 'all';
+function vInterest() {
+  const ym = interestMonth;
+  const rows = [];
+  for (const l of DB.loans) {
+    if (l.startDate.slice(0, 7) > ym) continue;
+    for (const p of periodsDueInMonth(l, ym)) rows.push({ l, p, c: custById(l.customerId) });
+  }
+  rows.sort((a, b) => a.p.due.localeCompare(b.p.due) || (a.c?.name || '').localeCompare(b.c?.name || '', 'vi'));
+  const filtered = rows.filter(x => interestFilter === 'all' || (interestFilter === 'paid' ? x.p.remain === 0 : x.p.remain > 0));
+  const sumDue = rows.reduce((s, x) => s + x.p.amount, 0), sumPaid = rows.reduce((s, x) => s + x.p.paid, 0);
+  const nPaid = rows.filter(x => x.p.remain === 0).length;
+  const actualCollected = DB.txns.filter(t => t.kind === 'lai' && t.date.slice(0, 7) === ym).reduce((s, t) => s + t.amount, 0);
+  onRender(() => {
+    $('#iMonth').onchange = e => { if (e.target.value) { interestMonth = e.target.value; render(); } };
+    $('#iPrev').onclick = () => { interestMonth = addMonths(ym + '-01', -1).slice(0, 7); render(); };
+    $('#iNext').onclick = () => { interestMonth = addMonths(ym + '-01', 1).slice(0, 7); render(); };
+    $('#iFilter').onchange = e => { interestFilter = e.target.value; render(); };
+    $$('[data-loan]').forEach(el => el.addEventListener('click', () => go('loan', el.dataset.loan)));
+    $$('[data-payk]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); payInterestForm(b.dataset.lid, Number(b.dataset.payk)); }));
+    $('#iCsv').onclick = () => downloadCSV(`lai-${ym}.csv`, [['Khách hàng', 'SĐT', 'Mã HĐ', 'Kỳ', 'Hạn đóng', 'Dư nợ tính lãi', 'Lãi phải đóng', 'Đã đóng', 'Còn thiếu', 'Trạng thái']].concat(filtered.map(x => [x.c?.name, x.c?.phone, x.l.code, x.p.k, fmtD(x.p.due), x.p.base, x.p.amount, x.p.paid, x.p.remain, x.p.status])));
+  });
+  return `<div class="card"><h2>Tình hình đóng lãi theo tháng</h2>
+    <div class="toolbar"><button class="btn" id="iPrev">◀</button><input type="month" id="iMonth" value="${ym}"><button class="btn" id="iNext">▶</button>
+      <select id="iFilter"><option value="all" ${interestFilter === 'all' ? 'selected' : ''}>Tất cả</option><option value="unpaid" ${interestFilter === 'unpaid' ? 'selected' : ''}>Chưa đóng / đóng thiếu</option><option value="paid" ${interestFilter === 'paid' ? 'selected' : ''}>Đã đóng đủ</option></select>
+      <span class="grow"></span><button class="btn" id="iCsv">Xuất Excel (CSV)</button></div>
+    <div class="stats">
+      <div class="stat"><div class="lbl">Lãi phải thu ${fmtM(ym).toLowerCase()}</div><div class="val">${money(sumDue)}</div><div class="sub">${rows.length} kỳ lãi đến hạn</div></div>
+      <div class="stat"><div class="lbl">Đã thu (của các kỳ này)</div><div class="val green">${money(sumPaid)}</div><div class="sub">${nPaid} kỳ đã đóng đủ</div></div>
+      <div class="stat"><div class="lbl">Còn chưa thu</div><div class="val red">${money(sumDue - sumPaid)}</div><div class="sub">${rows.length - nPaid} kỳ chưa đóng đủ</div></div>
+      <div class="stat"><div class="lbl">Tiền lãi thực thu trong tháng</div><div class="val">${money(actualCollected)}</div><div class="sub">Gồm cả lãi kỳ cũ / đóng trước</div></div>
+    </div>
+    ${filtered.length ? `<div class="tbl-wrap"><table><thead><tr><th>Khách hàng</th><th>Mã HĐ</th><th>Tài sản</th><th>Kỳ</th><th>Hạn đóng</th><th class="num">Dư nợ</th><th class="num">Lãi phải đóng</th><th class="num">Đã đóng</th><th class="num">Còn thiếu</th><th>Ngày đóng</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    ${filtered.map(({ l, p, c }) => `<tr class="click" data-loan="${l.id}"><td><b>${esc(c?.name)}</b><div class="small muted">${esc(c?.phone)}</div></td><td>${esc(l.code)}</td><td class="small">${(l.collaterals || []).map(x => esc(x.name)).join(', ')}</td><td>${p.k}</td><td>${fmtD(p.due)}</td><td class="num">${fmt(p.base)}</td><td class="num">${fmt(p.amount)}</td><td class="num green">${fmt(p.paid)}</td><td class="num ${p.remain && l.status === 'active' ? 'red' : ''}">${fmt(p.remain)}</td><td>${fmtD(p.lastPaid)}</td><td><span class="badge ${p.cls}">${p.status}${p.overdueDays ? ` ${p.overdueDays} ngày` : ''}</span></td><td>${l.status === 'active' && p.remain > 0 ? `<button class="btn sm green" data-lid="${l.id}" data-payk="${p.k}">Đóng lãi</button>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">Không có kỳ lãi nào trong tháng này</div>'}
+  </div>`;
+}
+
+/* =================== TÀI SẢN =================== */
+let assetFilter = { q: '', status: 'holding' };
+function vAssets() {
+  const q = assetFilter.q.toLowerCase();
+  const rows = [];
+  for (const l of DB.loans) for (const a of (l.collaterals || [])) {
+    if (assetFilter.status !== 'all' && a.status !== assetFilter.status) continue;
+    const c = custById(l.customerId);
+    if (q && ![a.name, a.serial, a.type, a.storage, c?.name, l.code].join(' ').toLowerCase().includes(q)) continue;
+    rows.push({ a, l, c, i: loanInfo(l) });
+  }
+  rows.sort((x, y) => y.l.startDate.localeCompare(x.l.startDate));
+  const byType = {};
+  rows.forEach(x => { byType[x.a.type] = (byType[x.a.type] || 0) + 1; });
+  const sumVal = rows.reduce((s, x) => s + (x.a.value || 0), 0);
+  onRender(() => {
+    const s = $('#aSearch'); s.oninput = () => { assetFilter.q = s.value; const pos = s.selectionStart; render(); const n = $('#aSearch'); n.focus(); n.setSelectionRange(pos, pos); };
+    $('#aStatus').onchange = e => { assetFilter.status = e.target.value; render(); };
+    $$('[data-loan]').forEach(el => el.addEventListener('click', () => go('loan', el.dataset.loan)));
+  });
+  return `<div class="card"><h2>Tài sản cầm cố</h2>
+    <div class="toolbar"><input id="aSearch" class="grow" placeholder="🔍 Tìm tên tài sản, biển số, IMEI, khách hàng..." value="${esc(assetFilter.q)}">
+      <select id="aStatus"><option value="all">Tất cả</option>${Object.entries(ASSET_STATUS).map(([k, v]) => `<option value="${k}" ${assetFilter.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div class="toolbar">${Object.entries(byType).map(([t, n]) => `<span class="badge b-blue">${esc(t)}: ${n}</span>`).join(' ')}</div>
+    ${rows.length ? `<div class="tbl-wrap"><table><thead><tr><th>Loại</th><th>Tài sản</th><th>Biển số / IMEI / Seri</th><th class="num">Giá trị ước tính</th><th>Khách hàng</th><th>Mã HĐ</th><th class="num">Dư nợ gốc</th><th>Nơi cất</th><th>Tình trạng</th></tr></thead><tbody>
+    ${rows.map(({ a, l, c, i }) => `<tr class="click" data-loan="${l.id}"><td>${esc(a.type)}</td><td><b>${esc(a.name)}</b>${a.docs ? `<div class="small muted">Kèm: ${esc(a.docs)}</div>` : ''}</td><td>${esc(a.serial)}</td><td class="num">${a.value ? fmt(a.value) : ''}</td><td>${esc(c?.name)}</td><td>${esc(l.code)}</td><td class="num">${l.status === 'active' ? fmt(i.outstanding) : '—'}</td><td>${esc(a.storage)}</td><td>${assetBadge(a.status)} ${l.status === 'active' && i.owed ? '<span class="badge b-red">Nợ lãi</span>' : ''}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="3">Tổng ${rows.length} tài sản</td><td class="num">${fmt(sumVal)}</td><td colspan="5"></td></tr></tfoot></table></div>` : '<div class="empty">Không có tài sản nào</div>'}
+  </div>`;
+}
+
+/* =================== SỔ THU CHI =================== */
+let ledgerFilter = { from: thisMonth() + '-01', to: '', customer: '', kind: '' };
+function txnTable(txns, opt = {}) {
+  const { showCustomer = true, showLoan = true } = opt;
+  if (!txns.length) return '<div class="empty">Chưa có giao dịch</div>';
+  const thu = txns.filter(t => TXN_KINDS[t.kind].dir === 'thu').reduce((s, t) => s + t.amount, 0);
+  const chi = txns.filter(t => TXN_KINDS[t.kind].dir === 'chi').reduce((s, t) => s + t.amount, 0);
+  return `<div class="tbl-wrap"><table><thead><tr><th>Ngày</th><th>Loại</th>${showCustomer ? '<th>Khách hàng</th>' : ''}${showLoan ? '<th>HĐ</th>' : ''}<th>Nội dung</th><th class="num">Thu</th><th class="num">Chi</th><th class="no-print"></th></tr></thead><tbody>
+  ${txns.map(t => {
+    const k = TXN_KINDS[t.kind], l = t.loanId ? loanById(t.loanId) : null, c = t.customerId ? custById(t.customerId) : null;
+    return `<tr><td>${fmtD(t.date)}</td><td><span class="badge ${k.dir === 'thu' ? 'b-green' : 'b-red'}">${k.label}</span></td>${showCustomer ? `<td>${c ? `<span class="link" onclick="go('customer','${c.id}')">${esc(c.name)}</span>` : '<span class="muted">—</span>'}</td>` : ''}${showLoan ? `<td>${l ? `<span class="link" onclick="go('loan','${l.id}')">${esc(l.code)}</span>` : ''}</td>` : ''}<td>${esc(t.note)}</td><td class="num green">${k.dir === 'thu' ? fmt(t.amount) : ''}</td><td class="num red">${k.dir === 'chi' ? fmt(t.amount) : ''}</td><td class="no-print">${t.kind === 'giai_ngan' ? '' : `<button class="btn sm danger" data-deltx="${t.id}" title="Xóa giao dịch">✕</button>`}</td></tr>`;
+  }).join('')}</tbody><tfoot><tr><td colspan="${2 + (showCustomer ? 1 : 0) + (showLoan ? 1 : 0) + 1}">Tổng cộng · Chênh lệch: ${money(thu - chi)}</td><td class="num green">${fmt(thu)}</td><td class="num red">${fmt(chi)}</td><td class="no-print"></td></tr></tfoot></table></div>`;
+}
+function bindTxnTable() {
+  $$('[data-deltx]').forEach(b => b.onclick = () => {
+    const t = DB.txns.find(x => x.id === b.dataset.deltx); if (!t) return;
+    if (!confirm(`Xóa giao dịch "${TXN_KINDS[t.kind].label} ${money(t.amount)}" ngày ${fmtD(t.date)}?`)) return;
+    DB.txns = DB.txns.filter(x => x.id !== t.id); save(); toast('Đã xóa giao dịch'); render();
+  });
+}
+function vLedger() {
+  const f = ledgerFilter;
+  const list = DB.txns.filter(t => (!f.from || t.date >= f.from) && (!f.to || t.date <= f.to) && (!f.customer || t.customerId === f.customer) && (!f.kind || t.kind === f.kind || (f.kind === 'thu' && TXN_KINDS[t.kind].dir === 'thu') || (f.kind === 'chi' && TXN_KINDS[t.kind].dir === 'chi')))
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+  const sumBy = {};
+  list.forEach(t => sumBy[t.kind] = (sumBy[t.kind] || 0) + t.amount);
+  onRender(() => {
+    $('#lgFrom').onchange = e => { f.from = e.target.value; render(); };
+    $('#lgTo').onchange = e => { f.to = e.target.value; render(); };
+    $('#lgCus').onchange = e => { f.customer = e.target.value; render(); };
+    $('#lgKind').onchange = e => { f.kind = e.target.value; render(); };
+    $('#lgAll').onclick = () => { Object.assign(f, { from: '', to: '' }); render(); };
+    $('#lgMonth').onclick = () => { Object.assign(f, { from: thisMonth() + '-01', to: lastDayOfMonth(thisMonth()) }); render(); };
+    $('#lgAdd').onclick = () => manualTxnForm();
+    $('#lgCsv').onclick = () => downloadCSV('so-thu-chi.csv', [['Ngày', 'Loại', 'Khách hàng', 'Mã HĐ', 'Nội dung', 'Thu', 'Chi']].concat(list.map(t => [fmtD(t.date), TXN_KINDS[t.kind].label, custById(t.customerId)?.name || '', loanById(t.loanId)?.code || '', t.note, TXN_KINDS[t.kind].dir === 'thu' ? t.amount : '', TXN_KINDS[t.kind].dir === 'chi' ? t.amount : ''])));
+    bindTxnTable();
+  });
+  const custOpts = DB.customers.slice().sort((a, b) => a.name.localeCompare(b.name, 'vi')).map(c => `<option value="${c.id}" ${f.customer === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  return `<div class="card"><h2>Sổ thu chi</h2>
+    <div class="toolbar">Từ <input type="date" id="lgFrom" value="${f.from}"> đến <input type="date" id="lgTo" value="${f.to}">
+      <button class="btn sm" id="lgMonth">Tháng này</button><button class="btn sm" id="lgAll">Tất cả</button>
+      <select id="lgCus"><option value="">Tất cả khách hàng</option>${custOpts}</select>
+      <select id="lgKind"><option value="">Tất cả loại</option><option value="thu" ${f.kind === 'thu' ? 'selected' : ''}>— Tất cả khoản THU</option><option value="chi" ${f.kind === 'chi' ? 'selected' : ''}>— Tất cả khoản CHI</option>${Object.entries(TXN_KINDS).map(([k, v]) => `<option value="${k}" ${f.kind === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
+      <span class="grow"></span><button class="btn" id="lgCsv">Xuất Excel (CSV)</button><button class="btn primary" id="lgAdd">+ Thêm khoản thu/chi khác</button></div>
+    <div class="stats">${Object.entries(TXN_KINDS).filter(([k]) => sumBy[k]).map(([k, v]) => `<div class="stat"><div class="lbl">${v.label}</div><div class="val ${v.dir === 'thu' ? 'green' : 'red'}" style="font-size:18px">${v.dir === 'thu' ? '+' : '-'}${fmt(sumBy[k])}</div></div>`).join('')}</div>
+    ${txnTable(list)}
+  </div>`;
+}
+function manualTxnForm() {
+  const custOpts = DB.customers.slice().sort((a, b) => a.name.localeCompare(b.name, 'vi')).map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  openModal({
+    title: 'Thêm khoản thu / chi khác',
+    body: `<div class="form">
+      <label>Loại<select id="m_kind"><option value="thu_khac">Thu khác</option><option value="chi_khac">Chi khác</option></select></label>
+      <label><span class="req">Số tiền</span><input id="m_amt" class="money" inputmode="numeric"></label>
+      <label>Ngày<input id="m_date" type="date" value="${today()}"></label>
+      <label>Khách hàng (không bắt buộc)<select id="m_cus"><option value="">— Không gắn khách —</option>${custOpts}</select></label>
+      <label class="full"><span class="req">Nội dung</span><input id="m_note" placeholder="VD: Tiền điện, thuê mặt bằng, phí lưu kho, góp vốn..."></label></div>`,
+    footer: `<button class="btn" data-close>Hủy</button><button class="btn primary" id="m_save">Lưu</button>`,
+    onOpen: r => $('#m_save', r).onclick = () => {
+      const amt = parseMoney($('#m_amt', r).value), note = $('#m_note', r).value.trim();
+      if (!amt) return alert('Nhập số tiền'); if (!note) return alert('Nhập nội dung');
+      DB.txns.push({ id: uid(), ts: Date.now(), date: $('#m_date', r).value || today(), kind: $('#m_kind', r).value, amount: amt, customerId: $('#m_cus', r).value || null, loanId: null, note });
+      save(); closeModal(); toast('Đã lưu'); render();
+    }
+  });
+}
+
+/* =================== DỮ LIỆU =================== */
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function downloadCSV(name, rows) {
+  const csv = rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
+  downloadFile(name, '﻿' + csv, 'text/csv;charset=utf-8');
+}
+function vSettings() {
+  onRender(() => {
+    $('#sName').onchange = e => { DB.settings.shopName = e.target.value.trim(); save(); render(); };
+    $('#sExport').onclick = () => { downloadFile(`sao-luu-cam-co-${today()}.json`, JSON.stringify(DB, null, 2), 'application/json'); DB.settings.lastBackup = today(); save(); };
+    $('#sImport').onchange = e => {
+      const file = e.target.files[0]; if (!file) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const d = JSON.parse(rd.result);
+          if (!Array.isArray(d.customers) || !Array.isArray(d.loans) || !Array.isArray(d.txns)) throw new Error('File không đúng định dạng');
+          if (!confirm(`Khôi phục dữ liệu từ file? (${d.customers.length} khách, ${d.loans.length} hợp đồng, ${d.txns.length} giao dịch). Dữ liệu hiện tại sẽ bị THAY THẾ.`)) return;
+          DB = Object.assign({ settings: { shopName: '', seq: 0 } }, d); save(); toast('Đã khôi phục dữ liệu'); go('dashboard'); render();
+        } catch (err) { alert('Lỗi: ' + err.message); }
+      };
+      rd.readAsText(file);
+    };
+    $('#sCsvCus').onclick = () => downloadCSV('khach-hang.csv', [['Họ tên', 'SĐT', 'CCCD', 'Ngày cấp/Nơi cấp', 'Địa chỉ', 'Ghi chú']].concat(DB.customers.map(c => [c.name, c.phone, c.idNo, c.idDate, c.address, c.note])));
+    $('#sCsvLoan').onclick = () => downloadCSV('hop-dong.csv', [['Mã HĐ', 'Khách hàng', 'SĐT', 'Ngày vay', 'Số tiền vay', 'Lãi suất', 'Dư nợ gốc', 'Lãi đã đóng', 'Lãi nợ', 'Tài sản', 'Trạng thái']].concat(DB.loans.map(l => { const i = loanInfo(l), c = custById(l.customerId); return [l.code, c?.name, c?.phone, fmtD(l.startDate), l.principal, rateText(l), i.outstanding, i.interestPaid, i.owed, (l.collaterals || []).map(x => `${x.type}: ${x.name} ${x.serial}`).join(' | '), LOAN_STATUS[l.status]]; })));
+    $('#sSample').onclick = loadSample;
+    $('#sClear').onclick = () => {
+      if (!confirm('XÓA TOÀN BỘ dữ liệu? Hãy chắc chắn đã sao lưu.')) return;
+      if (prompt('Gõ XOA để xác nhận') !== 'XOA') return;
+      DB = { customers: [], loans: [], txns: [], settings: { shopName: DB.settings.shopName, seq: 0 } }; save(); toast('Đã xóa dữ liệu'); render();
+    };
+  });
+  return `<div class="card"><h2>Thông tin cửa hàng</h2>
+    <div class="form"><label>Tên cửa hàng (hiển thị trên đầu trang)<input id="sName" value="${esc(DB.settings.shopName)}" placeholder="VD: Tiệm cầm đồ Phú Quý"></label></div></div>
+  <div class="card"><h2>Sao lưu & khôi phục</h2>
+    <div class="note">Dữ liệu được lưu trong trình duyệt của máy này (localStorage). Nếu xóa lịch sử trình duyệt hoặc đổi máy, dữ liệu sẽ mất.
+      Hãy <b>sao lưu ra file</b> thường xuyên. ${DB.settings.lastBackup ? `Lần sao lưu gần nhất: <b>${fmtD(DB.settings.lastBackup)}</b>.` : '<b>Bạn chưa sao lưu lần nào.</b>'}</div>
+    <div class="actions"><button class="btn primary" id="sExport">⬇️ Sao lưu ra file (.json)</button>
+      <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">⬆️ Khôi phục từ file<input type="file" id="sImport" accept=".json,application/json" style="display:none"></label></div></div>
+  <div class="card"><h2>Xuất Excel (CSV)</h2><div class="actions"><button class="btn" id="sCsvCus">Danh sách khách hàng</button><button class="btn" id="sCsvLoan">Danh sách hợp đồng</button></div>
+    <p class="small muted">Sổ thu chi và bảng lãi theo tháng có nút xuất riêng trong từng mục.</p></div>
+  <div class="card"><h2>Khác</h2><div class="actions"><button class="btn" id="sSample">Nạp dữ liệu mẫu (để thử)</button><button class="btn danger" id="sClear">Xóa toàn bộ dữ liệu</button></div>
+    <p class="small muted">Thống kê: ${DB.customers.length} khách hàng · ${DB.loans.length} hợp đồng · ${DB.txns.length} giao dịch.</p></div>`;
+}
+
+function loadSample() {
+  if (DB.customers.length && !confirm('Nạp thêm dữ liệu mẫu vào dữ liệu hiện có?')) return;
+  const t = today();
+  const mk = (name, phone, idNo, address) => { const c = { id: uid(), name, phone, idNo, idDate: '', address, note: '', createdAt: t }; DB.customers.push(c); return c; };
+  const a = mk('Nguyễn Văn An', '0901 234 567', '079090001234', '12 Lê Lợi, P.1');
+  const b = mk('Trần Thị Bình', '0912 345 678', '079185004321', '45 Nguyễn Trãi, P.3');
+  const c = mk('Lê Hoàng Cường', '0987 654 321', '079095007788', '8 Hai Bà Trưng, P.5');
+  const d = mk('Phạm Minh Dũng', '0938 111 222', '079088009900', '102 CMT8, P.7');
+  const loan = (cus, principal, rate, monthsAgo, cols, rateType = 'percent', dayOff = 0) => {
+    const start = toStr(new Date(parseD(addMonths(t, -monthsAgo)).getTime() - dayOff * 86400000));
+    const l = { id: uid(), code: nextLoanCode(), customerId: cus.id, principal, rate, rateType, startDate: start, status: 'active', note: '', createdAt: t, collaterals: cols.map(x => Object.assign({ id: uid(), status: 'holding', docs: '', storage: 'Kho chính' }, x)) };
+    DB.loans.push(l);
+    DB.txns.push({ id: uid(), ts: Date.now(), date: start, kind: 'giai_ngan', amount: principal, customerId: cus.id, loanId: l.id, note: `Giải ngân HĐ ${l.code}` });
+    return l;
+  };
+  const payK = (l, upto) => { const inf = loanInfo(l); inf.periods.filter(p => p.k <= upto).forEach(p => DB.txns.push({ id: uid(), ts: Date.now(), date: p.due, kind: 'lai', amount: p.amount, customerId: l.customerId, loanId: l.id, period: p.k, note: `Lãi kỳ ${p.k} HĐ ${l.code}` })); };
+  const l1 = loan(a, 15000000, 3, 5, [{ type: 'Xe máy', name: 'Honda SH Mode trắng 2022', serial: '59X1-234.56', value: 45000000, docs: 'Cà vẹt xe' }], 'percent', 3);
+  payK(l1, 5);
+  const l2 = loan(b, 8000000, 4, 4, [{ type: 'Điện thoại', name: 'iPhone 14 Pro Max 256GB', serial: 'IMEI 356789104455667', value: 18000000, docs: 'Hộp, sạc' }], 'percent', 10);
+  payK(l2, 2);
+  const l3 = loan(c, 30000000, 2.5, 3, [{ type: 'Vàng / Trang sức', name: 'Dây chuyền vàng 18K 5 chỉ', serial: '', value: 40000000 }, { type: 'Vàng / Trang sức', name: 'Nhẫn vàng 24K 2 chỉ', serial: '', value: 16000000 }], 'percent', -5);
+  payK(l3, 2);
+  const l4 = loan(d, 5000000, 500000, 2, [{ type: 'Laptop / Máy tính', name: 'MacBook Air M2 2023', serial: 'SN C02XYZ123', value: 15000000 }], 'fixed', 1);
+  const l5 = loan(a, 50000000, 2, 8, [{ type: 'Sổ đỏ / Giấy tờ nhà đất', name: 'Sổ hồng nhà 12 Lê Lợi', serial: 'Số CS 01234', value: 2000000000 }], 'percent', 0);
+  payK(l5, 6);
+  DB.txns.push({ id: uid(), ts: Date.now(), date: addMonths(l5.startDate, 6), kind: 'goc', amount: 10000000, customerId: a.id, loanId: l5.id, note: `Trả bớt gốc HĐ ${l5.code}` });
+  // một HĐ đã tất toán
+  const l6 = loan(b, 3000000, 5, 6, [{ type: 'Đồng hồ', name: 'Đồng hồ Casio Edifice', serial: '', value: 4000000 }], 'percent', 0);
+  payK(l6, 3);
+  const cd = addMonths(l6.startDate, 3);
+  DB.txns.push({ id: uid(), ts: Date.now(), date: cd, kind: 'goc', amount: 3000000, customerId: b.id, loanId: l6.id, note: `Tất toán gốc HĐ ${l6.code}` });
+  l6.status = 'closed'; l6.closedDate = cd; l6.collaterals.forEach(x => x.status = 'returned');
+  DB.txns.push({ id: uid(), ts: Date.now(), date: t.slice(0, 8) + '01', kind: 'chi_khac', amount: 2000000, customerId: null, loanId: null, note: 'Tiền thuê mặt bằng' });
+  void l4;
+  save(); toast('Đã nạp dữ liệu mẫu'); go('dashboard'); render();
+}
+
+/* =================== KHỞI ĐỘNG =================== */
+window.go = go;
+load();
+route();
+</script>
+</body>
+</html>
