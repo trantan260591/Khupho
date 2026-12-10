@@ -2,7 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a5f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cầm cố">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Quản lý thu chi - Cầm cố & lãi suất</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <style>
@@ -14,7 +22,7 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-  header{background:var(--primary);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+  header{background:var(--primary);color:#fff;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
   header h1{font-size:17px;margin:0;font-weight:600;white-space:nowrap}
   nav{display:flex;gap:4px;flex-wrap:wrap}
   nav button{background:transparent;color:#cfdced;border:0;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px}
@@ -31,11 +39,11 @@
   .stat .sub{color:var(--muted);font-size:12px;margin-top:2px}
   .val.red{color:var(--red)} .val.green{color:var(--green)}
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-  .toolbar .grow{flex:1}
+  .toolbar .grow{flex:1 1 240px}
   input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #cbd3dc;border-radius:6px;background:#fff;color:inherit;min-width:0}
   input:focus,select:focus,textarea:focus{outline:2px solid #9fbbe0;border-color:var(--primary-2)}
   textarea{resize:vertical;min-height:56px}
-  button.btn{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #cbd3dc;background:#fff;cursor:pointer;color:var(--text);white-space:nowrap}
+  button.btn,label.btn{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #cbd3dc;background:#fff;cursor:pointer;color:var(--text);white-space:nowrap}
   button.btn:hover{background:#f0f3f6}
   button.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
   button.btn.primary:hover{background:var(--primary-2)}
@@ -66,7 +74,7 @@
   .actions{display:flex;gap:6px;flex-wrap:wrap}
   .link{color:var(--primary-2);cursor:pointer;text-decoration:underline}
   /* modal */
-  .modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:100;overflow-y:auto}
+  .modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:400;overflow-y:auto}
   .modal{background:#fff;border-radius:12px;width:100%;max-width:640px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
   .modal.wide{max-width:860px}
   .modal-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
@@ -84,12 +92,33 @@
   .note{background:var(--blue-bg);border-radius:8px;padding:10px 12px;color:#284a73;font-size:13px;margin-bottom:12px}
   .warn{background:var(--orange-bg);color:#7a520a}
   .total-line{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-weight:600}
-  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#22303f;color:#fff;padding:10px 18px;border-radius:8px;z-index:200;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#22303f;color:#fff;padding:10px 18px;border-radius:8px;z-index:500;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  #lockBtn{margin-left:auto;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit;white-space:nowrap}
+  #lockBtn:hover{background:rgba(255,255,255,.22)}
+  main{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  /* màn hình khóa */
+  #lock{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#1e3a5f,#0f2238);display:flex;align-items:center;justify-content:center;padding:20px;padding-top:calc(20px + env(safe-area-inset-top))}
+  #lock[hidden]{display:none}
+  .lock-box{background:#fff;border-radius:16px;padding:26px 22px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center}
+  .lock-box img{width:72px;height:72px;border-radius:18px;margin-bottom:8px}
+  .lock-box h2{margin:4px 0 4px;font-size:19px}
+  .lock-box p{margin:6px 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
+  .lock-box input{width:100%;font-size:18px;padding:12px;text-align:center;margin-bottom:10px;letter-spacing:2px}
+  .lock-box button.btn{width:100%;padding:12px;font-size:16px}
+  .lock-err{color:var(--red);font-size:13px;min-height:18px;margin-bottom:6px}
+  .lock-link{background:none;border:0;color:var(--primary-2);text-decoration:underline;cursor:pointer;margin-top:14px;font:inherit;font-size:13px}
+  .install-tip{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
   @media (max-width:720px){
     .grid2,.form{grid-template-columns:1fr}
-    main{padding:10px}
-    header h1{font-size:15px}
-    nav button{padding:6px 8px;font-size:13px}
+    main{padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+    header{gap:8px;padding-bottom:6px}
+    header h1{font-size:15px;max-width:calc(100% - 90px);overflow:hidden;text-overflow:ellipsis}
+    nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -4px}
+    nav::-webkit-scrollbar{display:none}
+    nav button{padding:7px 10px;font-size:13px;flex:0 0 auto}
+    #lockBtn{padding:6px 10px}
+    .stat .val{font-size:19px}
+    input,select,textarea{font-size:16px}
   }
   @media print{
     header,.no-print,.back,.actions,.toolbar{display:none!important}
@@ -109,31 +138,208 @@
     <button data-view="interest">Lãi theo tháng</button>
     <button data-view="assets">Tài sản cầm cố</button>
     <button data-view="ledger">Sổ thu chi</button>
-    <button data-view="settings">Dữ liệu</button>
+    <button data-view="settings">Cài đặt & dữ liệu</button>
   </nav>
+  <button id="lockBtn" title="Khóa ứng dụng">🔒 Khóa</button>
 </header>
 <main id="app"></main>
 <div id="modalRoot"></div>
+<div id="lock" hidden><div class="lock-box" id="lockBox"></div></div>
 
 <script>
 'use strict';
 /* =================== DỮ LIỆU =================== */
 const STORE_KEY = 'qlcc_thuchi_v1';
-let DB = { customers: [], loans: [], txns: [], settings: { shopName: '', seq: 0 } };
+let DB = { customers: [], loans: [], txns: [], settings: { shopName: '', seq: 0, autoLock: 5 } };
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      const d = JSON.parse(raw);
-      DB = Object.assign({ customers: [], loans: [], txns: [], settings: { shopName: '', seq: 0 } }, d);
-      DB.settings = Object.assign({ shopName: '', seq: 0 }, DB.settings);
-    }
-  } catch (e) { alert('Không đọc được dữ liệu đã lưu: ' + e.message); }
+const ENC_KEY = STORE_KEY + '_enc';
+const emptyDB = () => ({ customers: [], loans: [], txns: [], settings: { shopName: '', seq: 0, autoLock: 5 } });
+function normalizeDB(d) {
+  const r = Object.assign(emptyDB(), d);
+  r.settings = Object.assign({ shopName: '', seq: 0, autoLock: 5 }, r.settings);
+  return r;
 }
+
+/* ---------- Mã hóa (AES-256-GCM, khóa sinh từ mật khẩu bằng PBKDF2-SHA256) ---------- */
+const KDF_ITER = 300000;
+const SEC = { key: null, salt: null, iter: KDF_ITER, fails: 0, waitUntil: 0 };
+const te = new TextEncoder(), td = new TextDecoder();
+function b64(buf) {
+  const u = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptStr(str, key, salt, iter) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(str));
+  return { app: 'qlcc', v: 1, kdf: 'PBKDF2-SHA256', iter, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+}
+async function decryptPkg(pkg, key) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(pkg.iv) }, key, unb64(pkg.ct));
+  return JSON.parse(td.decode(pt));
+}
+/** Giải mã gói bằng mật khẩu; trả về {data, key, salt} hoặc ném lỗi nếu sai mật khẩu */
+async function openPkg(pkg, pw) {
+  const salt = unb64(pkg.salt), key = await deriveKey(pw, salt, pkg.iter || KDF_ITER);
+  try { return { data: await decryptPkg(pkg, key), key, salt, iter: pkg.iter || KDF_ITER }; }
+  catch (e) { throw new Error('WRONG_PASSWORD'); }
+}
+
+let saveChain = Promise.resolve();
 function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
-  catch (e) { alert('Không lưu được dữ liệu: ' + e.message); }
+  if (!SEC.key) return;
+  const snapshot = JSON.stringify(DB), key = SEC.key, salt = SEC.salt, iter = SEC.iter;
+  saveChain = saveChain.then(async () => {
+    const pkg = await encryptStr(snapshot, key, salt, iter);
+    localStorage.setItem(ENC_KEY, JSON.stringify(pkg));
+    localStorage.removeItem(STORE_KEY); // xóa bản không mã hóa cũ (nếu có)
+  }).catch(e => alert('Không lưu được dữ liệu: ' + e.message));
+  return saveChain;
+}
+function readPlainLegacy() {
+  try { const raw = localStorage.getItem(STORE_KEY); return raw ? normalizeDB(JSON.parse(raw)) : null; } catch (e) { return null; }
+}
+
+/* ---------- Màn hình khóa ---------- */
+function showLock(mode, msg = '') {
+  DB = emptyDB(); SEC.key = null;
+  $('#app').innerHTML = ''; closeModal();
+  const lock = $('#lock'), box = $('#lockBox');
+  lock.hidden = false;
+  const logo = '<img src="apple-touch-icon.png" alt="">';
+  if (!(window.crypto && crypto.subtle)) {
+    box.innerHTML = `${logo}<h2>Không thể mở ứng dụng</h2><p>Trình duyệt không hỗ trợ mã hóa. Hãy mở ứng dụng qua địa chỉ <b>https://</b> bằng Chrome hoặc Safari bản mới.</p>`;
+    return;
+  }
+  if (mode === 'create') {
+    const legacy = readPlainLegacy();
+    box.innerHTML = `${logo}<h2>Tạo mật khẩu</h2>
+      <p>Mật khẩu dùng để mở ứng dụng và <b>mã hóa toàn bộ dữ liệu</b> trên máy. Có thể dùng mã số (ít nhất 4 ký tự).${legacy ? '<br>Dữ liệu cũ trên máy sẽ được mã hóa bằng mật khẩu này.' : ''}</p>
+      <input type="password" id="pw1" placeholder="Mật khẩu mới" autocomplete="new-password">
+      <input type="password" id="pw2" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+      <div class="lock-err" id="lockErr">${esc(msg)}</div>
+      <button class="btn primary" id="pwGo">Tạo mật khẩu & bắt đầu</button>
+      <p class="small" style="margin-top:14px">⚠️ <b>Hãy ghi nhớ mật khẩu.</b> Nếu quên, không ai lấy lại được dữ liệu — chỉ có thể xóa và khôi phục từ file sao lưu.</p>
+      <label class="lock-link" style="display:inline-block">Hoặc khôi phục từ file sao lưu<input type="file" id="lockImport" accept=".json,application/json" style="display:none"></label>`;
+    const go1 = async () => {
+      const a = $('#pw1').value, b = $('#pw2').value, err = $('#lockErr');
+      if (a.length < 4) { err.textContent = 'Mật khẩu cần ít nhất 4 ký tự'; return; }
+      if (a !== b) { err.textContent = 'Hai lần nhập mật khẩu không giống nhau'; return; }
+      $('#pwGo').disabled = true; err.textContent = 'Đang mã hóa...';
+      SEC.salt = crypto.getRandomValues(new Uint8Array(16)); SEC.iter = KDF_ITER;
+      SEC.key = await deriveKey(a, SEC.salt, SEC.iter);
+      DB = legacy || emptyDB();
+      await save();
+      unlocked();
+    };
+    $('#pwGo').onclick = go1;
+    $('#pw2').onkeydown = e => { if (e.key === 'Enter') go1(); };
+    $('#lockImport').onchange = e => importBackupFile(e.target.files[0], true);
+    $('#pw1').focus();
+  } else {
+    box.innerHTML = `${logo}<h2>${esc(DB.settings.shopName || 'Quản lý cầm cố & thu chi')}</h2><p>Nhập mật khẩu để mở khóa</p>
+      <input type="password" id="pw" placeholder="Mật khẩu" autocomplete="current-password">
+      <div class="lock-err" id="lockErr">${esc(msg)}</div>
+      <button class="btn primary" id="pwGo">🔓 Mở khóa</button>
+      <button class="lock-link" id="pwForgot">Quên mật khẩu?</button>`;
+    const go2 = async () => {
+      const err = $('#lockErr'), pw = $('#pw').value;
+      if (Date.now() < SEC.waitUntil) { err.textContent = `Nhập sai nhiều lần. Vui lòng đợi ${Math.ceil((SEC.waitUntil - Date.now()) / 1000)} giây.`; return; }
+      if (!pw) return;
+      $('#pwGo').disabled = true; err.textContent = 'Đang kiểm tra...';
+      try {
+        const pkg = JSON.parse(localStorage.getItem(ENC_KEY));
+        const r = await openPkg(pkg, pw);
+        SEC.key = r.key; SEC.salt = r.salt; SEC.iter = r.iter; SEC.fails = 0;
+        DB = normalizeDB(r.data);
+        unlocked();
+      } catch (e) {
+        SEC.fails++;
+        if (SEC.fails >= 5) { SEC.waitUntil = Date.now() + 30000 * Math.pow(2, SEC.fails - 5); }
+        err.textContent = e.message === 'WRONG_PASSWORD' ? `Sai mật khẩu (lần ${SEC.fails})` : 'Lỗi: ' + e.message;
+        $('#pwGo').disabled = false; $('#pw').value = ''; $('#pw').focus();
+      }
+    };
+    $('#pwGo').onclick = go2;
+    $('#pw').onkeydown = e => { if (e.key === 'Enter') go2(); };
+    $('#pwForgot').onclick = () => {
+      if (!confirm('Dữ liệu được mã hóa bằng mật khẩu nên KHÔNG THỂ lấy lại nếu quên mật khẩu.\n\nBạn chỉ có thể XÓA toàn bộ dữ liệu trên máy này, tạo mật khẩu mới rồi khôi phục từ file sao lưu (nếu có).\n\nTiếp tục xóa?')) return;
+      if (prompt('Gõ XOA để xác nhận xóa toàn bộ dữ liệu trên máy này') !== 'XOA') return;
+      localStorage.removeItem(ENC_KEY); localStorage.removeItem(STORE_KEY);
+      showLock('create');
+    };
+    $('#pw').focus();
+  }
+}
+function unlocked() {
+  $('#lock').hidden = true; $('#lockBox').innerHTML = '';
+  lastActive = Date.now();
+  route();
+}
+function lockNow() { if (SEC.key) { saveChain.then(() => showLock('unlock')); } }
+
+/* ---------- Tự động khóa ---------- */
+let lastActive = Date.now(), hiddenAt = 0;
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true }));
+const autoLockMs = () => { const m = Number(DB.settings.autoLock); return isNaN(m) ? 5 * 60000 : m * 60000; };
+setInterval(() => { if (SEC.key && DB.settings.autoLock !== -1 && Date.now() - lastActive > Math.max(autoLockMs(), 60000)) lockNow(); }, 15000);
+document.addEventListener('visibilitychange', () => {
+  if (!SEC.key || DB.settings.autoLock === -1) return;
+  if (document.hidden) { hiddenAt = Date.now(); if (Number(DB.settings.autoLock) === 0) lockNow(); }
+  else if (hiddenAt && Date.now() - hiddenAt > autoLockMs()) lockNow();
+});
+
+/** Hỏi mật khẩu bằng hộp thoại (không hiện chữ) */
+function askPassword(title, text) {
+  return new Promise(resolve => {
+    openModal({
+      title, body: `<p class="muted" style="margin-top:0">${text}</p><input type="password" id="ap_pw" style="width:100%" autocomplete="off">`,
+      footer: `<button class="btn" data-close id="ap_no">Hủy</button><button class="btn primary" id="ap_ok">Đồng ý</button>`,
+      onOpen: r => {
+        let done = false;
+        const fin = v => { if (done) return; done = true; closeModal(); resolve(v); };
+        $('#ap_ok', r).onclick = () => fin($('#ap_pw', r).value);
+        $('#ap_pw', r).onkeydown = e => { if (e.key === 'Enter') fin($('#ap_pw', r).value); };
+        $$('[data-close]', r).forEach(b => b.addEventListener('click', () => fin(null)));
+      }
+    });
+  });
+}
+
+/** Khôi phục từ file sao lưu (hỗ trợ file mã hóa và file cũ không mã hóa). fromLock: đang ở màn hình tạo mật khẩu */
+async function importBackupFile(file, fromLock = false) {
+  if (!file) return;
+  try {
+    const raw = JSON.parse(await file.text());
+    let data, pw = null, opened = null;
+    if (raw && raw.app === 'qlcc' && raw.ct) {
+      pw = await askPassword('Mật khẩu của file sao lưu', 'File sao lưu đã được mã hóa. Nhập mật khẩu đã dùng khi tạo file này:');
+      if (pw == null) return;
+      try { opened = await openPkg(raw, pw); } catch (e) { alert('Sai mật khẩu của file sao lưu'); return; }
+      data = opened.data;
+    } else data = raw;
+    if (!data || !Array.isArray(data.customers) || !Array.isArray(data.loans) || !Array.isArray(data.txns)) throw new Error('File không đúng định dạng');
+    if (!confirm(`Khôi phục dữ liệu từ file? (${data.customers.length} khách, ${data.loans.length} hợp đồng, ${data.txns.length} giao dịch).${fromLock ? '' : ' Dữ liệu hiện tại sẽ bị THAY THẾ.'}`)) return;
+    if (fromLock) {
+      if (opened) { SEC.key = opened.key; SEC.salt = opened.salt; SEC.iter = opened.iter; }
+      else {
+        // file cũ không mã hóa: vẫn cần tạo mật khẩu
+        localStorage.setItem(STORE_KEY, JSON.stringify(data));
+        showLock('create', 'Đã nạp file. Hãy tạo mật khẩu để mã hóa dữ liệu.');
+        return;
+      }
+      DB = normalizeDB(data); await save();
+      alert('Đã khôi phục. Mật khẩu mở ứng dụng là mật khẩu của file sao lưu.');
+      unlocked();
+    } else {
+      DB = normalizeDB(data); await save(); toast('Đã khôi phục dữ liệu'); go('dashboard'); render();
+    }
+  } catch (err) { alert('Lỗi: ' + err.message); }
 }
 
 const TXN_KINDS = {
@@ -284,6 +490,7 @@ $('#nav').addEventListener('click', e => {
 });
 
 function render() {
+  if (!SEC.key) return;
   const base = { customer: 'customers', loan: 'loans' }[state.view] || state.view;
   $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === base));
   $('#shopTitle').textContent = '💰 ' + (DB.settings.shopName || 'Quản lý cầm cố & thu chi');
@@ -343,14 +550,18 @@ function vDashboard() {
     const b1 = $('#qNewLoan'); if (b1) b1.onclick = () => loanForm();
     const b2 = $('#qNewCus'); if (b2) b2.onclick = () => customerForm();
     const b3 = $('#qSample'); if (b3) b3.onclick = loadSample;
+    const ht = $('#hideTip'); if (ht) ht.onclick = () => { DB.settings.hideInstallTip = true; save(); render(); };
     $$('[data-pay]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); payInterestForm(el.dataset.pay); }));
   });
 
+  const tip = !isStandalone() && !DB.settings.hideInstallTip && /android|iphone|ipad|mobile/i.test(navigator.userAgent) && location.protocol !== 'file:'
+    ? `<div class="card install-tip"><span>📱 Cài ứng dụng lên <b>màn hình chính</b> để mở nhanh như app.</span><span class="actions"><button class="btn sm primary" onclick="go('settings')">Xem hướng dẫn</button><button class="btn sm" id="hideTip">Ẩn</button></span></div>` : '';
   return `
+  ${tip}
   ${!hasData ? `<div class="card"><h2>Chào mừng!</h2>
     <p>Phần mềm giúp bạn quản lý: <b>khách hàng</b>, <b>hợp đồng cầm cố</b> (số tiền vay, lãi suất hàng tháng), <b>tài sản cầm cố</b>,
     theo dõi <b>khách đã đóng lãi / chưa đóng lãi</b> từng tháng và <b>sổ thu chi</b>.</p>
-    <p class="muted">Dữ liệu được lưu ngay trên trình duyệt của máy này. Hãy vào mục <b>Dữ liệu</b> để sao lưu thường xuyên.</p>
+    <p class="muted">Dữ liệu được mã hóa và lưu ngay trên máy này. Hãy vào mục <b>Cài đặt & dữ liệu</b> để sao lưu thường xuyên.</p>
     <div class="actions"><button class="btn primary" id="qNewCus">+ Thêm khách hàng đầu tiên</button><button class="btn" id="qSample">Dùng thử với dữ liệu mẫu</button></div></div>` : ''}
   <div class="stats">
     <div class="stat"><div class="lbl">Dư nợ gốc đang cho vay</div><div class="val">${money(outstanding)}</div><div class="sub">${active.length} hợp đồng đang hoạt động</div></div>
@@ -1005,40 +1216,78 @@ function downloadCSV(name, rows) {
 function vSettings() {
   onRender(() => {
     $('#sName').onchange = e => { DB.settings.shopName = e.target.value.trim(); save(); render(); };
-    $('#sExport').onclick = () => { downloadFile(`sao-luu-cam-co-${today()}.json`, JSON.stringify(DB, null, 2), 'application/json'); DB.settings.lastBackup = today(); save(); };
-    $('#sImport').onchange = e => {
-      const file = e.target.files[0]; if (!file) return;
-      const rd = new FileReader();
-      rd.onload = () => {
-        try {
-          const d = JSON.parse(rd.result);
-          if (!Array.isArray(d.customers) || !Array.isArray(d.loans) || !Array.isArray(d.txns)) throw new Error('File không đúng định dạng');
-          if (!confirm(`Khôi phục dữ liệu từ file? (${d.customers.length} khách, ${d.loans.length} hợp đồng, ${d.txns.length} giao dịch). Dữ liệu hiện tại sẽ bị THAY THẾ.`)) return;
-          DB = Object.assign({ settings: { shopName: '', seq: 0 } }, d); save(); toast('Đã khôi phục dữ liệu'); go('dashboard'); render();
-        } catch (err) { alert('Lỗi: ' + err.message); }
-      };
-      rd.readAsText(file);
+    $('#sExport').onclick = async () => {
+      const pkg = await encryptStr(JSON.stringify(DB), SEC.key, SEC.salt, SEC.iter);
+      downloadFile(`sao-luu-cam-co-${today()}.json`, JSON.stringify(pkg), 'application/json');
+      DB.settings.lastBackup = today(); save(); render();
     };
+    $('#sImport').onchange = e => importBackupFile(e.target.files[0]);
+    $('#sAutoLock').onchange = e => { DB.settings.autoLock = Number(e.target.value); save(); toast('Đã lưu'); };
+    $('#sChangePw').onclick = changePasswordForm;
+    const ib = $('#sInstall'); if (ib) ib.onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; render(); };
     $('#sCsvCus').onclick = () => downloadCSV('khach-hang.csv', [['Họ tên', 'SĐT', 'CCCD', 'Ngày cấp/Nơi cấp', 'Địa chỉ', 'Ghi chú']].concat(DB.customers.map(c => [c.name, c.phone, c.idNo, c.idDate, c.address, c.note])));
     $('#sCsvLoan').onclick = () => downloadCSV('hop-dong.csv', [['Mã HĐ', 'Khách hàng', 'SĐT', 'Ngày vay', 'Số tiền vay', 'Lãi suất', 'Dư nợ gốc', 'Lãi đã đóng', 'Lãi nợ', 'Tài sản', 'Trạng thái']].concat(DB.loans.map(l => { const i = loanInfo(l), c = custById(l.customerId); return [l.code, c?.name, c?.phone, fmtD(l.startDate), l.principal, rateText(l), i.outstanding, i.interestPaid, i.owed, (l.collaterals || []).map(x => `${x.type}: ${x.name} ${x.serial}`).join(' | '), LOAN_STATUS[l.status]]; })));
     $('#sSample').onclick = loadSample;
     $('#sClear').onclick = () => {
       if (!confirm('XÓA TOÀN BỘ dữ liệu? Hãy chắc chắn đã sao lưu.')) return;
       if (prompt('Gõ XOA để xác nhận') !== 'XOA') return;
-      DB = { customers: [], loans: [], txns: [], settings: { shopName: DB.settings.shopName, seq: 0 } }; save(); toast('Đã xóa dữ liệu'); render();
+      DB = normalizeDB({ settings: Object.assign({}, DB.settings, { seq: 0 }) }); save(); toast('Đã xóa dữ liệu'); render();
     };
   });
   return `<div class="card"><h2>Thông tin cửa hàng</h2>
     <div class="form"><label>Tên cửa hàng (hiển thị trên đầu trang)<input id="sName" value="${esc(DB.settings.shopName)}" placeholder="VD: Tiệm cầm đồ Phú Quý"></label></div></div>
+  ${installCard()}
+  <div class="card"><h2>🔒 Bảo mật</h2>
+    <div class="note">Dữ liệu trên máy được <b>mã hóa AES-256</b> bằng mật khẩu của bạn. Không có mật khẩu thì không ai đọc được dữ liệu. <b>Nếu quên mật khẩu sẽ không thể lấy lại dữ liệu</b> — hãy sao lưu thường xuyên.</div>
+    <div class="form"><label>Tự động khóa ứng dụng<select id="sAutoLock">${[[0, 'Ngay khi thoát / chuyển ứng dụng'], [1, 'Sau 1 phút không dùng'], [5, 'Sau 5 phút không dùng'], [15, 'Sau 15 phút không dùng'], [30, 'Sau 30 phút không dùng'], [-1, 'Không tự khóa']].map(([v, t]) => `<option value="${v}" ${Number(DB.settings.autoLock) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label style="justify-content:flex-end"><button class="btn" id="sChangePw">Đổi mật khẩu</button></label></div></div>
   <div class="card"><h2>Sao lưu & khôi phục</h2>
-    <div class="note">Dữ liệu được lưu trong trình duyệt của máy này (localStorage). Nếu xóa lịch sử trình duyệt hoặc đổi máy, dữ liệu sẽ mất.
-      Hãy <b>sao lưu ra file</b> thường xuyên. ${DB.settings.lastBackup ? `Lần sao lưu gần nhất: <b>${fmtD(DB.settings.lastBackup)}</b>.` : '<b>Bạn chưa sao lưu lần nào.</b>'}</div>
-    <div class="actions"><button class="btn primary" id="sExport">⬇️ Sao lưu ra file (.json)</button>
+    <div class="note">Dữ liệu chỉ lưu trên máy này. Nếu mất máy, xóa ứng dụng hoặc xóa dữ liệu trình duyệt thì dữ liệu sẽ mất.
+      Hãy <b>sao lưu ra file</b> thường xuyên và gửi file vào Zalo / Email / Google Drive của bạn. File sao lưu cũng được <b>mã hóa bằng mật khẩu hiện tại</b>. ${DB.settings.lastBackup ? `Lần sao lưu gần nhất: <b>${fmtD(DB.settings.lastBackup)}</b>.` : '<b>Bạn chưa sao lưu lần nào.</b>'}</div>
+    <div class="actions"><button class="btn primary" id="sExport">⬇️ Sao lưu ra file</button>
       <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">⬆️ Khôi phục từ file<input type="file" id="sImport" accept=".json,application/json" style="display:none"></label></div></div>
   <div class="card"><h2>Xuất Excel (CSV)</h2><div class="actions"><button class="btn" id="sCsvCus">Danh sách khách hàng</button><button class="btn" id="sCsvLoan">Danh sách hợp đồng</button></div>
     <p class="small muted">Sổ thu chi và bảng lãi theo tháng có nút xuất riêng trong từng mục.</p></div>
   <div class="card"><h2>Khác</h2><div class="actions"><button class="btn" id="sSample">Nạp dữ liệu mẫu (để thử)</button><button class="btn danger" id="sClear">Xóa toàn bộ dữ liệu</button></div>
     <p class="small muted">Thống kê: ${DB.customers.length} khách hàng · ${DB.loans.length} hợp đồng · ${DB.txns.length} giao dịch.</p></div>`;
+}
+
+function changePasswordForm() {
+  openModal({
+    title: 'Đổi mật khẩu',
+    body: `<div class="form"><label class="full">Mật khẩu hiện tại<input type="password" id="cp_old" autocomplete="current-password"></label>
+      <label>Mật khẩu mới (ít nhất 4 ký tự)<input type="password" id="cp_new" autocomplete="new-password"></label>
+      <label>Nhập lại mật khẩu mới<input type="password" id="cp_new2" autocomplete="new-password"></label></div>
+      <p class="small muted">Các file sao lưu tạo trước đây vẫn dùng mật khẩu cũ để mở.</p>`,
+    footer: `<button class="btn" data-close>Hủy</button><button class="btn primary" id="cp_save">Đổi mật khẩu</button>`,
+    onOpen: r => $('#cp_save', r).onclick = async () => {
+      const o = $('#cp_old', r).value, n = $('#cp_new', r).value, n2 = $('#cp_new2', r).value;
+      if (n.length < 4) return alert('Mật khẩu mới cần ít nhất 4 ký tự');
+      if (n !== n2) return alert('Hai lần nhập mật khẩu mới không giống nhau');
+      $('#cp_save', r).disabled = true;
+      try { await saveChain; await openPkg(JSON.parse(localStorage.getItem(ENC_KEY)), o); }
+      catch (e) { $('#cp_save', r).disabled = false; return alert('Mật khẩu hiện tại không đúng'); }
+      SEC.salt = crypto.getRandomValues(new Uint8Array(16)); SEC.iter = KDF_ITER;
+      SEC.key = await deriveKey(n, SEC.salt, SEC.iter);
+      await save(); closeModal(); toast('Đã đổi mật khẩu');
+    }
+  });
+}
+
+/* ---------- Cài lên màn hình chính ---------- */
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (state.view === 'settings' || state.view === 'dashboard') render(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; toast('Đã cài lên màn hình chính'); });
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installCard() {
+  if (isStandalone()) return `<div class="card"><h2>📱 Ứng dụng trên màn hình chính</h2><p class="muted" style="margin:0">✅ Bạn đang dùng ứng dụng từ màn hình chính.</p></div>`;
+  return `<div class="card"><h2>📱 Cài lên màn hình chính điện thoại</h2>
+    ${deferredInstall ? `<p><button class="btn primary" id="sInstall">📲 Cài đặt ứng dụng ngay</button></p>` : ''}
+    ${location.protocol === 'file:' ? '<div class="note warn">Bạn đang mở file trực tiếp trên máy. Để cài lên điện thoại, hãy mở ứng dụng qua địa chỉ web (https://...).</div>' : ''}
+    <div class="grid2"><div><b>iPhone / iPad (Safari)</b><ol style="margin:6px 0;padding-left:20px;line-height:1.7"><li>Mở trang này bằng <b>Safari</b></li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ↑)</li><li>Chọn <b>“Thêm vào MH chính”</b> → <b>Thêm</b></li></ol></div>
+    <div><b>Android (Chrome)</b><ol style="margin:6px 0;padding-left:20px;line-height:1.7"><li>Mở trang này bằng <b>Chrome</b></li><li>Bấm nút menu <b>⋮</b> góc trên bên phải</li><li>Chọn <b>“Cài đặt ứng dụng”</b> hoặc <b>“Thêm vào màn hình chính”</b></li></ol></div></div>
+    <div class="note warn" style="margin:8px 0 0">⚠️ Trên iPhone, ứng dụng ở màn hình chính có kho dữ liệu <b>riêng</b>, tách với Safari. Hãy cài lên màn hình chính <b>trước</b> rồi mới nhập dữ liệu (hoặc sao lưu trong Safari rồi khôi phục trong ứng dụng).</div></div>`;
 }
 
 function loadSample() {
@@ -1080,8 +1329,10 @@ function loadSample() {
 
 /* =================== KHỞI ĐỘNG =================== */
 window.go = go;
-load();
-route();
+$('#lockBtn').onclick = lockNow;
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+showLock(localStorage.getItem(ENC_KEY) ? 'unlock' : 'create');
 </script>
 </body>
 </html>
