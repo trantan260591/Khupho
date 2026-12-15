@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Hồ sơ Phương án PCCC cơ sở</title>
+<style>
+:root{--pri:#b71c1c;--pri2:#d32f2f;--bg:#eef1f5;--line:#d5dae1;--txt:#1f2933}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px}
+button:hover{background:#f5f5f5}
+button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.pri:hover{background:#8e1515}
+button.sm{padding:3px 8px;font-size:12px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.topbar{background:var(--pri);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:18px;margin:0;flex:1;min-width:200px}
+.topbar button{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
+.layout{display:flex;min-height:calc(100vh - 52px)}
+aside{width:260px;background:#fff;border-right:1px solid var(--line);padding:12px;flex-shrink:0}
+aside .item{padding:8px 10px;border-radius:6px;cursor:pointer;margin-bottom:4px;border:1px solid transparent}
+aside .item:hover{background:#f6f7f9}
+aside .item.on{background:#fdecea;border-color:#f3b3ad}
+aside .item b{display:block;font-size:13px}
+aside .item small{color:#6b7280}
+main{flex:1;padding:14px;min-width:0}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--pri);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .tools{margin-left:auto;display:flex;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#4b5563}
+.f.wide{grid-column:1/-1}
+table.ed{width:100%;border-collapse:collapse}
+table.ed th{font-size:12px;text-align:left;color:#4b5563;padding:4px}
+table.ed td{padding:3px}
+.hint{color:#6b7280;font-size:12.5px;margin:4px 0 8px}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.imgs figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafafa}
+.imgs img{width:100%;height:140px;object-fit:cover;display:block}
+.imgs figcaption{padding:4px}
+.drop{border:2px dashed #c3c9d2;border-radius:10px;padding:18px;text-align:center;color:#6b7280;cursor:pointer;background:#fafbfc}
+.drop img{max-width:100%;max-height:260px;display:block;margin:0 auto 8px;border-radius:6px}
+.edwrap{display:flex;gap:12px;flex-wrap:wrap}
+.palette{width:220px;display:flex;flex-direction:column;gap:4px}
+.palette button{display:flex;align-items:center;gap:6px;text-align:left;font-size:12.5px;padding:4px 6px}
+.palette svg{width:26px;height:26px;flex-shrink:0}
+.canvas{flex:1;min-width:300px}
+.canvas svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;user-select:none}
+.selbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;min-height:32px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:8px 16px;border-radius:20px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+.empty{padding:40px;text-align:center;color:#6b7280}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}
+.opts label{display:flex;gap:4px;align-items:center}
+.opts input{width:auto}
+
+/* ===== Văn bản hồ sơ (A4) ===== */
+#doc{overflow-x:auto;padding-bottom:20px}
+.page{width:210mm;min-height:297mm;padding:18mm 15mm 18mm 25mm;margin:0 auto 14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);font-family:"Times New Roman",Times,serif;font-size:13pt;line-height:1.45;color:#000;position:relative;overflow:hidden}
+.page p{margin:0 0 6px;text-align:justify}
+.page h2{font-size:14pt;text-align:center;margin:8px 0 4px;text-transform:uppercase}
+.page h4{font-size:13pt;margin:10px 0 4px}
+.page table.t{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:12pt}
+.page table.t th,.page table.t td{border:1px solid #000;padding:3px 5px;vertical-align:top}
+.page table.t th{text-align:center;font-weight:bold}
+.page .c{text-align:center}
+.page .hd{display:flex;justify-content:space-between;text-align:center;font-size:12pt;line-height:1.3;margin-bottom:10px}
+.page .hd>div:first-child{width:40%}.page .hd>div:last-child{width:58%}
+.page .hd b{display:block}
+.page .ul{display:inline-block;border-top:1px solid #000;width:40%;margin-top:2px}
+.page .sig{display:flex;justify-content:space-between;text-align:center;margin-top:16px}
+.page .sig>div{width:46%}
+.page .sig .blank{height:80px}
+.cover{display:flex;flex-direction:column;border:3px double #000;padding:12mm 10mm;min-height:255mm}
+.cover .title{font-size:24pt;font-weight:bold;text-align:center;color:#b71c1c;margin:18px 0 6px;line-height:1.2}
+.cover .photo{margin:14px auto;width:100%;max-height:105mm;object-fit:cover;border:1px solid #000}
+.cover .photoph{margin:14px auto;width:100%;height:90mm;border:1px dashed #999;display:flex;align-items:center;justify-content:center;color:#999}
+.cover .foot{margin-top:auto;text-align:center;font-weight:bold}
+.diag svg{width:100%;height:auto;border:1px solid #000}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:11.5pt;margin-top:6px}
+.legend div{display:flex;align-items:center;gap:6px}
+.legend svg{width:28px;height:28px;flex-shrink:0}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photos figure{margin:0;text-align:center;font-size:11.5pt;font-style:italic}
+.photos img{width:100%;height:62mm;object-fit:cover;border:1px solid #000}
+.poster{border:4px solid #b71c1c;padding:10mm;min-height:250mm}
+.poster h1{color:#b71c1c;text-align:center;font-size:26pt;margin:0 0 10px}
+.poster ol li{margin-bottom:8px}
+.ov[contenteditable="true"]{outline:1px dashed #1976d2;outline-offset:2px;background:#f6fbff}
+
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .noprint{display:none!important}
+  main{padding:0}
+  .layout{display:block}
+  #doc{overflow:visible;padding:0}
+  .page{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+  .ov[contenteditable="true"]{outline:none;background:none}
+}
+@media (max-width:760px){
+  .layout{flex-direction:column}
+  aside{width:100%;border-right:0;border-bottom:1px solid var(--line)}
+  .palette{width:100%;flex-direction:row;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="topbar noprint">
+  <h1>🔥 Hồ sơ Phương án chữa cháy cơ sở <small style="font-weight:normal;opacity:.8">(chạy offline)</small></h1>
+  <button id="bNew">＋ Cơ sở mới</button>
+  <button id="bImport">Nhập file</button>
+  <button id="bExport">Xuất file sao lưu</button>
+  <input type="file" id="fImport" accept=".json,application/json" hidden>
+</div>
+<div class="layout">
+  <aside class="noprint">
+    <input id="search" placeholder="Tìm cơ sở..." style="margin-bottom:8px">
+    <div id="list"></div>
+  </aside>
+  <main>
+    <div class="tabs noprint" id="tabs">
+      <button data-tab="info" class="on">1. Thông tin cơ sở</button>
+      <button data-tab="img">2. Hình ảnh</button>
+      <button data-tab="draw">3. Vẽ sơ đồ</button>
+      <button data-tab="doc">4. Xem &amp; In hồ sơ</button>
+    </div>
+    <div id="pInfo"></div>
+    <div id="pImg" hidden></div>
+    <div id="pDraw" hidden></div>
+    <div id="pDoc" hidden>
+      <div class="card noprint">
+        <div class="opts" id="docOpts"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="pri" id="bPrint">🖨 In / Lưu PDF</button>
+          <button id="bEditDoc">✏️ Sửa trực tiếp văn bản: TẮT</button>
+          <button id="bResetDoc">↺ Khôi phục văn bản tự động</button>
+          <button id="bWord">⬇ Tải file Word (.doc)</button>
+        </div>
+        <p class="hint">In: chọn khổ A4, lề "Không/None", bật "Đồ họa nền" để in màu. Muốn sửa câu chữ trước khi in: bật "Sửa trực tiếp", bấm vào đoạn văn để sửa (được lưu lại cho cơ sở này).</p>
+      </div>
+      <div id="doc"></div>
+    </div>
+  </main>
+</div>
+<div class="toast noprint" id="toast"></div>
+
+<datalist id="dlLoai"></datalist>
+
+<script>
+'use strict';
+/* ================== TIỆN ÍCH ================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DOTS='…………………………';
+const has=x=>x!==undefined&&x!==null&&String(x).trim()!=='';
+const v=(x,d=DOTS)=>has(x)?esc(String(x).trim()):d;
+const br=s=>esc(s).replace(/\n/g,'<br>');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=x=>parseFloat(String(x??'').replace(',','.'))||0;
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const setP=(o,p,val)=>{const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if(a[k]==null)a[k]={};a=a[k]});a[ks.at(-1)]=val};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+const DIRN={Bac:'Bắc',Dong:'Đông',Nam:'Nam',Tay:'Tây'}, ANG={Bac:0,Dong:90,Nam:180,Tay:270};
+function ngayVN(s){const d=s?new Date(s):new Date();if(isNaN(d))return 'ngày …… tháng …… năm ……';return `ngày ${String(d.getDate()).padStart(2,'0')} tháng ${String(d.getMonth()+1).padStart(2,'0')} năm ${d.getFullYear()}`}
+
+/* ================== LƯU TRỮ (IndexedDB, dự phòng localStorage) ================== */
+const DB={db:null,
+  open(){return new Promise(res=>{try{const r=indexedDB.open('hoso_pccc',1);r.onupgradeneeded=()=>r.result.createObjectStore('cs',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
+  tx(m){return this.db.transaction('cs',m).objectStore('cs')},
+  all(){if(!this.db)return Promise.resolve(JSON.parse(localStorage.getItem('hoso_pccc')||'[]'));return new Promise(res=>{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])})},
+  put(o){if(!this.db){const a=JSON.parse(localStorage.getItem('hoso_pccc')||'[]').filter(x=>x.id!==o.id);a.push(o);try{localStorage.setItem('hoso_pccc',JSON.stringify(a))}catch(e){toast('Bộ nhớ trình duyệt đầy!')}return Promise.resolve()}return new Promise(res=>{const r=this.tx('readwrite').put(o);r.onsuccess=res;r.onerror=()=>{toast('Lỗi lưu dữ liệu');res()}})},
+  del(id){if(!this.db){localStorage.setItem('hoso_pccc',JSON.stringify(JSON.parse(localStorage.getItem('hoso_pccc')||'[]').filter(x=>x.id!==id)));return Promise.resolve()}return new Promise(res=>{const r=this.tx('readwrite').delete(id);r.onsuccess=res;r.onerror=res})}
+};
+
+/* ================== DỮ LIỆU MẪU THEO LOẠI HÌNH ================== */
+const LOAI={
+ 'Cửa hàng tạp hóa':{chat:'Hàng hóa tiêu dùng (bánh kẹo, mì gói, dầu ăn, nước giải khát, đồ nhựa gia dụng, giấy, bao bì carton, túi nilon...); kệ trưng bày bằng gỗ, sắt; đồ dùng sinh hoạt của gia đình (giường, tủ, nệm, quần áo...).',nhiet:'Hệ thống điện chiếu sáng, tủ lạnh, tủ mát, quạt điện; ổ cắm, dây dẫn điện bị quá tải, chập; bếp nấu ăn của gia đình; hương, đèn thờ cúng; tàn thuốc lá.',vt:'khu vực trưng bày hàng hóa tại tầng 1',nn:'chập điện tại ổ cắm của tủ mát làm phát sinh tia lửa điện, gây cháy bao bì, hàng hóa trên kệ'},
+ 'Nhà hàng, quán ăn':{chat:'Bàn ghế bằng gỗ, nhựa; thực phẩm, dầu mỡ ăn; khí gas hóa lỏng (LPG); khăn, rèm, vải trang trí; bao bì giấy, carton.',nhiet:'Bếp gas, bếp điện, bếp than; hệ thống điện, điều hòa, tủ đông; ống hút khói, máy hút mùi bám dầu mỡ.',vt:'khu vực bếp nấu',nn:'rò rỉ khí gas tại bếp nấu gặp lửa gây cháy, lan sang dầu mỡ và đồ dùng trong bếp',gas:1},
+ 'Quán cà phê, giải khát':{chat:'Bàn ghế gỗ, nhựa, mây tre; nệm ghế, rèm vải; đồ trang trí; cà phê, đường, bao bì giấy, ly nhựa.',nhiet:'Máy pha cà phê, máy xay, tủ lạnh, tủ mát, điều hòa; hệ thống điện chiếu sáng, đèn trang trí; bếp đun; tàn thuốc lá.',vt:'khu vực quầy pha chế tầng 1',nn:'chập điện tại hệ thống đèn trang trí và ổ cắm khu vực quầy pha chế'},
+ 'Karaoke, dịch vụ giải trí':{chat:'Vật liệu tiêu âm, trang trí (mút xốp, thảm, rèm, gỗ ép, nhựa); bàn ghế, sofa nệm; thiết bị âm thanh; đồ uống có cồn.',nhiet:'Hệ thống điện chiếu sáng, đèn trang trí, thiết bị âm thanh, điều hòa hoạt động liên tục; tàn thuốc lá.',vt:'phòng hát tại tầng trên cùng',nn:'chập điện hệ thống âm thanh, đèn trang trí gây cháy vật liệu tiêu âm',nhieuNguoi:1},
+ 'Cửa hàng điện máy, điện thoại':{chat:'Thiết bị điện, điện tử, vỏ nhựa; pin, ắc quy (pin lithium); thùng carton, xốp đóng gói; kệ tủ gỗ, kính.',nhiet:'Hệ thống điện, ổ cắm sạc pin, thiết bị trưng bày luôn cấp điện; pin lithium phồng, chập; hàn, sửa chữa.',vt:'khu vực sạc, sửa chữa thiết bị tầng 1',nn:'pin lithium đang sạc bị phồng, chập gây cháy lan sang hàng hóa xung quanh'},
+ 'Cửa hàng quần áo, thời trang':{chat:'Quần áo, vải, giày dép, túi xách (vải, da, nhựa, cao su); bao bì nilon, carton; ma-nơ-canh nhựa; kệ, tủ gỗ.',nhiet:'Hệ thống điện chiếu sáng trưng bày (đèn chiếu), điều hòa; bàn là (bàn ủi); ổ cắm, dây dẫn điện.',vt:'khu vực trưng bày quần áo tầng 1',nn:'chập điện tại hệ thống đèn chiếu trưng bày gây cháy quần áo, vải trên giá'},
+ 'Cửa hàng vật liệu xây dựng, sơn':{chat:'Sơn, dung môi, keo dán, xăng thơm (chất lỏng dễ cháy); ống nhựa, dây điện, gỗ, bao bì; vật tư điện nước.',nhiet:'Hệ thống điện; máy pha sơn; hàn cắt; tàn thuốc lá; ma sát, tĩnh điện khi sang chiết dung môi.',vt:'khu vực chứa sơn, dung môi',nn:'hơi dung môi bay hơi gặp tia lửa điện từ công tắc gây cháy, nổ'},
+ 'Sửa chữa xe máy, ô tô':{chat:'Xăng, dầu, nhớt; săm lốp cao su; phụ tùng nhựa; giẻ lau dính dầu; xe của khách gửi sửa chữa.',nhiet:'Máy hàn, máy mài; hệ thống điện, máy nén khí; tàn thuốc lá; tia lửa khi tháo lắp, chập điện xe.',vt:'khu vực sửa chữa xe phía trước tầng 1',nn:'tia lửa hàn bắn vào xăng rò rỉ từ xe đang sửa chữa',xang:1},
+ 'Kho hàng':{chat:'Hàng hóa chứa trong kho (bao bì giấy, carton, nhựa, vải...) xếp chồng cao, mật độ lớn; pallet gỗ.',nhiet:'Hệ thống điện chiếu sáng; xe nâng; hàn cắt khi sửa chữa; tàn thuốc lá.',vt:'giữa kho chứa hàng',nn:'chập điện hệ thống chiếu sáng gây cháy hàng hóa xếp chồng trong kho'},
+ 'Nhà trọ, nhà nghỉ, khách sạn mini':{chat:'Giường, nệm, chăn, rèm vải; tủ gỗ, đồ dùng cá nhân của người thuê; xe máy để tại tầng 1 (xăng trong bình xe).',nhiet:'Hệ thống điện, ổ cắm sạc xe điện, điện thoại; bình nóng lạnh, điều hòa; bếp nấu ăn; tàn thuốc lá.',vt:'khu vực để xe tầng 1',nn:'chập điện khi sạc xe đạp điện tại khu vực để xe tầng 1, cháy lan sang các xe máy bên cạnh',nhieuNguoi:1,xe:1},
+ 'Spa, cắt tóc, làm đẹp':{chat:'Hóa mỹ phẩm (cồn, keo xịt tóc, thuốc nhuộm), khăn, ga giường, ghế nệm; rèm vải; đồ trang trí nhựa, gỗ.',nhiet:'Máy sấy, máy duỗi, máy hấp, máy xông hơi, bình nóng lạnh, điều hòa; ổ cắm đấu nối nhiều thiết bị.',vt:'khu vực làm tóc tầng 1',nn:'máy sấy tóc quá nhiệt, chập điện tại ổ cắm gây cháy khăn, hóa mỹ phẩm'},
+ 'Xưởng sản xuất nhỏ (gỗ, may mặc...)':{chat:'Nguyên liệu, bán thành phẩm, thành phẩm (gỗ, mùn cưa, vải, chỉ, nhựa...); sơn, keo, dung môi; bao bì.',nhiet:'Máy móc sản xuất, động cơ điện; hệ thống điện động lực; ma sát, tia lửa; hàn cắt; tàn thuốc lá.',vt:'khu vực máy móc sản xuất',nn:'chập điện động cơ máy sản xuất gây cháy nguyên liệu, mùn cưa xung quanh'},
+ 'Khác':{chat:'Hàng hóa, vật dụng, trang thiết bị phục vụ kinh doanh và sinh hoạt (gỗ, giấy, vải, nhựa...).',nhiet:'Hệ thống điện, thiết bị điện; bếp nấu ăn; hương đèn thờ cúng; tàn thuốc lá.',vt:'khu vực kinh doanh tầng 1',nn:'chập điện gây cháy hàng hóa, vật dụng xung quanh'}
+};
+
+/* ================== CƠ SỞ MỚI ================== */
+function blankCS(){return{
+ id:uid(),created:Date.now(),updated:Date.now(),
+ ten:'',loaiHinh:'Cửa hàng tạp hóa',diaChi:'',phuongXa:'',tinhTp:'',chuCoSo:'',sdt:'',gioHoatDong:'06h00 – 22h00',soNguoi:'',soNguoiMax:'',
+ rong:'5',dai:'18',soTang:'2',chieuCao:'',ketCau:'',congNang:'',cuaChinh:'Cửa cuốn kim loại',soLoiThoat:'1',cauThang:'',viTriTuDien:'',
+ huong:'Nam',duong:'',rongDuong:'',giap:{Bac:'',Dong:'',Nam:'',Tay:''},xeTiepCan:'co',kcXe:'',giaoThongGhiChu:'',
+ chatChay:'',nguonNhiet:'',
+ nuoc:[{ten:'Trụ nước chữa cháy',luuLuong:'',viTri:'',khoangCach:'50',phia:'trai',luuY:''}],
+ lucLuong:[],phuongTien:[],
+ donViCC:'',kcDonViCC:'',sdtDonViCC:'114',congAnXa:'',sdtCAX:'',dienLuc:'',sdtDienLuc:'',
+ th:{viTri:'',nguyenNhan:'',thoiGian:'21 giờ 00',dienTich:'',nguoiKet:''},
+ cd:{capTren:'',diaDanh:'',ngay:'',nguoiLap:'',pheDuyet:'',chucVuPD:'',mauSo:'PC17'},
+ anh:{matTien:null,banDo:null,khac:[]},
+ icons:null,site:null,ovr:{}
+}}
+
+/* ================== BIỂU TƯỢNG (KÝ HIỆU) ================== */
+const ICONS={
+ diem_chay:{n:'Điểm cháy giả định',d:'<path d="M0,-17 C7,-8 13,-3 10,7 C8,13 3,15 0,15 C-4,15 -10,12 -10,4 C-10,-3 -4,-5 -3,-11 C-1,-7 0,-7 0,-17Z" fill="#ff5722" stroke="#b71c1c" stroke-width="1.5"/><path d="M0,-1 C3,3 5,6 3,10 C2,12 -2,12 -3,10 C-4,7 -2,4 0,-1Z" fill="#ffeb3b"/>'},
+ binh_bot:{n:'Bình bột chữa cháy',d:'<rect x="-7" y="-11" width="14" height="24" rx="5" fill="#d32f2f" stroke="#7f0000"/><rect x="-3" y="-16" width="6" height="5" fill="#333"/><path d="M3,-14 h7" stroke="#333" stroke-width="2"/><text y="6" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial">B</text>'},
+ binh_co2:{n:'Bình khí CO₂ chữa cháy',d:'<rect x="-7" y="-11" width="14" height="24" rx="5" fill="#d32f2f" stroke="#7f0000"/><rect x="-3" y="-16" width="6" height="5" fill="#333"/><path d="M-3,-14 h-8 l-3,6" stroke="#111" stroke-width="2.5" fill="none"/><text y="6" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial">C</text>'},
+ thoat_nan:{n:'Hướng thoát nạn',d:'<path d="M0,-18 L12,-4 L5,-4 L5,16 L-5,16 L-5,-4 L-12,-4Z" fill="#2e7d32" stroke="#1b5e20"/>'},
+ exit:{n:'Đèn chỉ dẫn thoát nạn (EXIT)',d:'<rect x="-17" y="-8" width="34" height="16" rx="2" fill="#2e7d32" stroke="#1b5e20"/><text y="4" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial">EXIT</text>'},
+ den_sc:{n:'Đèn chiếu sáng sự cố',d:'<circle r="7" fill="#ffd54f" stroke="#f57f17" stroke-width="2"/><path d="M0,-15v5M0,10v5M-15,0h5M10,0h5M-10,-10l3,3M7,7l3,3M10,-10l-3,3M-7,7l-3,3" stroke="#f57f17" stroke-width="2"/>'},
+ tu_dien:{n:'Tủ điện / cầu dao tổng',d:'<rect x="-11" y="-13" width="22" height="26" fill="#eceff1" stroke="#37474f" stroke-width="2"/><path d="M2,-9 L-5,2 L0,2 L-2,10 L6,-2 L1,-2Z" fill="#fbc02d" stroke="#e65100"/>'},
+ cau_thang:{n:'Cầu thang',d:'<rect x="-16" y="-28" width="32" height="56" fill="#fff" stroke="#333" stroke-width="2"/><path d="M-16,-21h32M-16,-14h32M-16,-7h32M-16,0h32M-16,7h32M-16,14h32M-16,21h32" stroke="#555"/><path d="M0,22 V-22 M-5,-16 L0,-23 L5,-16" stroke="#000" stroke-width="1.5" fill="none"/>'},
+ noi_quy:{n:'Nội quy, tiêu lệnh PCCC',d:'<rect x="-10" y="-13" width="20" height="26" fill="#fff" stroke="#b71c1c" stroke-width="2"/><path d="M-6,-6h12M-6,-1h12M-6,4h12M-6,9h8" stroke="#b71c1c"/>'},
+ chuong:{n:'Chuông, kẻng báo cháy',d:'<path d="M-10,8 C-10,-2 -8,-11 0,-11 C8,-11 10,-2 10,8Z" fill="#ffca28" stroke="#e65100" stroke-width="2"/><circle cy="11" r="3" fill="#e65100"/>'},
+ binh_gas:{n:'Bình gas',d:'<rect x="-9" y="-12" width="18" height="25" rx="7" fill="#fff59d" stroke="#f57f17" stroke-width="2"/><text y="4" font-size="7.5" text-anchor="middle" font-weight="bold" font-family="Arial" fill="#e65100">GAS</text>'},
+ voi_nuoc:{n:'Vòi nước, bể nước tại chỗ',d:'<circle r="11" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/><text y="4.5" font-size="12" text-anchor="middle" font-weight="bold" font-family="Arial" fill="#1565c0">N</text>'},
+ nguoi:{n:'Lực lượng chữa cháy tại chỗ',d:'<circle cy="-10" r="5" fill="#1565c0"/><path d="M-8,13 L-6,-3 L6,-3 L8,13Z" fill="#1565c0"/>'},
+ cua:{n:'Cửa ra vào',d:'<path d="M-14,10 H14" stroke="#000" stroke-width="3"/><path d="M-14,10 V-14 A24,24 0 0 1 10,10" stroke="#000" fill="none" stroke-dasharray="3 2"/>'},
+ xe_cc:{n:'Xe chữa cháy',site:1,d:'<rect x="-28" y="-12" width="40" height="24" rx="2" fill="#d32f2f" stroke="#000"/><rect x="12" y="-11" width="14" height="22" rx="2" fill="#ef5350" stroke="#000"/><path d="M-24,-5h32M-24,0h32M-24,5h32" stroke="#ffcdd2"/>'},
+ lang:{n:'Lăng phun nước chữa cháy',site:1,d:'<path d="M-6,10 L6,10 L2,-8 L-2,-8Z" fill="#0d47a1"/><path d="M0,-10 L0,-20 M-4,-10 L-9,-19 M4,-10 L9,-19" stroke="#42a5f5" stroke-width="2"/>'},
+ tap_ket:{n:'Điểm tập kết an toàn',site:1,d:'<circle r="16" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/><path d="M-4,10 L-4,-10 L9,-5 L-4,0" fill="#2e7d32" stroke="#2e7d32" stroke-width="2"/>'},
+ tru_nuoc:{n:'Trụ nước chữa cháy',site:1,d:'<circle r="11" fill="#fff" stroke="#1565c0" stroke-width="3"/><path d="M-8,0 H8 M0,-8 V8" stroke="#1565c0" stroke-width="3"/>'},
+ chu:{n:'Ghi chú (chữ)',d:''}
+};
+const FLOOR_TYPES=['diem_chay','binh_bot','binh_co2','thoat_nan','exit','den_sc','tu_dien','cau_thang','noi_quy','chuong','binh_gas','voi_nuoc','nguoi','cua','chu'];
+const SITE_TYPES=['xe_cc','lang','nguoi','tap_ket','tru_nuoc','thoat_nan','diem_chay','chu'];
+function ico(t,x,y,r=0,lbl='',k=1){
+  const I=ICONS[t];if(!I)return'';
+  if(t==='chu')return `<text x="${x}" y="${y}" font-size="15" text-anchor="middle" font-family="Arial" fill="#000" transform="rotate(${r} ${x} ${y})">${esc(lbl||'Ghi chú')}</text>`;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r}) scale(${k})">${I.d}</g>`+(lbl?`<text x="${x}" y="${y+28*k}" font-size="12" text-anchor="middle" font-family="Arial">${esc(lbl)}</text>`:'');
+}
+function icoMini(t){return `<svg viewBox="-20 -22 40 44">${t==='chu'?'<text y="6" font-size="18" text-anchor="middle" font-family="Arial">Aa</text>':ico(t,0,0,0,'',t==='cau_thang'?0.7:1)}</svg>`}
+
+/* ================== HÌNH HỌC SƠ ĐỒ ================== */
+function geo(cs,mode){
+  const W=1000,H=720,floor=mode==='floor';
+  const rong=Math.max(1,num(cs.rong)||5),dai=Math.max(1,num(cs.dai)||15);
+  const aw=floor?700:540,ah=floor?470:380;
+  const sc=Math.min(aw/rong,ah/dai);
+  const bw=rong*sc,bh=dai*sc,bx=(W-bw)/2;
+  const base=floor?575:500;const by=base-bh;
+  const roadY=base+(floor?30:28),roadH=floor?46:86;
+  return{W,H,rong,dai,sc,bw,bh,bx,by,roadY,roadH,k:Math.max(.8,Math.min(1.5,sc/22))};
+}
+function rotCompass(cs){return 180-ANG[cs.huong||'Nam']}
+function sideOf(cs,dir){return((ANG[dir]+rotCompass(cs))%360+360)%360} // 0 trên,90 phải,180 dưới,270 trái
+function dirAtSide(cs,side){return Object.keys(ANG).find(d=>sideOf(cs,d)===side)}
+function defIcons(cs){
+  const n=Math.max(1,Math.round(num(cs.soTang))||1),a=[];
+  for(let f=1;f<=n;f++){
+    a.push({t:'binh_bot',x:.82,y:.74,f},{t:'binh_bot',x:.8,y:.42,f},{t:'den_sc',x:.5,y:.6,f});
+    if(n>1)a.push({t:'cau_thang',x:.82,y:.15,f});
+    if(f===1){a.push({t:'binh_co2',x:.18,y:.84,f},{t:'tu_dien',x:.15,y:.64,f},{t:'exit',x:.5,y:.9,f},{t:'thoat_nan',x:.5,y:.97,r:180,f},{t:'noi_quy',x:.84,y:.9,f},{t:'diem_chay',x:.45,y:.4,f});}
+    else a.push({t:'thoat_nan',x:.7,y:.15,r:0,f},{t:'exit',x:.6,y:.25,f});
+  }
+  const L=LOAI[cs.loaiHinh]||{};
+  if(L.gas)a.push({t:'binh_gas',x:.3,y:.12,f:1});
+  return a;
+}
+function defSite(cs){
+  const g=geo(cs,'site'),cx=g.bx+g.bw/2,ry=g.roadY+g.roadH/2;
+  return[{t:'xe_cc',x:Math.max(60,cx-150),y:ry,r:0},{t:'lang',x:cx-14,y:g.by+g.bh-14,r:0},{t:'nguoi',x:cx+22,y:g.by+g.bh+14},{t:'tap_ket',x:Math.min(950,g.bx+g.bw+80),y:g.by+g.bh+10}];
+}
+function ensureIcons(cs){if(!cs.icons)cs.icons=defIcons(cs);if(!cs.site)cs.site=defSite(cs)}
+function waterPts(cs,g){
+  const cx=g.bx+g.bw/2,y=g.roadY-8;
+  return(cs.nuoc||[]).filter(w=>has(w.ten)).map(w=>{
+    const d=num(w.khoangCach);let x,inside=false,off=false;
+    if(w.phia==='trong'){return{w,x:g.bx+18,y:g.by+18,inside:true}}
+    if(w.phia==='doidien'){x=cx+(d?Math.min(d*g.sc,380):60);return{w,x:Math.min(960,x),y:g.roadY+g.roadH+10}}
+    const sgn=w.phia==='phai'?1:-1;x=cx+sgn*(g.bw/2+d*g.sc);
+    if(x<30){x=30;off=true}if(x>970){x=970;off=true}
+    return{w,x,y,off,sgn};
+  });
+}
+
+/* ================== VẼ SƠ ĐỒ (SVG) ================== */
+const SVGDEFS='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#2e7d32"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#bbb" stroke-width="2"/></pattern></defs>';
+function drawSVG(cs,mode,floor,edit,sel){
+  ensureIcons(cs);
+  const g=geo(cs,mode==='floor'?'floor':'site');
+  const {bx,by,bw,bh,roadY,roadH,k}=g;let s='';
+  // Đường
+  s+=`<rect x="0" y="${roadY}" width="${g.W}" height="${roadH}" fill="#d9d9d9"/><line x1="0" x2="${g.W}" y1="${roadY+roadH/2}" y2="${roadY+roadH/2}" stroke="#fff" stroke-width="3" stroke-dasharray="24 16"/>`;
+  s+=`<rect x="0" y="${by+bh}" width="${g.W}" height="${roadY-by-bh}" fill="#f1f1f1"/>`;
+  const front=cs.huong||'Nam';
+  s+=`<text x="${g.W/2}" y="${roadY+roadH+20}" font-size="16" font-weight="bold" text-anchor="middle" font-family="Arial">ĐƯỜNG ${esc((cs.duong||'……………').toUpperCase())}${has(cs.rongDuong)?` (rộng ${esc(cs.rongDuong)} m)`:''}</text>`;
+  if(mode!=='floor')s+=`<text x="${g.W/2}" y="${roadY+roadH+42}" font-size="14" text-anchor="middle" font-family="Arial" fill="#333">Phía ${DIRN[front]}: ${esc(cs.giap?.[front]||'……………')}</text>`;
+  // Giáp ranh trái/phải/sau
+  const L=dirAtSide(cs,270),R=dirAtSide(cs,90),T=dirAtSide(cs,0);
+  const nb=(x,y,w,h,dir,rot)=>{const cxn=x+w/2,cyn=y+h/2;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#hatch)" stroke="#999"/><text x="${cxn}" y="${cyn}" font-size="14" text-anchor="middle" font-family="Arial" transform="rotate(${rot} ${cxn} ${cyn})"><tspan font-weight="bold">Phía ${DIRN[dir]}:</tspan> ${esc(trunc(cs.giap?.[dir]||'……………',44))}</text>`};
+  s+=nb(bx-104,by,96,bh,L,-90)+nb(bx+bw+8,by,96,bh,R,90)+nb(bx,Math.max(4,by-62),bw,Math.min(54,by-12),T,0);
+  // Nhà
+  if(mode==='floor'){
+    const door=Math.min(bw*.6,3.2*g.sc),dx=bx+bw/2-door/2;
+    s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fff"/>`;
+    s+=`<path d="M${dx},${by+bh} H${bx} V${by} H${bx+bw} V${by+bh} H${dx+door}" fill="none" stroke="#000" stroke-width="6"/>`;
+    if(floor===1)s+=`<line x1="${dx}" x2="${dx+door}" y1="${by+bh}" y2="${by+bh}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>`;
+    else s+=`<line x1="${dx}" x2="${dx+door}" y1="${by+bh}" y2="${by+bh}" stroke="#000" stroke-width="6"/>`;
+    // kích thước
+    s+=`<text x="${bx+bw/2}" y="${by+bh+18}" font-size="13" text-anchor="middle" font-family="Arial">${g.rong} m</text>`;
+    s+=`<text x="${bx+bw-10}" y="${by+bh*.3}" font-size="13" text-anchor="middle" font-family="Arial" transform="rotate(-90 ${bx+bw-10} ${by+bh*.3})">${g.dai} m</text>`;
+    s+=`<text x="${bx+bw/2}" y="${by+24}" font-size="15" text-anchor="middle" font-family="Arial" fill="#999">TẦNG ${floor}</text>`;
+    const ic=(cs.icons||[]).map((o,i)=>[o,i]).filter(([o])=>o.f===floor);
+    for(const[o,i]of ic){const px=bx+o.x*bw,py=by+o.y*bh;s+=`<g data-i="${i}" style="cursor:${edit?'move':'default'}">${sel===i?`<circle cx="${px}" cy="${py}" r="${24*k}" fill="none" stroke="#1976d2" stroke-width="2" stroke-dasharray="4 3"/>`:''}${ico(o.t,px,py,o.r||0,o.l||'',o.t==='cau_thang'?Math.max(.8,Math.min(2.2,g.sc/18)):k)}</g>`}
+  }else{
+    s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#ffe0c2" stroke="#000" stroke-width="3"/>`;
+    const nm=esc(trunc(cs.ten||'CƠ SỞ',40)).toUpperCase(),vert=bw<170&&bh>bw;
+    const cx=bx+bw/2,cy=by+bh/2;
+    s+=`<g transform="rotate(${vert?-90:0} ${cx} ${cy})"><text x="${cx}" y="${cy-4}" font-size="${vert?15:16}" font-weight="bold" text-anchor="middle" font-family="Arial">${nm}</text><text x="${cx}" y="${cy+16}" font-size="13" text-anchor="middle" font-family="Arial">(${Math.round(num(cs.soTang))||1} tầng – ${g.rong}×${g.dai} m)</text></g>`;
+    // nguồn nước
+    for(const p of waterPts(cs,g)){s+=ico('tru_nuoc',p.x,p.y,0,'',1)+`<text x="${p.x>880?p.x+12:p.x<120?p.x-12:p.x}" y="${p.y-16}" font-size="12" text-anchor="${p.x>880?'end':p.x<120?'start':'middle'}" font-family="Arial" fill="#0d47a1">${esc(trunc(p.w.ten,22))}${has(p.w.khoangCach)&&!p.inside?` (${esc(p.w.khoangCach)} m)`:''}${p.off?(p.sgn<0?' ←':' →'):''}</text>`}
+    if(mode==='fire'){
+      const fires=(cs.icons||[]).filter(o=>o.t==='diem_chay'&&o.f===1);
+      for(const f of fires){const px=bx+f.x*bw,py=by+f.y*bh;s+=`<circle cx="${px}" cy="${py}" r="${Math.min(60,Math.max(26,Math.sqrt(num(cs.th?.dienTich)||20)*g.sc*.6))}" fill="rgba(255,87,34,.18)" stroke="#e53935" stroke-dasharray="6 4"/>`+ico('diem_chay',px,py,0,'',1.4)}
+      const xe=cs.site.find(o=>o.t==='xe_cc');
+      if(xe){
+        const wp=waterPts(cs,g).find(p=>!p.inside);
+        if(wp)s+=`<path d="M${wp.x},${wp.y} L${wp.x},${xe.y} L${xe.x-28},${xe.y}" fill="none" stroke="#1565c0" stroke-width="3" stroke-dasharray="10 6"/>`;
+        for(const l of cs.site.filter(o=>o.t==='lang'))s+=`<path d="M${xe.x+12},${xe.y} L${l.x},${xe.y} L${l.x},${l.y+10}" fill="none" stroke="#0d47a1" stroke-width="3"/>`;
+      }
+    }
+    const tk=cs.site.find(o=>o.t==='tap_ket');
+    if(tk){const dx=bx+bw/2+(tk.x>bx+bw/2?20:-20),dy=by+bh+4;s+=`<path d="M${dx},${dy} Q${(dx+tk.x)/2},${Math.max(dy,tk.y)+22} ${tk.x+(tk.x>dx?-18:18)},${tk.y}" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#ah)"/>`}
+    cs.site.forEach((o,i)=>{if(mode==='site'&&!['tap_ket','tru_nuoc','chu'].includes(o.t))return;s+=`<g data-s="${i}" style="cursor:${edit?'move':'default'}">${sel==='s'+i?`<circle cx="${o.x}" cy="${o.y}" r="26" fill="none" stroke="#1976d2" stroke-width="2" stroke-dasharray="4 3"/>`:''}${ico(o.t,o.x,o.y,o.r||0,o.l||'',1)}</g>`});
+  }
+  // La bàn
+  const r=rotCompass(cs);
+  s+=`<g transform="translate(935 70)"><circle r="36" fill="#fff" stroke="#000"/><g transform="rotate(${r})"><path d="M0,-30 L9,0 L-9,0Z" fill="#b71c1c"/><path d="M0,30 L9,0 L-9,0Z" fill="#fff" stroke="#000"/><text y="-37" font-size="15" font-weight="bold" text-anchor="middle" font-family="Arial" transform="rotate(${-r} 0 -42)">B</text></g></g>`;
+  return SVGDEFS+s;
+}
+function trunc(s,n){s=String(s);return s.length>n?s.slice(0,n-1)+'…':s}
+function svgTag(inner,attrs=''){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" ${attrs}>${inner}</svg>`}
+function legendFor(cs,mode,floor){
+  const ts=new Set();
+  if(mode==='floor')(cs.icons||[]).filter(o=>o.f===floor).forEach(o=>ts.add(o.t));
+  else{(cs.site||[]).forEach(o=>{if(mode==='site'&&!['tap_ket','tru_nuoc'].includes(o.t))return;ts.add(o.t)});if(waterPts(cs,geo(cs,'site')).length)ts.add('tru_nuoc');if(mode==='fire'&&(cs.icons||[]).some(o=>o.t==='diem_chay'&&o.f===1))ts.add('diem_chay')}
+  ts.delete('chu');
+  let h=[...ts].map(t=>`<div>${icoMini(t)}<span>${ICONS[t].n}</span></div>`).join('');
+  if(mode==='fire')h+=`<div><svg viewBox="0 0 40 20"><path d="M2,10H38" stroke="#0d47a1" stroke-width="3"/></svg><span>Đường vòi chữa cháy</span></div><div><svg viewBox="0 0 40 20"><path d="M2,10H38" stroke="#1565c0" stroke-width="3" stroke-dasharray="7 4"/></svg><span>Đường vòi lấy nước từ trụ</span></div>`;
+  if(mode!=='floor')h+=`<div><svg viewBox="0 0 40 20"><path d="M2,10H30" stroke="#2e7d32" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#ah2)"/><defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2e7d32"/></marker></defs></svg><span>Hướng di chuyển đến điểm tập kết</span></div>`;
+  return `<div class="legend">${h}</div>`;
+}
+
+/* ================== GIAO DIỆN: DANH SÁCH ================== */
+let ALL=[],cur=null,tab='info',editDoc=false,saveT=null;
+async function refreshList(){
+  const q=norm($('#search').value);
+  const a=ALL.slice().sort((x,y)=>y.updated-x.updated).filter(c=>!q||norm(c.ten+' '+c.diaChi).includes(q));
+  $('#list').innerHTML=a.length?a.map(c=>`<div class="item ${cur&&cur.id===c.id?'on':''}" data-id="${c.id}"><b>${esc(c.ten||'(Chưa đặt tên)')}</b><small>${esc(c.diaChi||c.loaiHinh||'')}</small></div>`).join(''):'<p class="hint">Chưa có cơ sở nào. Bấm "＋ Cơ sở mới".</p>';
+}
+$('#list').onclick=e=>{const it=e.target.closest('.item');if(!it)return;cur=ALL.find(c=>c.id===it.dataset.id);sel=null;floorSel=1;refreshList();renderAll()};
+$('#search').oninput=refreshList;
+function save(now){clearTimeout(saveT);const run=()=>{if(!cur)return;cur.updated=Date.now();DB.put(cur);refreshList()};if(now)run();else saveT=setTimeout(run,500)}
+$('#bNew').onclick=()=>{const c=blankCS();ALL.push(c);cur=c;sel=null;floorSel=1;save(1);setTab('info');renderAll();toast('Đã tạo cơ sở mới – hãy nhập thông tin')};
+
+/* ================== TAB ================== */
+function setTab(t){tab=t;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#pInfo').hidden=t!=='info';$('#pImg').hidden=t!=='img';$('#pDraw').hidden=t!=='draw';$('#pDoc').hidden=t!=='doc';renderAll()}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
+function renderAll(){
+  if(!cur){['#pInfo','#pImg','#pDraw','#doc'].forEach(s=>$(s).innerHTML='');$('#pInfo').innerHTML='<div class="card empty">Chọn một cơ sở bên trái hoặc bấm <b>＋ Cơ sở mới</b>.</div>';return}
+  if(tab==='info')renderInfo();else if(tab==='img')renderImg();else if(tab==='draw')renderDraw();else renderDoc();
+}
+
+/* ================== TAB 1: THÔNG TIN ================== */
+const F=(k,l,o={})=>({k,l,...o});
+const FORM=[
+ {t:'Dán nhanh thông tin',paste:1},
+ {t:'1. Thông tin chung',f:[F('ten','Tên cơ sở *',{ph:'VD: Cửa hàng tạp hóa Minh Anh'}),F('loaiHinh','Loại hình kinh doanh',{list:'dlLoai'}),F('diaChi','Địa chỉ (số nhà, đường, tổ/khu phố)'),F('phuongXa','Xã / Phường'),F('tinhTp','Tỉnh / Thành phố'),F('chuCoSo','Chủ cơ sở (người đứng đầu)'),F('sdt','Điện thoại'),F('gioHoatDong','Thời gian hoạt động'),F('soNguoi','Số người thường xuyên'),F('soNguoiMax','Số người lúc đông nhất')]},
+ {t:'2. Đặc điểm công trình',f:[F('rong','Chiều rộng mặt tiền (m)',{type:'number'}),F('dai','Chiều dài / sâu (m)',{type:'number'}),F('soTang','Số tầng',{type:'number'}),F('chieuCao','Chiều cao nhà (m)'),F('cuaChinh','Cửa ra vào chính'),F('soLoiThoat','Số lối thoát nạn'),F('cauThang','Cầu thang (loại, vị trí)',{ph:'Cầu thang bộ bê tông, cuối nhà'}),F('viTriTuDien','Vị trí tủ điện / cầu dao tổng',{ph:'Bên trái cửa ra vào tầng 1'}),F('ketCau','Kết cấu xây dựng',{ta:1,w:1,ph:'Nhà xây tường gạch, khung cột BTCT, sàn BTCT, mái tôn...'}),F('congNang','Công năng sử dụng từng tầng',{ta:1,w:1,ph:'Tầng 1: kinh doanh, kho hàng\nTầng 2: nơi ở của gia đình'})]},
+ {t:'3. Vị trí, giao thông',f:[F('huong','Mặt tiền nhìn về hướng',{sel:[['Nam','Nam'],['Bac','Bắc'],['Dong','Đông'],['Tay','Tây']]}),F('duong','Tên đường phía trước'),F('rongDuong','Đường rộng (m)'),F('xeTiepCan','Xe chữa cháy',{sel:[['co','Tiếp cận được đến trước cơ sở'],['khong','Không tiếp cận được (hẻm nhỏ)']]}),F('kcXe','Nếu không: xe đỗ cách cơ sở (m)'),F('giap.Bac','Phía Bắc giáp'),F('giap.Nam','Phía Nam giáp'),F('giap.Dong','Phía Đông giáp'),F('giap.Tay','Phía Tây giáp'),F('giaoThongGhiChu','Ghi chú giao thông',{ta:1,w:1})]},
+ {t:'4. Tính chất nguy hiểm cháy, nổ',tools:'<button class="sm" data-act="goiyChay">Gợi ý theo loại hình</button>',f:[F('chatChay','Chất cháy chủ yếu',{ta:1,w:1}),F('nguonNhiet','Nguồn lửa, nguồn nhiệt có thể gây cháy',{ta:1,w:1})]},
+ {t:'5. Nguồn nước chữa cháy',tb:'nuoc'},
+ {t:'6. Lực lượng chữa cháy tại chỗ',tb:'lucLuong',tools:'<button class="sm" data-act="goiyLL">Tạo mẫu</button>'},
+ {t:'7. Phương tiện chữa cháy tại chỗ',tb:'phuongTien',tools:'<button class="sm" data-act="goiyPT">Gợi ý theo diện tích</button>'},
+ {t:'8. Đơn vị phối hợp',f:[F('donViCC','Đội Cảnh sát PCCC & CNCH khu vực'),F('kcDonViCC','Cách cơ sở (km)'),F('sdtDonViCC','Điện thoại'),F('congAnXa','Công an xã/phường'),F('sdtCAX','Điện thoại Công an xã/phường'),F('dienLuc','Điện lực khu vực'),F('sdtDienLuc','Điện thoại điện lực')]},
+ {t:'9. Tình huống cháy phức tạp nhất (giả định)',tools:'<button class="sm" data-act="goiyTH">Gợi ý</button>',f:[F('th.viTri','Vị trí xảy ra cháy'),F('th.nguyenNhan','Nguyên nhân',{w:1}),F('th.thoiGian','Thời điểm'),F('th.dienTich','Diện tích cháy (m²)'),F('th.nguoiKet','Người bị mắc kẹt (nếu có)',{ph:'02 người ở tầng 2'})]},
+ {t:'10. Thông tin ký, ban hành hồ sơ',f:[F('cd.capTren','Cơ quan cấp trên (dòng đầu bên trái)',{ph:'UBND PHƯỜNG ...'}),F('cd.diaDanh','Địa danh ghi ngày tháng',{ph:'Phường ...'}),F('cd.ngay','Ngày lập',{type:'date'}),F('cd.nguoiLap','Người xây dựng phương án'),F('cd.pheDuyet','Người phê duyệt'),F('cd.chucVuPD','Chức vụ người phê duyệt',{ph:'TRƯỞNG CÔNG AN PHƯỜNG'}),F('cd.mauSo','Mẫu số (góc phải trên bìa)')]}
+];
+const TB={
+ nuoc:{cols:[['ten','Nguồn nước'],['luuLuong','Trữ lượng / lưu lượng'],['viTri','Vị trí'],['khoangCach','Cách (m)'],['phia','Phía',[['trai','Bên trái cơ sở'],['phai','Bên phải cơ sở'],['doidien','Phía đối diện'],['trong','Trong cơ sở']]],['luuY','Lưu ý']],blank:{ten:'',luuLuong:'',viTri:'',khoangCach:'',phia:'trai',luuY:''}},
+ lucLuong:{cols:[['hoTen','Họ và tên'],['chucVu','Chức vụ'],['nhiemVu','Nhiệm vụ khi có cháy'],['sdt','Điện thoại']],blank:{hoTen:'',chucVu:'',nhiemVu:'',sdt:''}},
+ phuongTien:{cols:[['ten','Tên phương tiện'],['soLuong','Số lượng'],['dvt','ĐVT'],['viTri','Vị trí bố trí']],blank:{ten:'',soLuong:'',dvt:'',viTri:''}}
+};
+function inputHTML(f){
+  const val=getP(cur,f.k)??'';
+  if(f.sel)return `<select data-k="${f.k}">${f.sel.map(([a,b])=>`<option value="${a}" ${a===val?'selected':''}>${b}</option>`).join('')}</select>`;
+  if(f.ta)return `<textarea data-k="${f.k}" placeholder="${esc(f.ph||'')}">${esc(val)}</textarea>`;
+  return `<input data-k="${f.k}" type="${f.type||'text'}" ${f.list?`list="${f.list}"`:''} value="${esc(val)}" placeholder="${esc(f.ph||'')}">`;
+}
+function tableHTML(name){
+  const T=TB[name],rows=cur[name]||[];
+  return `<table class="ed"><tr>${T.cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr>${rows.map((r,i)=>`<tr>${T.cols.map(([k,,opts])=>`<td>${opts?`<select data-t="${name}" data-r="${i}" data-c="${k}">${opts.map(([a,b])=>`<option value="${a}" ${r[k]===a?'selected':''}>${b}</option>`).join('')}</select>`:`<input data-t="${name}" data-r="${i}" data-c="${k}" value="${esc(r[k]||'')}">`}</td>`).join('')}<td><button class="sm" data-del="${name}" data-r="${i}">✕</button></td></tr>`).join('')}</table><button class="sm" data-add="${name}" style="margin-top:6px">＋ Thêm dòng</button>`;
+}
+function renderInfo(){
+  $('#pInfo').innerHTML=FORM.map(s=>{
+    if(s.paste)return `<div class="card"><h3>⚡ Dán nhanh thông tin <span class="hint" style="font-weight:normal">(mỗi dòng "Tên mục: nội dung")</span></h3><textarea id="pasteBox" placeholder="Tên cơ sở: Cửa hàng tạp hóa Minh Anh\nĐịa chỉ: 12 Nguyễn Trãi, khu phố 10\nChủ cơ sở: Nguyễn Văn A\nĐiện thoại: 0909...\nKích thước: 5x20\nSố tầng: 3\nHướng: Đông\nPhía Bắc giáp: nhà dân số 14..."></textarea><div style="margin-top:6px"><button class="pri sm" data-act="paste">Điền tự động</button></div></div>`;
+    return `<div class="card"><h3>${s.t}${s.tools?`<span class="tools">${s.tools}</span>`:''}</h3>${s.tb?tableHTML(s.tb):`<div class="grid">${s.f.map(f=>`<label class="f ${f.w||f.ta?'wide':''}">${f.l}${inputHTML(f)}</label>`).join('')}</div>`}</div>`;
+  }).join('')+`<div class="card"><button data-act="delCS" style="color:#b71c1c">🗑 Xóa cơ sở này</button></div>`;
+}
+$('#pInfo').addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.k){setP(cur,el.dataset.k,el.value);if(['rong','dai','soTang'].includes(el.dataset.k)){if(el.dataset.k==='soTang')syncFloors();cur.site=null}if(el.dataset.k==='huong')cur.site=null;save()}
+  else if(el.dataset.t){cur[el.dataset.t][+el.dataset.r][el.dataset.c]=el.value;save()}
+});
+$('#pInfo').addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+function syncFloors(){const n=Math.max(1,Math.round(num(cur.soTang))||1);if(!cur.icons)return;cur.icons=cur.icons.filter(o=>o.f<=n);const have=new Set(cur.icons.map(o=>o.f));const def=defIcons(cur);for(let f=1;f<=n;f++)if(!have.has(f))cur.icons.push(...def.filter(o=>o.f===f))}
+$('#pInfo').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add){cur[b.dataset.add].push({...TB[b.dataset.add].blank});save();renderInfo();return}
+  if(b.dataset.del){cur[b.dataset.del].splice(+b.dataset.r,1);save();renderInfo();return}
+  const a=b.dataset.act,L=LOAI[cur.loaiHinh]||LOAI['Khác'];
+  if(a==='goiyChay'){if((cur.chatChay||cur.nguonNhiet)&&!confirm('Ghi đè nội dung hiện có bằng gợi ý?'))return;cur.chatChay=L.chat;cur.nguonNhiet=L.nhiet}
+  if(a==='goiyTH'){cur.th.viTri=L.vt;cur.th.nguyenNhan=L.nn;cur.th.thoiGian=cur.th.thoiGian||'21 giờ 00';cur.th.dienTich=cur.th.dienTich||String(Math.round(num(cur.rong)*num(cur.dai)*0.4)||20);if(num(cur.soTang)>1&&!has(cur.th.nguoiKet))cur.th.nguoiKet='02 người ở tầng '+Math.round(num(cur.soTang))}
+  if(a==='goiyLL'){const c=cur.chuCoSo||'';cur.lucLuong=[{hoTen:c,chucVu:'Chủ cơ sở',nhiemVu:'Chỉ huy chữa cháy tại chỗ; báo cháy 114; ngắt điện tổng',sdt:cur.sdt||''},{hoTen:'',chucVu:'Thành viên gia đình / nhân viên',nhiemVu:'Sử dụng bình chữa cháy dập lửa',sdt:''},{hoTen:'',chucVu:'Thành viên gia đình / nhân viên',nhiemVu:'Hướng dẫn thoát nạn, cứu người, di chuyển tài sản',sdt:''},{hoTen:'',chucVu:'Thành viên gia đình / nhân viên',nhiemVu:'Đón xe chữa cháy, chỉ dẫn nguồn nước',sdt:''}]}
+  if(a==='goiyPT'){const area=num(cur.rong)*num(cur.dai)||60,n=Math.max(1,Math.round(num(cur.soTang))||1),per=Math.max(1,Math.ceil(area/50));cur.phuongTien=[{ten:'Bình bột chữa cháy ABC loại 4 kg',soLuong:String(per*n+(L.gas||L.xang?1:0)),dvt:'bình',viTri:'Gần cửa ra vào, chân cầu thang mỗi tầng'},{ten:'Bình khí CO₂ chữa cháy loại 3 kg',soLuong:'1',dvt:'bình',viTri:'Gần tủ điện tầng 1'},{ten:'Đèn chiếu sáng sự cố',soLuong:String(n),dvt:'cái',viTri:'Lối đi, cầu thang'},{ten:'Đèn chỉ dẫn thoát nạn (EXIT)',soLuong:String(n),dvt:'cái',viTri:'Trên lối ra'},{ten:'Nội quy, tiêu lệnh chữa cháy',soLuong:'1',dvt:'bộ',viTri:'Nơi dễ thấy tầng 1'},{ten:'Búa, kìm cộng lực (phá dỡ)',soLuong:'1',dvt:'bộ',viTri:'Tầng 1'},{ten:'Mặt nạ lọc độc',soLuong:String(Math.max(2,n)),dvt:'cái',viTri:'Mỗi tầng'}];if(n>1)cur.phuongTien.push({ten:'Thang dây / thang thoát nạn',soLuong:'1',dvt:'cái',viTri:'Tầng '+n})}
+  if(a==='paste'){const c=parsePaste($('#pasteBox').value);toast(c?`Đã điền ${c} mục`:'Không nhận ra mục nào');cur.site=null;cur.icons=null}
+  if(a==='delCS'){if(!confirm('Xóa hẳn cơ sở "'+(cur.ten||'')+'"?'))return;DB.del(cur.id);ALL=ALL.filter(c=>c!==cur);cur=null;refreshList();renderAll();return}
+  save();renderInfo();
+});
+
+/* ===== Dán nhanh ===== */
+const ALIAS=[
+ [/^(phia )?(bac|nam|dong|tay)( giap)?$|giap/,'giap'],
+ [/^(ten( co so| cua hang| ho kinh doanh| quan)?|co so|cua hang)$/,'ten'],
+ [/loai hinh|nganh nghe|linh vuc/,'loaiHinh'],[/dia chi/,'diaChi'],[/^(phuong|xa|phuong xa|xa phuong)$/,'phuongXa'],[/tinh|thanh pho/,'tinhTp'],
+ [/chu|nguoi dung dau|dai dien/,'chuCoSo'],[/dien thoai|sdt|so dt/,'sdt'],[/gio|thoi gian hoat dong/,'gioHoatDong'],[/so nguoi/,'soNguoi'],
+ [/kich thuoc|dien tich/,'kt'],[/rong|ngang|mat tien/,'rong'],[/dai|sau/,'dai'],[/tang/,'soTang'],[/chieu cao/,'chieuCao'],[/ket cau/,'ketCau'],[/cong nang/,'congNang'],
+ [/huong/,'huong'],[/duong/,'duong'],[/chat chay|hang hoa/,'chatChay'],[/nguon nhiet|nguon lua/,'nguonNhiet'],[/tru nuoc|nguon nuoc|ho nuoc/,'nuoc'],[/tu dien|cau dao/,'viTriTuDien'],
+ [/doi (pccc|canh sat|chua chay)|don vi chua chay|canh sat pccc/,'donViCC'],[/cong an/,'congAnXa'],[/cua/,'cuaChinh']
+];
+const dirOf=s=>{s=norm(s);return /bac/.test(s)?'Bac':/nam/.test(s)?'Nam':/dong/.test(s)?'Dong':/tay/.test(s)?'Tay':null};
+function parsePaste(txt){
+  let n=0;
+  for(const line of txt.split(/\r?\n/)){
+    const m=line.match(/^\s*[-•*]?\s*([^:：]+)[:：]\s*(.+)$/);if(!m)continue;
+    const key=norm(m[1]),val=m[2].trim();const hit=ALIAS.find(([re])=>re.test(key));if(!hit)continue;const p=hit[1];
+    if(p==='giap'){const d=dirOf(key);if(d){cur.giap[d]=val;n++}continue}
+    if(p==='kt'){const k=val.match(/([\d.,]+)\s*[x×*]\s*([\d.,]+)/i);if(k){cur.rong=k[1].replace(',','.');cur.dai=k[2].replace(',','.');n++}continue}
+    if(p==='huong'){const d=dirOf(val);if(d){cur.huong=d;n++}continue}
+    if(p==='soTang'||p==='rong'||p==='dai'){const k=val.match(/[\d.,]+/);if(k){cur[p]=k[0].replace(',','.');n++}continue}
+    if(p==='nuoc'){const d=val.match(/(\d+)\s*m/);cur.nuoc[0]={...TB.nuoc.blank,...cur.nuoc[0],ten:/tru/.test(key)?'Trụ nước chữa cháy':'Nguồn nước',viTri:val,khoangCach:d?d[1]:'',phia:/phai/.test(norm(val))?'phai':'trai'};n++;continue}
+    if(p==='loaiHinh'){const nv=norm(val);const k=Object.keys(LOAI).find(x=>norm(x).split(/[ ,]+/).filter(w=>w.length>3).some(w=>nv.includes(w)));cur.loaiHinh=k||val;n++;continue}
+    cur[p]=val;n++;
+  }
+  if(n)syncFloors();
+  return n;
+}
+
+/* ================== TAB 2: HÌNH ẢNH ================== */
+function compress(file,max=1400,q=.82){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+function renderImg(){
+  const A=cur.anh;
+  $('#pImg').innerHTML=`
+  <div class="card"><h3>Ảnh mặt tiền cơ sở (dùng cho trang bìa)</h3>
+    <div class="drop" data-pick="matTien">${A.matTien?`<img src="${A.matTien}">Bấm để đổi ảnh`:'📷 Bấm để chọn / chụp ảnh mặt tiền cửa hàng'}</div>
+    ${A.matTien?'<button class="sm" data-rm="matTien" style="margin-top:6px">Xóa ảnh</button>':''}</div>
+  <div class="card"><h3>Ảnh bản đồ vị trí (chụp màn hình bản đồ – không bắt buộc)</h3>
+    <div class="drop" data-pick="banDo">${A.banDo?`<img src="${A.banDo}">Bấm để đổi ảnh`:'🗺 Bấm để chọn ảnh bản đồ khu vực'}</div>
+    ${A.banDo?'<button class="sm" data-rm="banDo" style="margin-top:6px">Xóa ảnh</button>':''}</div>
+  <div class="card"><h3>Ảnh khác (bên trong, phương tiện PCCC, lối thoát nạn, tủ điện...)</h3>
+    <div class="imgs">${A.khac.map((m,i)=>`<figure><img src="${m.src}"><figcaption><input data-cap="${i}" value="${esc(m.cap||'')}" placeholder="Chú thích ảnh"><button class="sm" data-rmk="${i}" style="margin-top:4px">Xóa</button></figcaption></figure>`).join('')}
+    <div class="drop" data-pick="khac" style="display:flex;align-items:center;justify-content:center;min-height:140px">＋ Thêm ảnh<br>(chọn được nhiều ảnh)</div></div></div>`;
+}
+$('#pImg').addEventListener('click',e=>{
+  const p=e.target.closest('[data-pick]');
+  if(p){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=p.dataset.pick==='khac';inp.onchange=async()=>{try{for(const f of inp.files){const d=await compress(f);if(p.dataset.pick==='khac')cur.anh.khac.push({src:d,cap:''});else cur.anh[p.dataset.pick]=d}save(1);renderImg()}catch(err){toast('Không đọc được ảnh')}};inp.click();return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rm){cur.anh[b.dataset.rm]=null}if(b.dataset.rmk){cur.anh.khac.splice(+b.dataset.rmk,1)}save(1);renderImg();
+});
+$('#pImg').addEventListener('input',e=>{if(e.target.dataset.cap){cur.anh.khac[+e.target.dataset.cap].cap=e.target.value;save()}});
+
+/* ================== TAB 3: VẼ SƠ ĐỒ ================== */
+let floorSel=1,sel=null,drag=null;
+function renderDraw(){
+  ensureIcons(cur);
+  const n=Math.max(1,Math.round(num(cur.soTang))||1);
+  if(floorSel!=='site'&&floorSel>n)floorSel=1;
+  const types=floorSel==='site'?SITE_TYPES:FLOOR_TYPES;
+  $('#pDraw').innerHTML=`<div class="card"><h3>Vẽ sơ đồ
+   <span class="tools"><select id="flSel" style="width:auto">${Array.from({length:n},(_,i)=>`<option value="${i+1}" ${floorSel===i+1?'selected':''}>Mặt bằng tầng ${i+1}</option>`).join('')}<option value="site" ${floorSel==='site'?'selected':''}>Sơ đồ tổng thể &amp; bố trí lực lượng chữa cháy</option></select>
+   <button class="sm" id="bResetIc">↺ Vẽ lại mặc định</button></span></h3>
+   <p class="hint">Bấm một ký hiệu bên trái để thêm vào sơ đồ, kéo thả để di chuyển. Chọn ký hiệu để xoay, ghi nhãn hoặc xóa. Kích thước nhà, hướng, giáp ranh, nguồn nước lấy từ tab Thông tin.</p>
+   <div class="edwrap"><div class="palette">${types.map(t=>`<button data-addic="${t}">${icoMini(t)}${ICONS[t].n}</button>`).join('')}</div>
+   <div class="canvas"><div class="selbar" id="selbar"></div><svg id="edSvg" viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg"></svg></div></div></div>`;
+  drawEd();
+  $('#flSel').onchange=e=>{floorSel=e.target.value==='site'?'site':+e.target.value;sel=null;renderDraw()};
+  $('#bResetIc').onclick=()=>{if(!confirm('Xóa các ký hiệu đã đặt và vẽ lại mặc định?'))return;if(floorSel==='site')cur.site=null;else{const d=defIcons(cur).filter(o=>o.f===floorSel);cur.icons=cur.icons.filter(o=>o.f!==floorSel).concat(d)}sel=null;save();renderDraw()};
+  const svg=$('#edSvg');
+  svg.onpointerdown=e=>{
+    const gi=e.target.closest('[data-i],[data-s]');
+    if(!gi){sel=null;drawEd();return}
+    sel=gi.dataset.i!=null?+gi.dataset.i:'s'+gi.dataset.s;drag={id:e.pointerId};svg.setPointerCapture(e.pointerId);e.preventDefault();drawEd();
+  };
+  svg.onpointermove=e=>{
+    if(!drag)return;const p=svgPt(svg,e);
+    if(typeof sel==='number'){const g=geo(cur,'floor'),o=cur.icons[sel];o.x=Math.max(-.3,Math.min(1.3,(p.x-g.bx)/g.bw));o.y=Math.max(-.3,Math.min(1.3,(p.y-g.by)/g.bh))}
+    else{const o=cur.site[+sel.slice(1)];o.x=Math.max(10,Math.min(990,p.x));o.y=Math.max(10,Math.min(710,p.y))}
+    drawEd(true);
+  };
+  svg.onpointerup=svg.onpointercancel=()=>{if(drag){drag=null;save()}};
+}
+function svgPt(svg,e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+function curObj(){if(sel==null)return null;return typeof sel==='number'?cur.icons[sel]:cur.site[+String(sel).slice(1)]}
+function drawEd(moving){
+  const svg=$('#edSvg');if(!svg)return;
+  svg.innerHTML=floorSel==='site'?drawSVG(cur,'fire',0,true,sel):drawSVG(cur,'floor',floorSel,true,sel);
+  if(moving)return;
+  const o=curObj();
+  $('#selbar').innerHTML=o?`<b>${ICONS[o.t].n}</b><button class="sm" data-rot="-45">⟲ Xoay</button><button class="sm" data-rot="45">⟳ Xoay</button><input id="lblIn" placeholder="Nhãn (vd: Bình 1)" value="${esc(o.l||'')}" style="width:180px"><button class="sm" id="delIc" style="color:#b71c1c">✕ Xóa</button>`:'<span class="hint">Chưa chọn ký hiệu nào.</span>';
+  if(o){$$('#selbar [data-rot]').forEach(b=>b.onclick=()=>{o.r=((o.r||0)+ +b.dataset.rot)%360;save();drawEd()});$('#lblIn').oninput=e=>{o.l=e.target.value;save();drawEd(true)};$('#delIc').onclick=()=>{if(typeof sel==='number')cur.icons.splice(sel,1);else cur.site.splice(+String(sel).slice(1),1);sel=null;save();drawEd()}}
+}
+$('#pDraw').addEventListener('click',e=>{
+  const b=e.target.closest('[data-addic]');if(!b)return;const t=b.dataset.addic;
+  if(floorSel==='site'){cur.site.push({t,x:500,y:300,r:0,l:t==='chu'?'Ghi chú':''});sel='s'+(cur.site.length-1)}
+  else{cur.icons.push({t,x:.5,y:.5,r:0,f:floorSel,l:t==='chu'?'Ghi chú':''});sel=cur.icons.length-1}
+  save();drawEd();
+});
+
+/* ================== TAB 4: HỒ SƠ ================== */
+const DOCPARTS=[['bia','Trang bìa'],['pa','Phương án chữa cháy (A–Đ)'],['tongthe','Sơ đồ tổng thể'],['bando','Sơ đồ bố trí lực lượng chữa cháy'],['tang','Mặt bằng các tầng'],['anh','Hình ảnh cơ sở'],['qd','Quyết định phân công'],['noiquy','Nội quy PCCC'],['tieulenh','Tiêu lệnh chữa cháy']];
+let docOn=JSON.parse(localStorage.getItem('pccc_docOn')||'null')||Object.fromEntries(DOCPARTS.map(p=>[p[0],true]));
+function renderDoc(){
+  $('#docOpts').innerHTML=DOCPARTS.map(([k,n])=>`<label><input type="checkbox" data-part="${k}" ${docOn[k]!==false?'checked':''}>${n}</label>`).join('');
+  $('#doc').innerHTML=buildDoc(cur);
+  setEditable();
+}
+$('#docOpts').onchange=e=>{const k=e.target.dataset.part;if(!k)return;docOn[k]=e.target.checked;localStorage.setItem('pccc_docOn',JSON.stringify(docOn));renderDoc()};
+function setEditable(){$$('#doc .ov').forEach(el=>el.contentEditable=editDoc?'true':'false');$('#bEditDoc').textContent='✏️ Sửa trực tiếp văn bản: '+(editDoc?'BẬT':'TẮT')}
+$('#bEditDoc').onclick=()=>{editDoc=!editDoc;setEditable()};
+$('#bResetDoc').onclick=()=>{if(!confirm('Bỏ hết các chỗ đã sửa tay, quay về văn bản tự động?'))return;cur.ovr={};save();renderDoc()};
+$('#doc').addEventListener('input',e=>{const el=e.target.closest('.ov');if(el){cur.ovr[el.dataset.ov]=el.innerHTML;save()}});
+$('#bPrint').onclick=()=>window.print();
+
+function OV(key,html){return `<div class="ov" data-ov="${key}">${cur.ovr&&cur.ovr[key]!=null?cur.ovr[key]:html}</div>`}
+function header(cs){
+  const cap=cs.cd.capTren;
+  return `<div class="hd"><div>${cap?`<span>${esc(cap.toUpperCase())}</span>`:''}<b>${esc((cs.ten||'TÊN CƠ SỞ').toUpperCase())}</b><span class="ul"></span></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập – Tự do – Hạnh phúc</b><span class="ul"></span></div></div>`;
+}
+const fullAddr=cs=>[cs.diaChi,cs.phuongXa,cs.tinhTp].filter(has).join(', ');
+const tang=cs=>Math.max(1,Math.round(num(cs.soTang))||1);
+const area=cs=>Math.round(num(cs.rong)*num(cs.dai)*10)/10;
+function page(inner,cls=''){return `<div class="page ${cls}">${inner}</div>`}
+function sigBlock(left,right){return `<div class="sig"><div>${left}</div><div>${right}</div></div>`}
+function buildDoc(cs){
+  ensureIcons(cs);
+  const L=LOAI[cs.loaiHinh]||LOAI['Khác'],T=tang(cs),S=area(cs),ten=v(cs.ten),addr=v(fullAddr(cs));
+  const ngay=`<i>${esc(cs.cd.diaDanh||'……………')}, ${ngayVN(cs.cd.ngay)}</i>`;
+  const front=cs.huong||'Nam',duong=has(cs.duong)?'đường '+esc(cs.duong):'đường phía trước';
+  const pdSig=`<b>NGƯỜI PHÊ DUYỆT</b><br><b>${v(cs.cd.chucVuPD,'')}</b><br><i>(Ký, ghi rõ họ tên và đóng dấu)</i><div class="blank"></div><b>${v(cs.cd.pheDuyet,'')}</b>`;
+  const lapSig=`${ngay}<br><b>NGƯỜI XÂY DỰNG PHƯƠNG ÁN</b><br><i>(Ký, ghi rõ họ tên)</i><div class="blank"></div><b>${v(cs.cd.nguoiLap||cs.chuCoSo,'')}</b>`;
+  let out='';
+  /* ---- BÌA ---- */
+  if(docOn.bia!==false)out+=page(`<div class="cover">
+    <div style="text-align:right;font-weight:bold">Mẫu số ${esc(cs.cd.mauSo||'')}</div>
+    ${header(cs)}
+    <div class="title">PHƯƠNG ÁN CHỮA CHÁY<br>CỦA CƠ SỞ</div>
+    <div class="c" style="font-size:15pt;font-weight:bold;margin-top:6px">${esc((cs.ten||'TÊN CƠ SỞ').toUpperCase())}</div>
+    <div class="c">Địa chỉ: ${addr}</div>
+    <div class="c">Điện thoại: ${v(cs.sdt)}</div>
+    ${cs.anh.matTien?`<img class="photo" src="${cs.anh.matTien}">`:'<div class="photoph">(Ảnh mặt tiền cơ sở)</div>'}
+    ${sigBlock(pdSig,lapSig)}
+    <div class="foot">${esc(cs.cd.diaDanh||'……………')} – ${cs.cd.ngay?new Date(cs.cd.ngay).getFullYear():new Date().getFullYear()}</div></div>`);
+  /* ---- PHƯƠNG ÁN ---- */
+  if(docOn.pa!==false){
+    const nuocRows=(cs.nuoc||[]).filter(w=>has(w.ten)).map((w,i)=>`<tr><td class="c">${i+1}</td><td>${esc(w.ten)}</td><td>${esc(w.luuLuong)}</td><td>${esc(w.viTri)}${has(w.khoangCach)?`; cách cơ sở khoảng ${esc(w.khoangCach)} m`:''}</td><td>${esc(w.luuY)}</td></tr>`).join('')||'<tr><td class="c">1</td><td></td><td></td><td></td><td></td></tr>';
+    const llRows=(cs.lucLuong||[]).filter(r=>has(r.hoTen)||has(r.chucVu)).map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.hoTen)}</td><td>${esc(r.chucVu)}</td><td>${esc(r.nhiemVu)}</td><td>${esc(r.sdt)}</td></tr>`).join('')||`<tr><td class="c">1</td><td>${esc(cs.chuCoSo)}</td><td>Chủ cơ sở</td><td>Chỉ huy chữa cháy tại chỗ</td><td>${esc(cs.sdt)}</td></tr>`;
+    const ptRows=(cs.phuongTien||[]).filter(r=>has(r.ten)).map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.soLuong)}</td><td class="c">${esc(r.dvt)}</td><td>${esc(r.viTri)}</td></tr>`).join('')||'<tr><td class="c">1</td><td>Bình bột chữa cháy</td><td></td><td>bình</td><td></td></tr>';
+    const nBinh=(cs.phuongTien||[]).filter(r=>/binh/.test(norm(r.ten))).reduce((a,r)=>a+(num(r.soLuong)||0),0);
+    const nLL=(cs.lucLuong||[]).filter(r=>has(r.hoTen)||has(r.chucVu)).length||1;
+    const w1=(cs.nuoc||[]).find(w=>has(w.ten));
+    const giap=['Bac','Nam','Dong','Tay'].map(d=>`<p>- Phía ${DIRN[d]}: ${v(cs.giap?.[d])}${d===front?' <i>(mặt tiền)</i>':''}.</p>`).join('');
+    const coXe=cs.xeTiepCan!=='khong';
+    const gt=coXe?`<p>Cơ sở nằm trên ${duong}${has(cs.rongDuong)?`, mặt đường rộng khoảng ${esc(cs.rongDuong)} m`:''}; xe chữa cháy có thể tiếp cận và triển khai đến trước mặt tiền cơ sở.${has(cs.donViCC)?` Cơ sở cách ${esc(cs.donViCC)} khoảng ${v(cs.kcDonViCC)} km.`:''}</p>`:`<p>Cơ sở nằm trong hẻm/ngõ thuộc ${duong}${has(cs.rongDuong)?` rộng khoảng ${esc(cs.rongDuong)} m`:''}; xe chữa cháy không tiếp cận được đến trước cơ sở, phải dừng đỗ cách cơ sở khoảng ${v(cs.kcXe)} m và triển khai đường vòi vào chữa cháy.${has(cs.donViCC)?` Cơ sở cách ${esc(cs.donViCC)} khoảng ${v(cs.kcDonViCC)} km.`:''}</p>`;
+    const cuon=/cuon/.test(norm(cs.cuaChinh));
+    const tinhChat=`<p>Cơ sở là ${esc((cs.loaiHinh||'').toLowerCase())||'cơ sở kinh doanh'}, nhà ${T} tầng${has(cs.chieuCao)?`, chiều cao khoảng ${esc(cs.chieuCao)} m`:''}; kích thước ${v(cs.rong)} m × ${v(cs.dai)} m, diện tích xây dựng khoảng ${S||DOTS} m², tổng diện tích sàn khoảng ${Math.round(S*T*10)/10||DOTS} m².</p>
+      <p>- Kết cấu xây dựng: ${v(cs.ketCau,'nhà xây tường gạch, khung cột bê tông cốt thép, sàn bê tông cốt thép')}.</p>
+      <p>- Công năng sử dụng: ${has(cs.congNang)?br(cs.congNang):DOTS}</p>
+      <p>- Lối ra vào chính: ${v(cs.cuaChinh)} hướng ra ${duong}; số lối thoát nạn: ${v(cs.soLoiThoat)}${has(cs.cauThang)?`; cầu thang: ${esc(cs.cauThang)}`:''}.</p>
+      <p>- Thời gian hoạt động: ${v(cs.gioHoatDong)}; số người thường xuyên có mặt khoảng ${v(cs.soNguoi)} người${has(cs.soNguoiMax)?`, lúc đông nhất khoảng ${esc(cs.soNguoiMax)} người`:''}.</p>
+      <p>- Chất cháy chủ yếu: ${v(cs.chatChay,L.chat)}</p>
+      <p>- Nguồn lửa, nguồn nhiệt có thể gây cháy: ${v(cs.nguonNhiet,L.nhiet)}</p>
+      <p>- Khả năng cháy lan và ảnh hưởng: khi xảy ra cháy, lửa có thể lan truyền nhanh theo hàng hóa, vật dụng dễ cháy${T>1?', theo cầu thang và các lỗ mở lên các tầng trên':''}; có nguy cơ cháy lan sang các nhà liền kề. Đám cháy sinh ra nhiều khói, khí độc (CO, CO₂, HCN...), nhiệt độ cao, gây khó khăn cho việc thoát nạn, cứu người và chữa cháy${cuon?'; khi mất điện, cửa cuốn có thể không mở được bằng điện, cần mở bằng tay hoặc phá dỡ':''}${T>1?'; người ở các tầng trên dễ bị mắc kẹt do khói, lửa chặn lối cầu thang':''}.</p>`;
+    const th=cs.th||{};
+    const gd=`<p>Vào lúc ${v(th.thoiGian)}, tại ${v(th.viTri,L.vt)} của cơ sở xảy ra cháy do ${v(th.nguyenNhan,L.nn)}. Thời điểm này trong cơ sở có khoảng ${v(cs.soNguoiMax||cs.soNguoi)} người. Đám cháy phát triển nhanh, diện tích cháy khoảng ${v(th.dienTich)} m², khói, khí độc lan tỏa ra các khu vực xung quanh${T>1?' và theo cầu thang lên các tầng trên':''}${has(th.nguoiKet)?`; có ${esc(th.nguoiKet)} bị mắc kẹt cần cứu`:''}. Lửa có nguy cơ cháy lan sang các nhà liền kề.</p>`;
+    const tk=`<p><b>1. Người phát hiện cháy đầu tiên:</b> hô hoán, báo động "Cháy! Cháy! Cháy!" cho mọi người biết; ngắt cầu dao điện tổng tại ${v(cs.viTriTuDien,'tủ điện của cơ sở')}${L.gas?'; khóa van bình gas':''}.</p>
+      <p><b>2. Báo cháy:</b> gọi ngay số <b>114</b> (Cảnh sát PCCC và CNCH); báo cho ${v(cs.congAnXa,'Công an xã/phường')}${has(cs.sdtCAX)?` (ĐT: ${esc(cs.sdtCAX)})`:''} và chủ cơ sở ${v(cs.chuCoSo,'')}${has(cs.sdt)?` (ĐT: ${esc(cs.sdt)})`:''}. Khi báo cháy nói rõ: tên cơ sở, địa chỉ ${addr}, điểm cháy, chất cháy, người bị mắc kẹt (nếu có).</p>
+      <p><b>3. Chỉ huy chữa cháy tại chỗ</b> (chủ cơ sở ${v(cs.chuCoSo,'')} hoặc người được ủy quyền) tổ chức ngay:</p>
+      <p>- Hướng dẫn mọi người thoát nạn theo lối ${v(cs.cuaChinh,'cửa chính')} ra ${duong}, đến điểm tập kết an toàn; kiểm tra, rà soát bảo đảm không còn người trong khu vực cháy${has(th.nguoiKet)?`; tổ chức cứu ${esc(th.nguoiKet)} bị mắc kẹt bằng cầu thang bộ, lối thoát nạn thứ hai hoặc thang dây, ban công`:''}. Khi di chuyển trong khói phải dùng khăn ướt, mặt nạ lọc độc che mũi miệng, cúi thấp người.</p>
+      <p>- Phân công ${nLL>1?'lực lượng tại chỗ':'người'} sử dụng ${nBinh?`${nBinh} bình chữa cháy`:'bình chữa cháy'}, nước tại chỗ tấn công trực tiếp vào gốc lửa, dập tắt đám cháy ngay từ ban đầu; ngăn chặn cháy lan lên tầng trên và sang nhà liền kề.</p>
+      <p>- Di chuyển tài sản, hàng hóa dễ cháy${L.gas?', bình gas':''} ra khỏi khu vực cháy, tạo khoảng cách ngăn cháy lan.</p>
+      <p>- Cử người ra ${duong} đón xe chữa cháy, chỉ dẫn vị trí đỗ xe và nguồn nước gần nhất${w1?` (${esc(w1.ten)}${has(w1.viTri)?' – '+esc(w1.viTri):''}${has(w1.khoangCach)?`, cách khoảng ${esc(w1.khoangCach)} m`:''})`:''}.</p>
+      <p><b>4. Khi lực lượng Cảnh sát PCCC và CNCH đến:</b> chỉ huy chữa cháy tại chỗ báo cáo nhanh tình hình đám cháy (người bị mắc kẹt, chất cháy, việc ngắt điện${L.gas?', bình gas':''}...), bàn giao quyền chỉ huy và tham gia chữa cháy, cứu người, cứu tài sản theo sự phân công.</p>
+      <p><b>5. Sau khi đám cháy được dập tắt:</b> bảo vệ hiện trường, phối hợp cơ quan chức năng điều tra nguyên nhân, thống kê thiệt hại, khắc phục hậu quả và ổn định hoạt động.</p>`;
+    const C=[[`Cháy tại ${v(cs.viTriTuDien,'tủ điện, cầu dao tổng')} do chập điện, quá tải.`,`Người phát hiện hô hoán, báo động; dùng bình khí CO₂ hoặc bình bột dập cháy (không dùng nước khi chưa ngắt điện); ngắt nguồn điện từ cầu dao/aptomat cấp trên; báo 114 và điện lực${has(cs.sdtDienLuc)?` (${esc(cs.sdtDienLuc)})`:''} nếu đám cháy phát triển.`]];
+    if(L.gas)C.push(['Cháy do rò rỉ khí gas tại khu vực bếp.','Khóa van bình gas; dùng khăn ướt trùm lên chỗ rò rỉ đang cháy, dùng bình bột dập lửa; đưa bình gas ra khỏi khu vực cháy, làm mát bình bằng nước; tuyệt đối không bật/tắt thiết bị điện khi có mùi gas.']);
+    if(L.xang||L.xe)C.push(['Cháy xe máy, xăng dầu tại khu vực để xe / sửa xe.','Dùng bình bột phun vào gốc lửa, cát hoặc chăn chiên ướt phủ lên; di chuyển các xe xung quanh ra xa; không dùng nước dập trực tiếp xăng dầu đang cháy loang.']);
+    C.push([`Cháy hàng hóa, vật dụng tại ${T>1?'tầng '+T+' (nơi ở, sinh hoạt)':'khu vực trong cùng của cơ sở'}.`,`Hô hoán, ngắt điện; dùng bình chữa cháy tại tầng dập lửa; hướng dẫn người thoát nạn xuống dưới bằng cầu thang bộ${T>1?', trường hợp cầu thang bị khói lửa chặn thì thoát ra ban công, mái, dùng thang dây chờ lực lượng chữa cháy':''}; báo 114.`]);
+    const pa=`${header(cs)}
+      <h2>PHƯƠNG ÁN CHỮA CHÁY CỦA CƠ SỞ</h2>
+      <p class="c"><b>${esc((cs.ten||'').toUpperCase())}</b></p>
+      <h4>A. ĐẶC ĐIỂM CÓ LIÊN QUAN ĐẾN CÔNG TÁC CHỮA CHÁY</h4>
+      <h4>I. Vị trí cơ sở</h4>${OV('a1',`<p>Cơ sở ${ten}, địa chỉ: ${addr}. Chủ cơ sở: ${v(cs.chuCoSo)}; điện thoại: ${v(cs.sdt)}. Các phía tiếp giáp:</p>${giap}`)}
+      <h4>II. Giao thông phục vụ chữa cháy</h4>${OV('a2',gt+(has(cs.giaoThongGhiChu)?`<p>${br(cs.giaoThongGhiChu)}</p>`:''))}
+      <h4>III. Nguồn nước phục vụ chữa cháy</h4>
+      <table class="t"><tr><th style="width:36px">TT</th><th>Nguồn nước</th><th>Trữ lượng (m³) / lưu lượng (l/s)</th><th>Vị trí, khoảng cách</th><th>Những điểm cần lưu ý</th></tr>${nuocRows}</table>
+      <h4>IV. Tính chất, đặc điểm nguy hiểm về cháy, nổ, độc</h4>${OV('a4',tinhChat)}
+      <h4>V. Tổ chức lực lượng chữa cháy tại chỗ</h4>
+      <table class="t"><tr><th style="width:36px">TT</th><th>Họ và tên</th><th>Chức vụ</th><th>Nhiệm vụ khi có cháy</th><th>Điện thoại</th></tr>${llRows}</table>
+      <h4>VI. Phương tiện chữa cháy tại chỗ</h4>
+      <table class="t"><tr><th style="width:36px">TT</th><th>Chủng loại phương tiện</th><th>Số lượng</th><th>ĐVT</th><th>Vị trí bố trí</th></tr>${ptRows}</table>
+      <h4>B. PHƯƠNG ÁN XỬ LÝ TÌNH HUỐNG CHÁY PHỨC TẠP NHẤT</h4>
+      <h4>I. Giả định tình huống cháy phức tạp nhất</h4>${OV('b1',gd)}
+      <h4>II. Tổ chức triển khai chữa cháy và cứu nạn, cứu hộ</h4>${OV('b2',tk)}
+      <p><i>(Sơ đồ bố trí lực lượng, phương tiện xử lý tình huống cháy phức tạp nhất kèm theo)</i></p>
+      <h4>C. PHƯƠNG ÁN XỬ LÝ CÁC TÌNH HUỐNG CHÁY ĐẶC TRƯNG</h4>
+      <table class="t"><tr><th style="width:36px">TT</th><th style="width:38%">Giả định tình huống cháy</th><th>Dự kiến tình huống sử dụng lực lượng, phương tiện và chỉ huy chữa cháy</th></tr>${C.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${OV('c'+i+'a',r[0])}</td><td>${OV('c'+i+'b',r[1])}</td></tr>`).join('')}</table>
+      <h4>D. BỔ SUNG, CHỈNH LÝ PHƯƠNG ÁN CHỮA CHÁY</h4>
+      <table class="t"><tr><th style="width:36px">TT</th><th>Ngày, tháng, năm</th><th>Nội dung bổ sung, chỉnh lý</th><th>Người xây dựng phương án ký</th><th>Người phê duyệt phương án ký</th></tr>${'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'.repeat(4)}</table>
+      <h4>Đ. THEO DÕI HỌC VÀ THỰC TẬP PHƯƠNG ÁN CHỮA CHÁY</h4>
+      <table class="t"><tr><th style="width:36px">TT</th><th>Ngày, tháng, năm</th><th>Nội dung, hình thức học, thực tập</th><th>Lực lượng, phương tiện tham gia</th><th>Nhận xét, đánh giá kết quả</th></tr>${'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'.repeat(4)}</table>
+      ${sigBlock(pdSig,lapSig)}`;
+    out+=page(pa);
+  }
+  const diagPage=(title,svg,leg,note='')=>page(`${header(cs)}<h2>${title}</h2><p class="c"><b>${esc((cs.ten||'').toUpperCase())}</b> – ${addr}</p><div class="diag">${svg}</div>${leg}${note}${sigBlock('',`${ngay}<br><b>NGƯỜI VẼ SƠ ĐỒ</b><div class="blank"></div><b>${v(cs.cd.nguoiLap||cs.chuCoSo,'')}</b>`)}`);
+  if(docOn.tongthe!==false)out+=diagPage('SƠ ĐỒ MẶT BẰNG TỔNG THỂ',svgTag(drawSVG(cs,'site')),legendFor(cs,'site'),`${cs.anh.banDo?`<p style="margin-top:8px"><b>Bản đồ vị trí khu vực:</b></p><img src="${cs.anh.banDo}" style="width:100%;max-height:80mm;object-fit:contain;border:1px solid #000">`:''}<p style="font-size:11.5pt;margin-top:6px"><i>Ghi chú: sơ đồ không theo tỷ lệ; kích thước cơ sở ${v(cs.rong)} m × ${v(cs.dai)} m.</i></p>`);
+  if(docOn.bando!==false)out+=diagPage('SƠ ĐỒ BỐ TRÍ LỰC LƯỢNG, PHƯƠNG TIỆN XỬ LÝ TÌNH HUỐNG CHÁY PHỨC TẠP NHẤT',svgTag(drawSVG(cs,'fire')),legendFor(cs,'fire'),`<p style="font-size:12pt;margin-top:6px">Tình huống: cháy tại ${v(cs.th?.viTri,L.vt)} lúc ${v(cs.th?.thoiGian)}.</p>`);
+  if(docOn.tang!==false)for(let f=1;f<=T;f++)out+=diagPage(`SƠ ĐỒ MẶT BẰNG BỐ TRÍ PHƯƠNG TIỆN CHỮA CHÁY VÀ THOÁT NẠN – TẦNG ${f}`,svgTag(drawSVG(cs,'floor',f)),legendFor(cs,'floor',f));
+  if(docOn.anh!==false&&(cs.anh.matTien||cs.anh.khac.length)){
+    const imgs=[cs.anh.matTien?{src:cs.anh.matTien,cap:'Mặt tiền cơ sở'}:null,...cs.anh.khac].filter(Boolean);
+    for(let i=0;i<imgs.length;i+=6)out+=page(`${header(cs)}<h2>HÌNH ẢNH CƠ SỞ${i?' (tiếp)':''}</h2><div class="photos">${imgs.slice(i,i+6).map((m,j)=>`<figure><img src="${m.src}"><figcaption>Ảnh ${i+j+1}: ${esc(m.cap||'')}</figcaption></figure>`).join('')}</div>`);
+  }
+  if(docOn.qd!==false){
+    const ll=(cs.lucLuong||[]).filter(r=>has(r.hoTen)||has(r.chucVu));
+    out+=page(`${header(cs)}<p style="text-align:right">${ngay}</p><h2>QUYẾT ĐỊNH</h2><p class="c"><b>Về việc phân công người thực hiện nhiệm vụ phòng cháy, chữa cháy tại chỗ</b></p><p class="c"><b>CHỦ CƠ SỞ ${esc((cs.ten||'').toUpperCase())}</b></p>
+    ${OV('qd1',`<p><i>Căn cứ Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ và các văn bản hướng dẫn thi hành;</i></p><p><i>Căn cứ tình hình thực tế và yêu cầu công tác phòng cháy, chữa cháy của cơ sở,</i></p>`)}
+    <p class="c"><b>QUYẾT ĐỊNH:</b></p>
+    ${OV('qd2',`<p><b>Điều 1.</b> Phân công các ông (bà) có tên sau đây thực hiện nhiệm vụ phòng cháy, chữa cháy tại chỗ của cơ sở ${ten}:</p>`)}
+    <table class="t"><tr><th style="width:36px">TT</th><th>Họ và tên</th><th>Chức vụ</th><th>Nhiệm vụ</th></tr>${(ll.length?ll:[{hoTen:cs.chuCoSo,chucVu:'Chủ cơ sở',nhiemVu:'Chỉ huy chữa cháy tại chỗ'}]).map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.hoTen)}</td><td>${esc(r.chucVu)}</td><td>${esc(r.nhiemVu)}</td></tr>`).join('')}</table>
+    ${OV('qd3',`<p><b>Điều 2.</b> Những người có tên tại Điều 1 có trách nhiệm tham gia huấn luyện nghiệp vụ PCCC; kiểm tra, nhắc nhở việc chấp hành nội quy, quy định an toàn PCCC; quản lý, bảo quản phương tiện chữa cháy; khi xảy ra cháy thực hiện nhiệm vụ theo phương án chữa cháy của cơ sở đã được phê duyệt.</p><p><b>Điều 3.</b> Quyết định có hiệu lực kể từ ngày ký. Các ông (bà) có tên tại Điều 1 chịu trách nhiệm thi hành Quyết định này./.</p>`)}
+    ${sigBlock('<div style="text-align:left;font-size:11.5pt"><b><i>Nơi nhận:</i></b><br>- Như Điều 1;<br>- Công an xã/phường (để b/c);<br>- Lưu hồ sơ PCCC.</div>',`<b>CHỦ CƠ SỞ</b><br><i>(Ký, ghi rõ họ tên)</i><div class="blank"></div><b>${v(cs.chuCoSo,'')}</b>`)}`);
+  }
+  if(docOn.noiquy!==false)out+=page(`<div class="poster"><h1>NỘI QUY<br>PHÒNG CHÁY, CHỮA CHÁY</h1><p class="c"><b>${esc((cs.ten||'').toUpperCase())}</b></p>${OV('nq',`<ol>
+    <li>Phòng cháy, chữa cháy là nghĩa vụ và trách nhiệm của mọi người có mặt tại cơ sở.</li>
+    <li>Cấm sử dụng lửa, đun nấu, hút thuốc tại khu vực kinh doanh, kho hàng và nơi có biển cấm lửa; không thắp hương, đốt vàng mã gần hàng hóa dễ cháy.</li>
+    <li>Không tự ý câu mắc, sửa chữa điện; không dùng dây dẫn, cầu chì không đúng tiêu chuẩn; không cắm nhiều thiết bị chung một ổ cắm; tắt các thiết bị điện khi không sử dụng và trước khi ra về.</li>
+    <li>Không sạc xe điện, pin qua đêm khi không có người trông coi; không để xe, hàng hóa che chắn lối thoát nạn, cầu thang, tủ điện và phương tiện chữa cháy.</li>
+    <li>Hàng hóa sắp xếp gọn gàng, cách bóng đèn, thiết bị điện tối thiểu 0,5 m; chất dễ cháy, bình gas phải để riêng, xa nguồn nhiệt.</li>
+    <li>Phương tiện chữa cháy phải để nơi dễ thấy, dễ lấy; không sử dụng vào việc khác; thường xuyên kiểm tra, bảo dưỡng.</li>
+    <li>Khi phát hiện cháy phải hô hoán báo động, ngắt điện, gọi <b>114</b> và dùng phương tiện tại chỗ để chữa cháy; tham gia chữa cháy theo sự phân công của người chỉ huy.</li>
+    <li>Người có thành tích trong công tác PCCC được khen thưởng; người vi phạm tùy theo mức độ bị xử lý theo quy định của pháp luật.</li></ol>`)}
+    ${sigBlock('',`${ngay}<br><b>CHỦ CƠ SỞ</b><div class="blank"></div><b>${v(cs.chuCoSo,'')}</b>`)}</div>`);
+  if(docOn.tieulenh!==false)out+=page(`<div class="poster"><h1>TIÊU LỆNH<br>CHỮA CHÁY</h1>${OV('tl',`<p style="font-size:16pt;font-weight:bold">KHI CÓ CHÁY PHẢI:</p><ol style="font-size:16pt">
+    <li>Hô to “CHÁY! CHÁY! CHÁY!” báo cho mọi người biết.</li>
+    <li>Ngắt cầu dao điện khu vực bị cháy.</li>
+    <li>Gọi điện thoại cho lực lượng Cảnh sát PCCC và CNCH: <b style="color:#b71c1c">114</b>.</li>
+    <li>Dùng bình chữa cháy và các phương tiện tại chỗ dập tắt đám cháy.</li>
+    <li>Hướng dẫn mọi người thoát nạn, cứu người bị nạn và di chuyển tài sản ra nơi an toàn.</li></ol>
+    <p style="font-size:14pt;margin-top:18px"><b>Số điện thoại cần thiết:</b><br>- Cảnh sát PCCC và CNCH: <b>114</b> &nbsp; - Cấp cứu: <b>115</b> &nbsp; - Công an: <b>113</b><br>- ${v(cs.congAnXa,'Công an xã/phường')}: ${v(cs.sdtCAX)}<br>- Điện lực: ${v(cs.sdtDienLuc)}<br>- Chủ cơ sở ${v(cs.chuCoSo,'')}: ${v(cs.sdt)}</p>`)}</div>`);
+  return out||'<div class="card empty">Chưa chọn phần nào để in.</div>';
+}
+
+/* ================== XUẤT WORD (.doc) ================== */
+async function svgToPng(svgEl){
+  const xml=new XMLSerializer().serializeToString(svgEl);const im=new Image();
+  await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)});
+  const c=document.createElement('canvas');c.width=1600;c.height=1152;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/png');
+}
+$('#bWord').onclick=async()=>{
+  const clone=$('#doc').cloneNode(true);
+  const live=$$('#doc .diag svg'),cl=[...clone.querySelectorAll('.diag svg')];
+  for(let i=0;i<live.length;i++){try{const img=document.createElement('img');img.src=await svgToPng(live[i]);img.width=620;cl[i].replaceWith(img)}catch(e){}}
+  clone.querySelectorAll('.legend svg').forEach(s=>s.remove());
+  clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  const css=`body{font-family:"Times New Roman";font-size:13pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3px}.c,h2{text-align:center}.page{page-break-after:always}.hd,.sig{width:100%}`;
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>${css}</style></head><body>${clone.innerHTML}</body></html>`;
+  dl(new Blob(['﻿'+html],{type:'application/msword'}),`PA_PCCC_${(cur.ten||'co_so').replace(/[^\p{L}\p{N}]+/gu,'_')}.doc`);
+  toast('Đã tải file Word (sơ đồ được chuyển thành ảnh)');
+};
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ================== SAO LƯU ================== */
+$('#bExport').onclick=()=>{if(!ALL.length)return toast('Chưa có dữ liệu');const which=cur&&confirm('Bấm OK để xuất CHỈ cơ sở đang chọn.\nBấm Hủy để xuất TẤT CẢ cơ sở.')?[cur]:ALL;dl(new Blob([JSON.stringify({app:'hoso_pccc',v:1,data:which})],{type:'application/json'}),`saoluu_PCCC_${which.length===1?(which[0].ten||'co_so').replace(/[^\p{L}\p{N}]+/gu,'_'):'tat_ca'}_${new Date().toISOString().slice(0,10)}.json`)};
+$('#bImport').onclick=()=>$('#fImport').click();
+$('#fImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:(j.data||[j]);let n=0;for(const c of arr){if(!c||!c.id)continue;const m=Object.assign(blankCS(),c);ALL=ALL.filter(x=>x.id!==m.id);ALL.push(m);await DB.put(m);n++}toast('Đã nhập '+n+' cơ sở');refreshList()}catch(err){toast('File không hợp lệ')}e.target.value=''};
+
+/* ================== KHỞI ĐỘNG ================== */
+(async()=>{
+  $('#dlLoai').innerHTML=Object.keys(LOAI).map(k=>`<option value="${esc(k)}">`).join('');
+  await DB.open();
+  ALL=(await DB.all()).map(c=>Object.assign(blankCS(),c));
+  if(ALL.length)cur=ALL.slice().sort((a,b)=>b.updated-a.updated)[0];
+  refreshList();renderAll();
+})();
+</script>
+</body>
+</html>
