@@ -154,6 +154,7 @@ table.ed td{padding:2px}
           <button data-b="hs" class="on">📁 Hồ sơ quản lý PCCC</button>
           <button data-b="pa">📘 Phương án chữa cháy, CNCH (PC06)</button>
           <button data-b="sd">🗺 Bộ sơ đồ</button>
+          <button data-b="all">📚 Trọn bộ để in, đóng tập</button>
         </div>
         <div class="opts" id="docOpts"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -164,12 +165,14 @@ table.ed td{padding:2px}
         </div>
         <p class="hint">In: khổ A4, bật "Đồ họa nền" để in màu. Muốn sửa câu chữ: bật "Sửa trực tiếp" rồi bấm vào đoạn văn để sửa (được lưu cho cơ sở này). File Word mở được bằng Microsoft Word / WPS; sơ đồ được chèn dưới dạng ảnh.</p>
       </div>
+      <div class="card noprint" id="allHint" hidden><b>Trọn bộ để in, đóng tập:</b> gồm bìa, mục lục, Phần I hồ sơ quản lý, Phần II phương án PC06 và Phần III sơ đồ, đúng thứ tự để đóng thành một tập lưu tại cơ sở. Văn bản có trong từng phần lấy theo lựa chọn ở 3 nút bên trái. Cột "Từ tờ đến tờ" của mục lục được tính tự động theo khổ A4. Khi in bằng Chrome/Edge: khổ A4, lề "Mặc định", <b>tắt</b> "Đầu trang và chân trang", <b>bật</b> "Đồ họa nền". Muốn có file PDF: bấm In rồi chọn máy in "Lưu dưới dạng PDF".</div>
       <div id="doc"></div>
     </div>
   </main>
 </div>
 <div class="toast noprint" id="toast"></div>
 <datalist id="dlLoai"></datalist>
+<style id="pgnum"></style>
 
 <script>
 'use strict';
@@ -631,17 +634,24 @@ $('#pDraw').addEventListener('click',e=>{
 });
 
 /* ================= TAB 4: VĂN BẢN ================= */
+const HSN={pc01:'Phiếu thông tin của cơ sở – Mẫu PC01 (thay thế theo NĐ 347/2026/NĐ-CP)',capNhat:'Cập nhật thông tin của cơ sở – Mẫu PC01',qdHS:'Quyết định về việc lập hồ sơ quản lý, theo dõi hoạt động PCCC &amp; CNCH',phanCong:'Quyết định phân công người thực hiện nhiệm vụ PCCC &amp; CNCH',qdDoi:'Quyết định thành lập Đội PCCC &amp; CNCH cơ sở',quyChe:'Quy chế tổ chức và hoạt động của Đội PCCC &amp; CNCH cơ sở',dsDoi:'Danh sách Đội PCCC &amp; CNCH cơ sở',bangPT:'Bảng thống kê phương tiện PCCC &amp; CNCH',qdNQ:'Quyết định ban hành nội quy PCCC &amp; CNCH và nội quy sử dụng điện',noiQuy:'Nội quy PCCC &amp; CNCH',nqDien:'Nội quy sử dụng điện',camKet:'Bản cam kết bảo đảm an toàn PCCC',keHoach:'Kế hoạch phát động phong trào toàn dân tham gia PCCC',pc02:'Biên bản tự kiểm tra về phòng cháy, chữa cháy – Mẫu PC02',keHoachTT:'Kế hoạch thực tập phương án chữa cháy, CNCH',bbTT:'Biên bản thực tập phương án chữa cháy, CNCH',pc04:'Báo cáo kết quả thực hiện công tác PCCC &amp; CNCH – Mẫu PC04',bcDinhKy:'Báo cáo định kỳ về công tác PCCC',soPT:'Sổ theo dõi phương tiện PCCC &amp; CNCH (TT 36/2025/TT-BCA)',soTT:'Sổ theo dõi tuyên truyền, bồi dưỡng, huấn luyện PCCC',soKT:'Sổ theo dõi kiểm tra an toàn PCCC',soPA:'Sổ theo dõi xây dựng, điều chỉnh, thực tập phương án',lich:'Bảng theo dõi các việc PCCC định kỳ'};
 const PARTS={
  hs:[['muclucHS','Thống kê tài liệu'],['pc01','Phiếu thông tin PC01 (mẫu NĐ 347)'],['capNhat','PC01 – phần cập nhật'],['qdHS','QĐ lập hồ sơ quản lý'],['phanCong','QĐ phân công (dưới 20 người)'],['qdDoi','QĐ thành lập Đội (≥ 20 người)'],['quyChe','Quy chế Đội'],['dsDoi','Danh sách Đội'],['bangPT','Bảng thống kê phương tiện'],['qdNQ','QĐ ban hành nội quy'],['noiQuy','Nội quy PCCC&CNCH'],['nqDien','Nội quy sử dụng điện'],['camKet','Bản cam kết'],['keHoach','Kế hoạch phong trào'],['pc02','Biên bản tự kiểm tra PC02'],['keHoachTT','Kế hoạch thực tập phương án'],['bbTT','Biên bản thực tập phương án'],['pc04','Báo cáo PC04'],['bcDinhKy','Báo cáo định kỳ'],['soPT','Sổ theo dõi phương tiện'],['soTT','Sổ theo dõi tuyên truyền, huấn luyện'],['soKT','Sổ theo dõi kiểm tra'],['soPA','Sổ theo dõi phương án'],['lich','Bảng theo dõi việc định kỳ']],
+ all:[['allBia','Bìa hồ sơ'],['allML','Mục lục (tự ghi số tờ)'],['allHS','Phần I – Hồ sơ quản lý'],['allPA','Phần II – Phương án PC06'],['allSD','Phần III – Sơ đồ'],['allSep','Trang phân cách các phần'],['allNum','Đánh số trang khi in']],
  pa:[['bia','Trang bìa'],['pa','Nội dung phương án (I–VI)'],['sdTong','Kèm sơ đồ tổng mặt bằng'],['kyHieu','Trang ký hiệu'],['huongDan','Hướng dẫn ghi phương án'],['anh','Hình ảnh cơ sở']]
 };
 let docOn=JSON.parse(localStorage.getItem('pccc_docOn2')||'{}');
-const isOn=k=>docOn[k]!==false;
+let ONLY=null;
+const isOn=k=>ONLY?k===ONLY:docOn[k]!==false;
+const wanted=k=>docOn[k]!==false;
 $('#bundles').onclick=e=>{const b=e.target.closest('button');if(!b)return;bundle=b.dataset.b;$$('#bundles button').forEach(x=>x.classList.toggle('on',x===b));renderDoc()};
 function renderDoc(){
   const parts=bundle==='sd'?diagList(cur).map(d=>[d.k,d.title.replace('SƠ ĐỒ ','')]):PARTS[bundle];
   $('#docOpts').innerHTML=parts.map(([k,n])=>`<label><input type="checkbox" data-part="${k}" ${isOn(k)?'checked':''}>${n}</label>`).join('')+`<span style="margin-left:auto"><button class="sm" data-all="1">Chọn hết</button> <button class="sm" data-all="0">Bỏ hết</button></span>`;
-  $('#doc').innerHTML=bundle==='hs'?buildHS(cur):bundle==='pa'?buildPA(cur):buildSD(cur);
+  $('#doc').innerHTML=bundle==='hs'?buildHS(cur):bundle==='pa'?buildPA(cur):bundle==='sd'?buildSD(cur):buildAll(cur);
+  $('#pgnum').textContent=bundle==='all'&&wanted('allNum')?'@page{@bottom-right{content:counter(page);font:11pt "Times New Roman"}}@page:first{@bottom-right{content:none}}@page diag{@bottom-right{content:none}}':'';
+  $('#allHint').hidden=bundle!=='all';
+  if(bundle==='all')numberAll();
   setEditable();
 }
 $('#docOpts').onchange=e=>{const k=e.target.dataset.part;if(!k)return;docOn[k]=e.target.checked;localStorage.setItem('pccc_docOn2',JSON.stringify(docOn));renderDoc()};
@@ -714,7 +724,7 @@ function buildHS0(cs){
   const T=TEN(cs),dtr=doiTruong(cs);let o='';
   const TH=cs.tt.th==='cn'?'Tình huống cứu nạn, cứu hộ (sập đổ / tai nạn do phương tiện, thiết bị)':`Tình huống ${cs.tt.th} – ${esc((cs.th[(+cs.tt.th||1)-1]||{}).viTri||'')}`;
   const chiHuy=has(cs.tt.chiHuy)?V(cs.tt.chiHuy):V(cs.chuCoSo);
-  const DOCS=PARTS.hs.filter(([k])=>k!=='muclucHS'&&isOn(k)&&!((k==='phanCong'&&coDoi(cs))||(['qdDoi','quyChe','dsDoi'].includes(k)&&!coDoi(cs)))).map(([k,n])=>({pc01:'Phiếu thông tin của cơ sở – Mẫu PC01 (thay thế theo NĐ 347/2026/NĐ-CP)',capNhat:'Cập nhật thông tin của cơ sở – Mẫu PC01',qdHS:'Quyết định về việc lập hồ sơ quản lý, theo dõi hoạt động PCCC &amp; CNCH',phanCong:'Quyết định phân công người thực hiện nhiệm vụ PCCC &amp; CNCH',qdDoi:'Quyết định thành lập Đội PCCC &amp; CNCH cơ sở',quyChe:'Quy chế tổ chức và hoạt động của Đội PCCC &amp; CNCH cơ sở',dsDoi:'Danh sách Đội PCCC &amp; CNCH cơ sở',bangPT:'Bảng thống kê phương tiện PCCC &amp; CNCH',qdNQ:'Quyết định ban hành nội quy PCCC &amp; CNCH và nội quy sử dụng điện',noiQuy:'Nội quy PCCC &amp; CNCH',nqDien:'Nội quy sử dụng điện',camKet:'Bản cam kết bảo đảm an toàn PCCC',keHoach:'Kế hoạch phát động phong trào toàn dân tham gia PCCC',pc02:'Biên bản tự kiểm tra về phòng cháy, chữa cháy – Mẫu PC02',keHoachTT:'Kế hoạch thực tập phương án chữa cháy, CNCH',bbTT:'Biên bản thực tập phương án chữa cháy, CNCH',pc04:'Báo cáo kết quả thực hiện công tác PCCC &amp; CNCH – Mẫu PC04',bcDinhKy:'Báo cáo định kỳ về công tác PCCC',soPT:'Sổ theo dõi phương tiện PCCC &amp; CNCH (TT 36/2025/TT-BCA)',soTT:'Sổ theo dõi tuyên truyền, bồi dưỡng, huấn luyện PCCC',soKT:'Sổ theo dõi kiểm tra an toàn PCCC',soPA:'Sổ theo dõi xây dựng, điều chỉnh, thực tập phương án',lich:'Bảng theo dõi các việc PCCC định kỳ'}[k]||n));
+  const DOCS=PARTS.hs.filter(([k])=>k!=='muclucHS'&&isOn(k)&&!((k==='phanCong'&&coDoi(cs))||(['qdDoi','quyChe','dsDoi'].includes(k)&&!coDoi(cs)))).map(([k,n])=>HSN[k]||n);
   DOCS.splice(3,0,'Phương án chữa cháy, cứu nạn, cứu hộ của cơ sở – Mẫu PC06 (bộ riêng, kèm sơ đồ)');
   if(isOn('muclucHS'))o+=page(`<h2>THỐNG KÊ TÀI LIỆU CÓ TRONG HỒ SƠ</h2><table class="t"><tr><th style="width:40px">STT</th><th>Trích yếu tài liệu</th><th style="width:70px">Từ tờ đến tờ</th><th style="width:70px">Ghi chú</th></tr>${DOCS.map((d,i)=>`<tr><td class="c">${i+1}</td><td>${d}</td><td></td><td></td></tr>`).join('')}${blankRows(5,4)}</table>${ky(cs,{left:false})}`);
   const PC01_NOTE=`<div class="note"><p><b>Ghi chú:</b></p><p>(*) Khai báo lần đầu.</p><p>(**) Khai báo cập nhật khi có thay đổi có liên quan đến công tác phòng cháy, chữa cháy, cứu nạn, cứu hộ.</p><p>(1) Thống kê hệ thống phòng cháy, chữa cháy, phương tiện chữa cháy, cứu nạn, cứu hộ của cơ sở: ghi rõ chủng loại, số lượng và vị trí bố trí phương tiện chữa cháy, cứu nạn, cứu hộ; các hệ thống phòng cháy, chữa cháy được trang bị, số lượng và vị trí bố trí (chỉ thống kê phương tiện chữa cháy, cứu nạn, cứu hộ đảm bảo chất lượng theo quy định).</p><p>(2) Khối nhà, gian phòng thuộc các khối nhà, khu vực trong cơ sở được trang bị phương tiện, hệ thống phòng cháy, chữa cháy.</p><p>(3) Đối với cơ sở phải thành lập Đội phòng cháy và chữa cháy cơ sở/chuyên ngành thì ghi mục 6.1; đối với cơ sở không thành lập Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở/chuyên ngành thì ghi mục 6.2.</p><p>☐ Đánh dấu “X” vào ô tương ứng.</p></div>`;
@@ -890,6 +900,44 @@ function buildPA0(cs){
 /* ================= BỘ 3: SƠ ĐỒ ================= */
 function buildSD(cs){const o=diagList(cs).filter(d=>isOn(d.k)).map(d=>page(svgWrap(diagSVG(cs,d)),'diagram')).join('');return o||'<div class="card empty">Chưa chọn sơ đồ nào.</div>'}
 
+/* ================= TRỌN BỘ ĐỂ IN, ĐÓNG TẬP ================= */
+const tagSec=(h,k)=>h.replace(/<div class="page/g,`<div data-sec="${k}" class="page`);
+function buildAll(cs){
+  const T=TEN(cs),secs=[];let o='';
+  const add=(k,label,html)=>{if(!/class="page/.test(html))return;secs.push([k,label]);o+=tagSec(html,k)};
+  const sep=(k,so,ten,sub)=>{if(wanted('allSep'))o+=tagSec(page(`<div class="cover" style="justify-content:center;text-align:center"><div style="font-size:16pt;font-weight:bold">${T}</div><div style="font-size:30pt;font-weight:bold;margin:40px 0 10px">PHẦN ${so}</div><div class="title" style="margin:0">${ten}</div><div style="margin-top:12px;font-style:italic">${sub}</div></div>`),k)};
+  try{
+    if(wanted('allBia')){const yr=has(cs.cd.ngay)?new Date(cs.cd.ngay).getFullYear():new Date().getFullYear();
+      o+=tagSec(page(`<div class="cover"><div class="hd"><div><b>${T}</b>${esc([cs.diaChi,cs.phuongXa].filter(has).join(', '))}<span class="ul"></span></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập – Tự do – Hạnh phúc</b><span class="ul"></span></div></div>
+      <div class="title" style="margin-top:50px">HỒ SƠ<br>PHÒNG CHÁY, CHỮA CHÁY<br>VÀ CỨU NẠN, CỨU HỘ</div><div class="c" style="font-weight:bold;font-size:14pt">CỦA CƠ SỞ</div>
+      <div class="c" style="margin-top:26px;font-size:16pt;font-weight:bold">${T}</div>
+      <table style="margin:26px auto 0;font-size:13pt;border-collapse:collapse"><tr><td style="padding:3px 10px">Địa chỉ:</td><td>${v(fullAddr(cs))}</td></tr><tr><td style="padding:3px 10px">Ngành nghề:</td><td>${v(cs.nganhNghe)}</td></tr><tr><td style="padding:3px 10px">Người đứng đầu:</td><td><b>${V(cs.chuCoSo)}</b></td></tr><tr><td style="padding:3px 10px">Điện thoại:</td><td>${v(cs.sdt)}</td></tr></table>
+      ${cs.anh.matTien?`<img class="photo" style="max-height:80mm" src="${cs.anh.matTien}">`:''}
+      <div class="c" style="margin-top:auto;font-style:italic">Lập theo Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ năm 2024; Nghị định số 105/2025/NĐ-CP<br>(sửa đổi, bổ sung bởi Nghị định số 347/2026/NĐ-CP)<br><b>Lưu tại cơ sở – xuất trình khi cơ quan có thẩm quyền kiểm tra</b></div>
+      <div class="foot" style="margin-top:14px">${diaDanh(cs)} – ${yr}</div></div>`),'bia');}
+    if(wanted('allML'))o+=tagSec(page(`<h2>MỤC LỤC HỒ SƠ</h2><p class="sub">${T}</p><table class="t"><tr><th style="width:40px">STT</th><th>Tên tài liệu</th><th style="width:90px">Từ tờ đến tờ</th><th style="width:70px">Ghi chú</th></tr>@@ML@@</table><p class="note"><i>Số tờ tính theo bản in khổ A4. Tổng số: <span id="mlTotal">…</span> tờ.</i></p>`),'ml');
+    if(wanted('allHS')){sep('s1','I','HỒ SƠ QUẢN LÝ, THEO DÕI HOẠT ĐỘNG PCCC &amp; CNCH','(theo Điều 4 Nghị định số 105/2025/NĐ-CP)');
+      for(const [k,n] of PARTS.hs){if(k==='muclucHS'||!wanted(k))continue;ONLY=k;const h=buildHS(cs);ONLY=null;add('hs_'+k,HSN[k]||n,h)}}
+    if(wanted('allPA')){sep('s2','II','PHƯƠNG ÁN CHỮA CHÁY, CỨU NẠN, CỨU HỘ CỦA CƠ SỞ','(Mẫu số PC06 – Nghị định số 105/2025/NĐ-CP)');
+      const PN={bia:'Phương án chữa cháy, CNCH (Mẫu PC06) – trang bìa',pa:'Phương án chữa cháy, cứu nạn, cứu hộ của cơ sở – Mẫu PC06',kyHieu:'Ký hiệu dùng trong sơ đồ phương án',huongDan:'Hướng dẫn ghi phương án',anh:'Hình ảnh cơ sở'};
+      for(const [k,n] of PARTS.pa){if(k==='sdTong'||!wanted(k))continue;ONLY=k;const h=buildPA(cs);ONLY=null;add('pa_'+k,PN[k]||n,h)}}
+    if(wanted('allSD')){sep('s3','III','SƠ ĐỒ KÈM THEO PHƯƠNG ÁN','(mặt bằng, phương tiện và lối thoát nạn, bố trí lực lượng theo tình huống)');
+      for(const d of diagList(cs)){if(!wanted(d.k))continue;add('sd_'+d.k,cap1(d.title),page(svgWrap(diagSVG(cs,d)),'diagram'))}}
+  }finally{ONLY=null}
+  return o.replace('@@ML@@',secs.map(([k,l],i)=>`<tr><td class="c">${i+1}</td><td>${l}</td><td class="c" data-from="${k}"></td><td></td></tr>`).join(''))||'<div class="card empty">Chưa chọn phần nào.</div>';
+}
+function numberAll(){
+  const pages=$$('#doc .page');if(!pages.length)return;
+  const mm=pages[0].getBoundingClientRect().width/210,usable=267*mm;let n=0;const rng={};
+  for(const pg of pages){
+    let cnt=1;
+    if(!pg.classList.contains('diagram')&&!pg.querySelector('.cover')){const old=pg.style.minHeight;pg.style.minHeight='0';const R=pg.getBoundingClientRect(),top0=R.top+18*mm;let h=R.height-36*mm,shift=0;for(const el of pg.querySelectorAll('.sig,img,svg,.photos figure')){const r=el.getBoundingClientRect();if(r.height>=usable)continue;const t=r.top-top0+shift,bt=t+r.height;if(Math.floor(t/usable)!==Math.floor((bt-1)/usable)){const add=usable-(t%usable);shift+=add;h+=add}}pg.style.minHeight=old;cnt=Math.max(1,Math.ceil((h-4)/usable))}
+    const k=pg.dataset.sec;const from=n+1;n+=cnt;if(k){if(!rng[k])rng[k]=[from,n];else rng[k][1]=n}
+  }
+  $$('#doc [data-from]').forEach(td=>{const r=rng[td.dataset.from];td.textContent=r?(r[0]===r[1]?String(r[0]):r[0]+' – '+r[1]):''});
+  const t=$('#mlTotal');if(t)t.textContent=n;
+}
+
 /* ================= XUẤT WORD ================= */
 async function svgToPng(svgEl,w){
   const xml=new XMLSerializer().serializeToString(svgEl);const im=new Image();
@@ -911,7 +959,7 @@ $('#bWord').onclick=async()=>{
   }
   const css=`@page{size:21cm 29.7cm;margin:1.5cm 1.5cm 1.5cm 2.5cm}body{font-family:"Times New Roman";font-size:13pt}p{margin:0 0 4pt;text-align:justify}h2{text-align:center;font-size:14pt;margin:6pt 0 2pt}h4{font-size:13pt;margin:6pt 0 3pt}.sub,.c{text-align:center}.sub{font-weight:bold}.mau{text-align:right;font-size:11pt}table.t{border-collapse:collapse;width:100%}table.t td,table.t th{border:1px solid #000;padding:2pt 4pt;font-size:12pt;vertical-align:top}.nn{font-size:11pt}.title{text-align:center;font-size:22pt;font-weight:bold;color:#b71c1c}`;
   const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
-  const name={hs:'Ho_so_quan_ly_PCCC',pa:'Phuong_an_chua_chay_PC06',sd:'So_do_PCCC'}[bundle];
+  const name={hs:'Ho_so_quan_ly_PCCC',pa:'Phuong_an_chua_chay_PC06',sd:'So_do_PCCC',all:'Tron_bo_ho_so_PCCC'}[bundle];
   dl(new Blob(['﻿'+html],{type:'application/msword'}),`${name}_${(cur.ten||'co_so').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').replace(/[^A-Za-z0-9]+/g,'_')}.doc`);
   toast('Đã tải file Word');
 };
