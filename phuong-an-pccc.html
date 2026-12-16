@@ -174,10 +174,11 @@ table.ed td{padding:2px}
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="pri" id="bPrint">🖨 In / Lưu PDF</button>
           <button class="pri" id="bWord">⬇ Tải file Word (.docx)</button>
+          <button class="pri" id="bDxf" title="Các sơ đồ đang chọn ở mục Bộ sơ đồ">📐 Tải sơ đồ AutoCAD (.dxf)</button>
           <button id="bEditDoc">✏️ Sửa trực tiếp: TẮT</button>
           <button id="bResetDoc">↺ Bỏ các chỗ đã sửa tay</button>
         </div>
-        <p class="hint">In: khổ A4, lề "Mặc định", bật "Đồ họa nền". Lề trang theo chuẩn văn bản để đóng tập (trái 30 mm, phải 15 mm, trên/dưới 20 mm). Muốn sửa câu chữ: bật "Sửa trực tiếp" rồi bấm vào đoạn văn để sửa (được lưu cho cơ sở này). File Word (.docx) mở và sửa được bằng Microsoft Word, WPS hoặc LibreOffice: giữ nguyên lề, bảng, chữ ký; sơ đồ và ảnh được chèn dạng hình.</p>
+        <p class="hint">In: khổ A4, lề "Mặc định", bật "Đồ họa nền". Lề trang theo chuẩn văn bản để đóng tập (trái 30 mm, phải 15 mm, trên/dưới 20 mm). Muốn sửa câu chữ: bật "Sửa trực tiếp" rồi bấm vào đoạn văn để sửa (được lưu cho cơ sở này). File Word (.docx) mở và sửa được bằng Microsoft Word, WPS hoặc LibreOffice: giữ nguyên lề, bảng, chữ ký; sơ đồ và ảnh được chèn dạng hình. File AutoCAD (.dxf) gồm các sơ đồ được chọn ở mục "Bộ sơ đồ": vẽ đúng kích thước thật (đơn vị mm), chia lớp (layer), mỗi ký hiệu là một khối (block); mở bằng AutoCAD 2007 trở lên (hoặc ZWCAD, GstarCAD…), gõ <b>Z</b> ↵ <b>E</b> ↵ để xem toàn bộ, lưu thành .dwg nếu cần; khi in từ AutoCAD chọn khổ A4, vùng in theo khung, "Fit to paper".</p>
       </div>
       <div class="card noprint" id="allHint" hidden><b>Trọn bộ để in, đóng tập:</b> gồm bìa, mục lục, Phần I hồ sơ quản lý, Phần II phương án PC06 và Phần III sơ đồ, đúng thứ tự để đóng thành một tập lưu tại cơ sở. Văn bản có trong từng phần lấy theo lựa chọn ở 3 nút bên trái. Cột "Từ tờ đến tờ" của mục lục được tính tự động theo khổ A4. Khi in bằng Chrome/Edge: khổ A4, lề "Mặc định", <b>tắt</b> "Đầu trang và chân trang", <b>bật</b> "Đồ họa nền". Muốn có file PDF: bấm In rồi chọn máy in "Lưu dưới dạng PDF". Với file Word của trọn bộ: khi Word hỏi <i>cập nhật các trường (update fields)</i> hãy chọn <b>Yes</b> để số tờ trong mục lục và số trang tự khớp sau khi sửa.</div>
       <div class="card noprint" id="chk" hidden></div>
@@ -399,59 +400,354 @@ function objSVG(p,g,o,sel,i){
         s+=`<path d="M${x0+w-w/n},${y0+h/2} H${x0+w/n+10}" stroke="#000" stroke-width="1.6"/><path d="M${x0+w/n+10},${y0+h/2-6} L${x0+w/n},${y0+h/2} L${x0+w/n+10},${y0+h/2+6}Z" fill="#000"/>`;}
     }
     if(sel===i)s+=`<rect x="${x0-4}" y="${y0-4}" width="${w+8}" height="${h+8}" fill="rgba(25,118,210,.06)" stroke="#1976d2" stroke-width="2" stroke-dasharray="5 4"/>`;
-    return `<g data-i="${i}">${s}</g>`;
+    return `<g data-i="${i}" data-ly="${DXF_LY[o.t]||'MAT_BANG'}">${s}</g>`;
   }
-  if(o.t==='chu')return `<g data-i="${i}">${hl}<text x="${x}" y="${y+6}" font-size="${o.fs||18}" font-weight="bold" text-anchor="middle" font-family="Times New Roman" transform="rotate(${o.r||0} ${x} ${y})">${esc(o.l||'Ghi chú')}</text></g>`;
+  if(o.t==='chu')return `<g data-i="${i}" data-ly="GHI_CHU">${hl}<text x="${x}" y="${y+6}" font-size="${o.fs||18}" font-weight="bold" text-anchor="middle" font-family="Times New Roman" transform="rotate(${o.r||0} ${x} ${y})">${esc(o.l||'Ghi chú')}</text></g>`;
   const k=o.k||1,extra=o.t==='vc'?{R:vcR(g,o)}:null;
-  return `<g data-i="${i}">${hl}<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${o.r||0}) scale(${k})">${SYM[o.t].d(p,extra)}</g>${o.l&&o.t!=='vc'?`<text x="${x}" y="${y+34}" font-size="13" text-anchor="middle" font-family="Arial">${esc(o.l)}</text>`:''}</g>`;
+  return `<g data-i="${i}" data-ly="${DXF_LY[o.t]||'KY_HIEU_PCCC'}">${hl}<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${o.r||0}) scale(${k})" data-sym="${o.t}">${SYM[o.t].d(p,extra)}</g>${o.l&&o.t!=='vc'?`<text x="${x}" y="${y+34}" font-size="13" text-anchor="middle" font-family="Arial">${esc(o.l)}</text>`:''}</g>`;
 }
 function diagSVG(cs,d,sel){
   ensureObj(cs);const p='d'+(PID++),g=geo(cs);const {bx,by,bw,bh}=g;let s=defs(p);
   s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
-  s+=`<rect x="${X0}" y="${SIDE-30}" width="${X1-X0}" height="${BOT-SIDE+30}" fill="url(#${p}dot)"/>`;
+  s+=`<g data-ly="SAN"><path d="M${X0},${SIDE} H${bx} V${by+bh} H${bx+bw} V${SIDE} H${X1} V${BOT} H${X0}Z" fill="url(#${p}dot)"/></g><g data-ly="DUONG_GIAO_THONG">`;
   s+=`<rect x="${X0}" y="${ROAD0}" width="${X1-X0}" height="${ROAD1-ROAD0}" fill="#fff"/><line x1="${X0}" x2="${X1}" y1="${(ROAD0+ROAD1)/2-10}" y2="${(ROAD0+ROAD1)/2-10}" stroke="#000" stroke-width="1.5" stroke-dasharray="16 12"/><line x1="${X0}" x2="${X1}" y1="${ROAD1}" y2="${ROAD1}" stroke="#000" stroke-width="2"/>`;
   s+=`<rect x="${X0}" y="${ROAD1}" width="${X1-X0}" height="${SIDE-ROAD1}" fill="#fff"/><line x1="${X0}" x2="${X1}" y1="${SIDE}" y2="${SIDE}" stroke="#000" stroke-width="1"/>`;
-  s+=`<text x="${X0+14}" y="${ROAD0+40}" font-size="20" font-weight="bold" font-family="Times New Roman">${esc(('ĐƯỜNG '+(cs.duong||'……………')).toUpperCase())}${has(cs.rongDuong)?` (RỘNG ${esc(cs.rongDuong)}M)`:''}</text>`;
+  s+=`<text x="${X0+14}" y="${ROAD0+40}" font-size="20" font-weight="bold" font-family="Times New Roman">${esc(('ĐƯỜNG '+(cs.duong||'……………')).toUpperCase())}${has(cs.rongDuong)?` (RỘNG ${esc(cs.rongDuong)}M)`:''}</text></g>`;
   const side=a=>Object.keys(ANG).find(k=>((ANG[k]-ANG[cs.huong||'Nam'])%360+360)%360===a);
   const lft=side(270),rgt=side(90),bk=side(180);
   const lbl=dir=>esc(trunc(`Phía ${DIRN[dir]}: ${cs.giap?.[dir]||'nhà dân'}`,60));
-  s+=`<text transform="translate(${Math.max(X0+20,(X0+bx)/2)} ${by+bh/2}) rotate(-90)" font-size="15" text-anchor="middle" font-family="Times New Roman" fill="#333">${lbl(lft)}</text>`;
+  s+=`<g data-ly="GIAP_RANH"><text transform="translate(${Math.max(X0+20,(X0+bx)/2)} ${by+bh/2}) rotate(-90)" font-size="15" text-anchor="middle" font-family="Times New Roman" fill="#333">${lbl(lft)}</text>`;
   s+=`<text transform="translate(${Math.min(X1-20,(bx+bw+X1)/2)} ${by+bh/2}) rotate(90)" font-size="15" text-anchor="middle" font-family="Times New Roman" fill="#333">${lbl(rgt)}</text>`;
   if(BOT-(by+bh)>30)s+=`<text x="${bx+bw/2}" y="${by+bh+24}" font-size="15" text-anchor="middle" font-family="Times New Roman" fill="#333">${lbl(bk)}</text>`;
-  s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fff" stroke="#000" stroke-width="3"/>`;
+  s+=`</g><g data-ly="NHA"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fff" stroke="#000" stroke-width="3"/>`;
   if(d.f===1){const dw=Math.min(bw*.9,bw-0.6*g.sc);s+=`<rect x="${bx+(bw-dw)/2}" y="${by-7}" width="${dw}" height="14" fill="#fff" stroke="#000" stroke-width="1.6"/><line x1="${bx+bw/2}" x2="${bx+bw/2}" y1="${by-24}" y2="${by+24}" stroke="#000" stroke-width="1.2"/>`}
-  const nx=Math.max(0,Math.min(8,Math.round(num(cs.soXeMay))));for(let i=0;i<nx;i++){const x=Math.min(X1-30,bx+bw-20-i*28);s+=`<g transform="translate(${x} ${ROAD1-40}) rotate(-18) scale(.9)">${SYM.xemay.d(p)}</g>`}
-  (cs.nuoc||[]).filter(w=>w.loai==='ngoai'&&has(w.ten)).slice(0,2).forEach((w,i)=>{const x=i?X1-30:X0+30,y=ROAD1-14;s+=`<g transform="translate(${x} ${y})">${SYM.tru.d(p)}</g><text x="${i?x-18:x+18}" y="${y+5}" font-size="14" text-anchor="${i?'end':'start'}" font-family="Times New Roman">${i?'':'← '}${esc(trunc(w.ten,20))}${has(w.kc)?' cách '+esc(w.kc)+'m':''}${i?' →':''}</text>`});
+  s+='</g><g data-ly="DUONG_GIAO_THONG">';
+  const nx=Math.max(0,Math.min(8,Math.round(num(cs.soXeMay))));for(let i=0;i<nx;i++){const x=Math.min(X1-30,bx+bw-20-i*28);s+=`<g transform="translate(${x} ${ROAD1-40}) rotate(-18) scale(.9)" data-sym="xemay">${SYM.xemay.d(p)}</g>`}
+  (cs.nuoc||[]).filter(w=>w.loai==='ngoai'&&has(w.ten)).slice(0,2).forEach((w,i)=>{const x=i?X1-30:X0+30,y=ROAD1-14;s+=`<g transform="translate(${x} ${y})" data-sym="tru">${SYM.tru.d(p)}</g><text x="${i?x-18:x+18}" y="${y+5}" font-size="14" text-anchor="${i?'end':'start'}" font-family="Times New Roman">${i?'':'← '}${esc(trunc(w.ten,20))}${has(w.kc)?' cách '+esc(w.kc)+'m':''}${i?' →':''}</text>`});
+  s+='</g>';
   const objs=cs.obj.map((o,i)=>[o,i]).filter(([o])=>visible(d,o));
   if(d.mode==='th'){
     const fires=objs.filter(([o])=>o.t==='vc'),bins=objs.filter(([o])=>o.t==='bc'||o.t==='bco2');
-    for(const[fo]of fires){const[fx,fy]=posOf(g,fo);for(const[bo]of bins.slice(0,3)){const[x,y]=posOf(g,bo);const sx=x+22,mx=(sx+fx)/2+40,my=(y+fy)/2;const dx=fx-sx,dy=fy-y,L=Math.hypot(dx,dy)||1,R=vcR(g,fo)+40;if(L<R+20)continue;s+=`<path d="M${sx},${y} Q${mx},${my} ${fx-dx/L*R},${fy-dy/L*R}" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="14 10" marker-end="url(#${p}ch)"/>`}}
+    for(const[fo]of fires){const[fx,fy]=posOf(g,fo);for(const[bo]of bins.slice(0,3)){const[x,y]=posOf(g,bo);const sx=x+22,mx=(sx+fx)/2+40,my=(y+fy)/2;const dx=fx-sx,dy=fy-y,L=Math.hypot(dx,dy)||1,R=vcR(g,fo)+40;if(L<R+20)continue;s+=`<path data-ly="HUONG_TAN_CONG" d="M${sx},${y} Q${mx},${my} ${fx-dx/L*R},${fy-dy/L*R}" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="14 10" marker-end="url(#${p}ch)"/>`}}
   }
   const order=o=>RECT[o.t]?0:o.t==='chu'?1:2;
   objs.sort((a,b)=>order(a[0])-order(b[0])).forEach(([o,i])=>s+=objSVG(p,g,o,sel,i));
   // bảng ghi chú ký hiệu
   const LG=['xp','bco2','bc','ptr','tn','kvc','tc','binh','nguoi'];
   const lx=X0,ly=BOT+16,cw=62,lw=cw*LG.length+70;
-  s+=`<rect x="${lx}" y="${ly}" width="${lw}" height="${H-ROAD0-ly}" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+  s+=`<g data-ly="BANG_GHI_CHU"><rect x="${lx}" y="${ly}" width="${lw}" height="${H-ROAD0-ly}" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
   LG.forEach((t,i)=>{const cx=lx+i*cw+cw/2;s+=`<line x1="${lx+(i+1)*cw}" x2="${lx+(i+1)*cw}" y1="${ly}" y2="${H-ROAD0}" stroke="#000"/>`;
-    let ic;if(t==='kvc')ic=`<rect x="-11" y="-18" width="22" height="36" fill="url(#${p}rd)"/>`;else if(t==='tn')ic=`<g transform="scale(.5)">${SYM.tn.d(p)}</g>`;else if(t==='binh')ic=`<g transform="scale(.6)">${SYM.binh.d(p)}</g>`;else ic=`<g transform="scale(.9)">${SYM[t].d(p)}</g>`;
+    let ic;if(t==='kvc')ic=`<rect x="-11" y="-18" width="22" height="36" fill="url(#${p}rd)"/>`;else if(t==='tn')ic=`<g transform="scale(.5)" data-sym="tn">${SYM.tn.d(p)}</g>`;else if(t==='binh')ic=`<g transform="scale(.6)" data-sym="binh">${SYM.binh.d(p)}</g>`;else ic=`<g transform="scale(.9)" data-sym="${t}">${SYM[t].d(p)}</g>`;
     s+=`<g transform="translate(${cx} ${ly+32})">${ic}</g><line x1="${lx+i*cw}" x2="${lx+(i+1)*cw}" y1="${ly+64}" y2="${ly+64}" stroke="#000"/>`;
     const lb=SYM[t].n.toUpperCase().replace('LỰC LƯỢNG CHỮA CHÁY TẠI CHỖ','LỰC LƯỢNG TẠI CHỖ').replace('BÌNH CHỮA CHÁY BẰNG ','BÌNH ').replace(' (VÙNG)','');
     const ws=lb.split(' ');let l1=lb,l2='';if(lb.length>16){let a=[];while(ws.length&&(a.join(' ').length<lb.length/2))a.push(ws.shift());l1=a.join(' ');l2=ws.join(' ')}
     s+=l2?`<text transform="translate(${cx+4} ${ly+72}) rotate(90)" font-size="12" font-family="Times New Roman" fill="#000"><tspan x="0" y="-10">${esc(l1)}</tspan><tspan x="0" y="4">${esc(l2)}</tspan></text>`:`<text transform="translate(${cx-4} ${ly+72}) rotate(90)" font-size="12" font-family="Times New Roman" fill="#000">${esc(l1)}</text>`;});
   const gx=lx+cw*LG.length+35,gy=ly+(H-ROAD0-ly)/2;
-  s+=`<text x="${gx}" y="${gy}" font-size="22" font-weight="bold" text-anchor="middle" font-family="Times New Roman" transform="rotate(-90 ${gx} ${gy})">GHI CHÚ</text>`;
+  s+=`<text x="${gx}" y="${gy}" font-size="22" font-weight="bold" text-anchor="middle" font-family="Times New Roman" transform="rotate(-90 ${gx} ${gy})">GHI CHÚ</text></g>`;
   // kim chỉ hướng Bắc
   const cxp=X1-80,cyp=H-120,na=-ANG[cs.huong||'Nam'];
-  s+=`<g transform="translate(${cxp} ${cyp})"><line x1="-60" x2="60" y1="0" y2="0" stroke="#000" stroke-width="1.5"/><path d="M52,-6 L62,0 L52,6" fill="none" stroke="#000" stroke-width="1.5"/><line x1="0" x2="0" y1="-50" y2="50" stroke="#000" stroke-width="1.5"/><g transform="rotate(${na})"><path d="M0,-58 L9,0 L0,52 L-9,0Z" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M0,-58 L9,0 L-9,0Z" fill="#000"/><text y="-66" font-size="24" font-weight="bold" text-anchor="middle" font-family="Times New Roman" transform="rotate(${-na} 0 -74)">B</text></g></g>`;
+  s+=`<g data-ly="HUONG_BAC" transform="translate(${cxp} ${cyp})"><line x1="-60" x2="60" y1="0" y2="0" stroke="#000" stroke-width="1.5"/><path d="M52,-6 L62,0 L52,6" fill="none" stroke="#000" stroke-width="1.5"/><line x1="0" x2="0" y1="-50" y2="50" stroke="#000" stroke-width="1.5"/><g transform="rotate(${na})"><path d="M0,-58 L9,0 L0,52 L-9,0Z" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M0,-58 L9,0 L-9,0Z" fill="#000"/><text y="-66" font-size="24" font-weight="bold" text-anchor="middle" font-family="Times New Roman" transform="rotate(${-na} 0 -74)">B</text></g></g>`;
   // khung & khung tên dọc
-  s+=`<rect x="${X0}" y="${ROAD0}" width="${W-2*X0}" height="${H-2*ROAD0}" fill="none" stroke="#000" stroke-width="3"/><line x1="${X1}" x2="${X1}" y1="${ROAD0}" y2="${H-ROAD0}" stroke="#000" stroke-width="2"/>`;
+  s+=`<g data-ly="KHUNG_TEN"><rect x="${X0}" y="${ROAD0}" width="${W-2*X0}" height="${H-2*ROAD0}" fill="none" stroke="#000" stroke-width="3"/><line x1="${X1}" x2="${X1}" y1="${ROAD0}" y2="${H-ROAD0}" stroke="#000" stroke-width="2"/>`;
   const tcx=(X1+W-X0)/2;
   s+=`<text transform="translate(${tcx-14} ${H/2}) rotate(90)" font-size="${d.title.length>60?27:31}" font-weight="bold" text-anchor="middle" font-family="Times New Roman">${esc(d.title)}</text>`;
-  s+=`<text transform="translate(${tcx+26} ${H/2}) rotate(90)" font-size="18" text-anchor="middle" font-family="Times New Roman">${esc(trunc((cs.ten||'TÊN CƠ SỞ').toUpperCase()+' – '+fullAddr(cs),110))}</text>`;
+  s+=`<text transform="translate(${tcx+26} ${H/2}) rotate(90)" font-size="18" text-anchor="middle" font-family="Times New Roman">${esc(trunc((cs.ten||'TÊN CƠ SỞ').toUpperCase()+' – '+fullAddr(cs),110))}</text></g>`;
   return s;
 }
 const svgWrap=(inner,attr='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${attr}>${inner}</svg>`;
+/* ================= XUẤT SƠ ĐỒ AUTOCAD (DXF R2007, chữ UTF-8) ================= */
+const DXF_HDR='$ACADVER|1|AC1021~$ACADMAINTVER|70|25~$DWGCODEPAGE|3|ANSI_1252~$INSBASE|10|0.0|20|0.0|30|0.0~$ORTHOMODE|70|0~$REGENMODE|70|1~$FILLMODE|70|1~$QTEXTMODE|70|0~$LTSCALE|40|1.0~$ATTMODE|70|1~$TRACEWID|40|1.0~$CLAYER|8|0~$CELTYPE|6|ByLayer~$CECOLOR|62|256~$CELTSCALE|40|1.0~$DISPSILH|70|0~$DIMSCALE|40|1.0~$DIMASZ|40|2.5~$DIMEXO|40|0.625~$DIMDLI|40|3.75~$DIMRND|40|0.0~$DIMDLE|40|0.0~$DIMEXE|40|1.25~$DIMTP|40|0.0~$DIMTM|40|0.0~$DIMTXT|40|2.5~$DIMCEN|40|2.5~$DIMTSZ|40|0.0~$DIMTOL|70|0~$DIMLIM|70|0~$DIMTIH|70|0~$DIMTOH|70|0~$DIMSE1|70|0~$DIMSE2|70|0~$DIMTAD|70|1~$DIMZIN|70|8~$DIMBLK|1|~$DIMASO|70|1~$DIMSHO|70|1~$DIMPOST|1|~$DIMAPOST|1|~$DIMALT|70|0~$DIMALTD|70|3~$DIMALTF|40|0.03937007874~$DIMLFAC|40|1.0~$DIMTOFL|70|1~$DIMTVP|40|0.0~$DIMTIX|70|0~$DIMSOXD|70|0~$DIMSAH|70|0~$DIMBLK1|1|~$DIMBLK2|1|~$DIMSTYLE|2|ISO-25~$DIMCLRD|70|0~$DIMCLRE|70|0~$DIMCLRT|70|0~$DIMTFAC|40|1.0~$DIMGAP|40|0.625~$DIMJUST|70|0~$DIMSD1|70|0~$DIMSD2|70|0~$DIMTOLJ|70|0~$DIMTZIN|70|8~$DIMALTZ|70|0~$DIMALTTZ|70|0~$DIMUPT|70|0~$DIMDEC|70|2~$DIMTDEC|70|2~$DIMALTU|70|2~$DIMALTTD|70|3~$DIMTXSTY|7|Standard~$DIMAUNIT|70|0~$DIMADEC|70|0~$DIMALTRND|40|0.0~$DIMAZIN|70|0~$DIMDSEP|70|44~$DIMATFIT|70|3~$DIMFRAC|70|0~$DIMLDRBLK|1|~$DIMLUNIT|70|2~$DIMLWD|70|-2~$DIMLWE|70|-2~$DIMTMOVE|70|0~$DIMFXL|40|1.0~$DIMFXLON|70|0~$DIMJOGANG|40|0.785398163397~$DIMTFILL|70|0~$DIMTFILLCLR|70|0~$DIMARCSYM|70|0~$DIMLTYPE|6|~$DIMLTEX1|6|~$DIMLTEX2|6|~$LUNITS|70|2~$SKETCHINC|40|1.0~$FILLETRAD|40|10.0~$AUNITS|70|0~$AUPREC|70|2~$MENU|1|.~$ELEVATION|40|0.0~$PELEVATION|40|0.0~$THICKNESS|40|0.0~$LIMCHECK|70|0~$CHAMFERA|40|0.0~$CHAMFERB|40|0.0~$CHAMFERC|40|0.0~$CHAMFERD|40|0.0~$SKPOLY|70|0~$TDINDWG|40|0.0~$TDUSRTIMER|40|0.0~$USRTIMER|70|1~$ANGBASE|50|0.0~$ANGDIR|70|0~$PDMODE|70|0~$PDSIZE|40|0.0~$PLINEWID|40|0.0~$SPLFRAME|70|0~$SPLINETYPE|70|6~$SPLINESEGS|70|8~$SURFTAB1|70|6~$SURFTAB2|70|6~$SURFTYPE|70|6~$SURFU|70|6~$SURFV|70|6~$UCSBASE|2|~$UCSNAME|2|~$UCSORG|10|0.0|20|0.0|30|0.0~$UCSXDIR|10|1.0|20|0.0|30|0.0~$UCSYDIR|10|0.0|20|1.0|30|0.0~$UCSORTHOREF|2|~$UCSORTHOVIEW|70|0~$UCSORGTOP|10|0.0|20|0.0|30|0.0~$UCSORGBOTTOM|10|0.0|20|0.0|30|0.0~$UCSORGLEFT|10|0.0|20|0.0|30|0.0~$UCSORGRIGHT|10|0.0|20|0.0|30|0.0~$UCSORGFRONT|10|0.0|20|0.0|30|0.0~$UCSORGBACK|10|0.0|20|0.0|30|0.0~$PUCSBASE|2|~$PUCSNAME|2|~$PUCSORG|10|0.0|20|0.0|30|0.0~$PUCSXDIR|10|1.0|20|0.0|30|0.0~$PUCSYDIR|10|0.0|20|1.0|30|0.0~$PUCSORTHOREF|2|~$PUCSORTHOVIEW|70|0~$PUCSORGTOP|10|0.0|20|0.0|30|0.0~$PUCSORGBOTTOM|10|0.0|20|0.0|30|0.0~$PUCSORGLEFT|10|0.0|20|0.0|30|0.0~$PUCSORGRIGHT|10|0.0|20|0.0|30|0.0~$PUCSORGFRONT|10|0.0|20|0.0|30|0.0~$PUCSORGBACK|10|0.0|20|0.0|30|0.0~$USERI1|70|0~$USERI2|70|0~$USERI3|70|0~$USERI4|70|0~$USERI5|70|0~$USERR1|40|0.0~$USERR2|40|0.0~$USERR3|40|0.0~$USERR4|40|0.0~$USERR5|40|0.0~$WORLDVIEW|70|1~$SHADEDGE|70|3~$SHADEDIF|70|70~$TILEMODE|70|1~$MAXACTVP|70|64~$PINSBASE|10|0.0|20|0.0|30|0.0~$PLIMCHECK|70|0~$PLIMMIN|10|0.0|20|0.0~$PLIMMAX|10|420.0|20|297.0~$UNITMODE|70|0~$VISRETAIN|70|1~$PSLTSCALE|70|1~$TREEDEPTH|70|3020~$CMLSTYLE|2|Standard~$CMLJUST|70|0~$CMLSCALE|40|20.0~$PROXYGRAPHICS|70|1~$MEASUREMENT|70|1~$CELWEIGHT|370|-1~$ENDCAPS|280|0~$JOINSTYLE|280|0~$INSUNITS|70|4~$HYPERLINKBASE|1|~$STYLESHEET|1|~$XEDIT|290|1~$CEPSNTYPE|380|0~$PSTYLEMODE|290|1~$EXTNAMES|290|1~$PSVPSCALE|40|0.0~$OLESTARTUP|290|0~$SORTENTS|280|127~$INDEXCTL|280|0~$HIDETEXT|280|1~$XCLIPFRAME|290|1~$HALOGAP|280|0~$OBSCOLOR|70|257~$OBSLTYPE|280|0~$INTERSECTIONDISPLAY|280|0~$INTERSECTIONCOLOR|70|257~$DIMASSOC|280|2~$PROJECTNAME|1|~$CAMERADISPLAY|290|0~$LENSLENGTH|40|50.0~$CAMERAHEIGHT|40|0.0~$STEPSPERSEC|40|24.0~$STEPSIZE|40|100.0~$3DDWFPREC|40|2.0~$PSOLWIDTH|40|0.005~$PSOLHEIGHT|40|0.08~$LOFTANG1|40|1.570796326795~$LOFTANG2|40|1.570796326795~$LOFTMAG1|40|0.0~$LOFTMAG2|40|0.0~$LOFTPARAM|70|7~$LOFTNORMALS|280|1~$LATITUDE|40|37.795~$LONGITUDE|40|-122.394~$NORTHDIRECTION|40|0.0~$TIMEZONE|70|-8000~$LIGHTGLYPHDISPLAY|280|1~$TILEMODELIGHTSYNCH|280|1~$CMATERIAL|347|20~$SOLIDHIST|280|0~$SHOWHIST|280|1~$DWFFRAME|280|2~$DGNFRAME|280|2~$REALWORLDSCALE|290|1~$INTERFERECOLOR|62|256~$CSHADOW|280|0~$SHADOWPLANELOCATION|40|0.0';
+const DXF_LY={phong:'MAT_BANG',ke:'MAT_BANG',thang:'MAT_BANG',kvc:'DAM_CHAY',vc:'DAM_CHAY',xp:'DAM_CHAY',ptr:'DAM_CHAY',tc:'HUONG_TAN_CONG',tn:'THOAT_NAN',chu:'GHI_CHU',cua:'NHA'};
+const DXF_BN={xp:'DIEM_XUAT_PHAT_CHAY',bc:'BINH_CC_BOT',bco2:'BINH_CC_CO2',ptr:'HUONG_CHAY_PHAT_TRIEN',tn:'HUONG_THOAT_NAN',tc:'HUONG_TAN_CONG',binh:'BINH_CHUA_CHAY',nguoi:'LUC_LUONG_TAI_CHO',exit:'DEN_EXIT',den:'DEN_SU_CO',tu_dien:'TU_DIEN',nq:'NOI_QUY_TIEU_LENH',gas:'BINH_GAS',tru:'TRU_NUOC',xemay:'XE_MAY',cua:'CUA',vc:'KHU_VUC_DAM_CHAY'};
+const DXF_LAYERS=[['KHUNG_TEN',7],['DUONG_GIAO_THONG',7],['GIAP_RANH',8],['SAN',8],['NHA',7],['MAT_BANG',7],['GHI_CHU',7],['KY_HIEU_PCCC',7],['THOAT_NAN',7],['DAM_CHAY',7],['HUONG_TAN_CONG',7],['BANG_GHI_CHU',7],['HUONG_BAC',7]];
+const mMul=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
+const mInv=A=>{const d=A[0]*A[3]-A[1]*A[2];return[A[3]/d,-A[1]/d,-A[2]/d,A[0]/d,(A[2]*A[5]-A[3]*A[4])/d,(A[1]*A[4]-A[0]*A[5])/d]};
+const mAp=(A,x,y)=>[A[0]*x+A[2]*y+A[4],A[1]*x+A[3]*y+A[5]];
+const mScr=el=>{const M=el.getScreenCTM();return[M.a,M.b,M.c,M.d,M.e,M.f]};
+const mSim=A=>{const sx=Math.hypot(A[0],A[1]),sy=Math.hypot(A[2],A[3]);return Math.abs(sx-sy)<1e-6*Math.max(sx,1)&&Math.abs(A[0]*A[2]+A[1]*A[3])<1e-6*sx*sx};
+function dxfDiagrams(cs,list){
+  const g=geo(cs),u=1000/g.sc;               // 1 đơn vị bản vẽ = 1 mm thật
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-30000px;top:0;width:1000px;pointer-events:none';document.body.appendChild(host);
+  const LT={},BL={},BLN={},roots=[];let ORD=0;
+  const LWS=[0,5,9,13,15,18,20,25,30,35,40,50,53,60,70,80,90,100,106,120,140,158,200,211];
+  const lwOf=mm=>{const v=mm*100;let b=0;for(const w of LWS)if(Math.abs(w-v)<Math.abs(b-v))b=w;return b};
+  const rgb=s=>{const m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(s||'');return m&&(m[4]===undefined||+m[4]>.5)?[+m[1],+m[2],+m[3]]:null};
+  const ACI=[[1,255,0,0],[2,255,255,0],[3,0,255,0],[4,0,255,255],[5,0,0,255],[6,255,0,255],[8,128,128,128],[9,192,192,192],[30,255,127,0],[40,255,191,0],[50,255,255,0],[94,0,127,0],[150,0,127,255],[254,224,224,224]];
+  const isWhite=c=>c&&Math.min(...c)>=232,isBlack=c=>c&&Math.max(...c)<=70;
+  function colOf(c,blk){if(!c||isBlack(c))return{aci:blk?0:256};if(isWhite(c))return{aci:255,tc:0xFFFFFF};
+    let best=ACI[0],bd=1e9;for(const a of ACI){const d=(a[1]-c[0])**2+(a[2]-c[1])**2+(a[3]-c[2])**2;if(d<bd){bd=d;best=a}}return{aci:best[0],tc:(c[0]<<16)|(c[1]<<8)|c[2]}}
+  /* ---- hình học cục bộ của phần tử SVG: danh sách đường con {p:[[x,y,bulge]],c:đóng} ---- */
+  const nums=s=>(String(s||'').match(/-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi)||[]).map(Number);
+  const A=(el,k)=>parseFloat(el.getAttribute(k))||0;
+  function arcPts(x1,y1,rx,ry,phi,fa,fs,x2,y2){ // SVG arc → {c:[cx,cy],t1,dt,rx,ry,phi}
+    const cp=Math.cos(phi),sp=Math.sin(phi),dx=(x1-x2)/2,dy=(y1-y2)/2,x1p=cp*dx+sp*dy,y1p=-sp*dx+cp*dy;
+    rx=Math.abs(rx);ry=Math.abs(ry);const lam=x1p*x1p/(rx*rx)+y1p*y1p/(ry*ry);if(lam>1){rx*=Math.sqrt(lam);ry*=Math.sqrt(lam)}
+    let num=rx*rx*ry*ry-rx*rx*y1p*y1p-ry*ry*x1p*x1p;num=Math.max(0,num);let co=Math.sqrt(num/(rx*rx*y1p*y1p+ry*ry*x1p*x1p));if(fa===fs)co=-co;
+    const cxp=co*rx*y1p/ry,cyp=-co*ry*x1p/rx,cx=cp*cxp-sp*cyp+(x1+x2)/2,cy=sp*cxp+cp*cyp+(y1+y2)/2;
+    const ang=(ux,uy,vx,vy)=>Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy);
+    const t1=ang(1,0,(x1p-cxp)/rx,(y1p-cyp)/ry);let dt=ang((x1p-cxp)/rx,(y1p-cyp)/ry,(-x1p-cxp)/rx,(-y1p-cyp)/ry);
+    if(!fs&&dt>0)dt-=2*Math.PI;if(fs&&dt<0)dt+=2*Math.PI;return{cx,cy,t1,dt,rx,ry,cp,sp};
+  }
+  function pathSubs(d){
+    const tk=String(d).match(/[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi)||[];
+    const subs=[];let cur=null,x=0,y=0,sx=0,sy=0,cmd='',i=0,lc=null,lq=null;
+    const n=()=>+tk[i++],add=(px,py,b=0)=>{if(!cur){cur={p:[[x,y,0]],c:false};subs.push(cur)}cur.p.push([px,py,0]);x=px;y=py};
+    const curve=(f,N)=>{for(let k=1;k<=N;k++){const [px,py]=f(k/N);cur.p.push([px,py,0])}};
+    while(i<tk.length){
+      if(/[a-z]/i.test(tk[i]))cmd=tk[i++];
+      const r=cmd===cmd.toLowerCase()&&cmd!=='z'&&cmd!=='Z',ox=r?x:0,oy=r?y:0,C=cmd.toUpperCase();
+      if(C==='Z'){if(cur){cur.c=true;x=sx;y=sy;cur=null}lc=lq=null;continue}
+      if(C==='M'){const px=n()+ox,py=n()+oy;cur={p:[[px,py,0]],c:false};subs.push(cur);x=sx=px;y=sy=py;cmd=r?'l':'L';lc=lq=null;continue}
+      if(!cur){cur={p:[[x,y,0]],c:false};subs.push(cur)}
+      if(C==='L'){add(n()+ox,n()+oy);lc=lq=null}
+      else if(C==='H'){add(n()+ox,y);lc=lq=null}
+      else if(C==='V'){add(x,n()+oy);lc=lq=null}
+      else if(C==='C'||C==='S'){let x1,y1;if(C==='C'){x1=n()+ox;y1=n()+oy}else{x1=lc?2*x-lc[0]:x;y1=lc?2*y-lc[1]:y}
+        const x2=n()+ox,y2=n()+oy,ex=n()+ox,ey=n()+oy,x0=x,y0=y,N=Math.max(8,Math.min(48,Math.ceil(Math.hypot(ex-x0,ey-y0)/6)));
+        curve(t=>{const m=1-t;return[m*m*m*x0+3*m*m*t*x1+3*m*t*t*x2+t*t*t*ex,m*m*m*y0+3*m*m*t*y1+3*m*t*t*y2+t*t*t*ey]},N);x=ex;y=ey;lc=[x2,y2];lq=null}
+      else if(C==='Q'||C==='T'){let x1,y1;if(C==='Q'){x1=n()+ox;y1=n()+oy}else{x1=lq?2*x-lq[0]:x;y1=lq?2*y-lq[1]:y}
+        const ex=n()+ox,ey=n()+oy,x0=x,y0=y,N=Math.max(8,Math.min(48,Math.ceil(Math.hypot(ex-x0,ey-y0)/6)));
+        curve(t=>{const m=1-t;return[m*m*x0+2*m*t*x1+t*t*ex,m*m*y0+2*m*t*y1+t*t*ey]},N);x=ex;y=ey;lq=[x1,y1];lc=null}
+      else if(C==='A'){const rx=n(),ry=n(),rot=n(),fa=n(),fs=n(),ex=n()+ox,ey=n()+oy;lc=lq=null;
+        if(!rx||!ry||(ex===x&&ey===y)){add(ex,ey);continue}
+        const a=arcPts(x,y,rx,ry,rot*Math.PI/180,fa,fs,ex,ey);
+        if(Math.abs(a.rx-a.ry)<1e-9*a.rx){cur.p[cur.p.length-1][2]=Math.tan(a.dt/4);cur.p.push([ex,ey,0]);x=ex;y=ey}
+        else{const N=Math.max(8,Math.ceil(Math.abs(a.dt)/(Math.PI/16)));curve(t=>{const th=a.t1+a.dt*t,c=Math.cos(th)*a.rx,s=Math.sin(th)*a.ry;return[a.cp*c-a.sp*s+a.cx,a.sp*c+a.cp*s+a.cy]},N);x=ex;y=ey}}
+      else i++;
+    }
+    return subs.filter(s=>s.p.length>1);
+  }
+  function shapeOf(el){
+    const t=el.tagName.toLowerCase();
+    if(t==='line')return{subs:[{p:[[A(el,'x1'),A(el,'y1'),0],[A(el,'x2'),A(el,'y2'),0]],c:false}]};
+    if(t==='rect'){const x=A(el,'x'),y=A(el,'y'),w=A(el,'width'),h=A(el,'height');if(w<=0||h<=0)return null;
+      let rx=el.hasAttribute('rx')?A(el,'rx'):A(el,'ry'),ry=el.hasAttribute('ry')?A(el,'ry'):rx;rx=Math.min(rx,w/2);ry=Math.min(ry,h/2);
+      if(rx<=0||ry<=0)return{subs:[{p:[[x,y,0],[x+w,y,0],[x+w,y+h,0],[x,y+h,0]],c:true}],rect:1};
+      const q=Math.tan(Math.PI/8);let p;
+      if(Math.abs(rx-ry)<1e-9)p=[[x+rx,y,0],[x+w-rx,y,q],[x+w,y+ry,0],[x+w,y+h-ry,q],[x+w-rx,y+h,0],[x+rx,y+h,q],[x,y+h-ry,0],[x,y+ry,q]];
+      else{p=[];const cn=[[x+w-rx,y+ry,-Math.PI/2],[x+w-rx,y+h-ry,0],[x+rx,y+h-ry,Math.PI/2],[x+rx,y+ry,Math.PI]];for(const[cx,cy,a0]of cn)for(let k=0;k<=6;k++){const a=a0+k*Math.PI/12;p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a),0])}}
+      const o=[];for(let k=0;k<p.length;k++){const a=p[k],b=p[(k+1)%p.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])>1e-9)o.push(a)}
+      return{subs:[{p:o,c:true}]}}
+    if(t==='circle'){const cx=A(el,'cx'),cy=A(el,'cy'),r=A(el,'r');if(r<=0)return null;return{subs:[{p:[[cx+r,cy,1],[cx-r,cy,1]],c:true}],circle:[cx,cy,r]}}
+    if(t==='ellipse'){const cx=A(el,'cx'),cy=A(el,'cy'),rx=A(el,'rx'),ry=A(el,'ry');if(rx<=0||ry<=0)return null;const p=[];for(let k=0;k<48;k++){const a=k*Math.PI/24;p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a),0])}return{subs:[{p,c:true}],ellipse:[cx,cy,rx,ry]}}
+    if(t==='polyline'||t==='polygon'){const v=nums(el.getAttribute('points')),p=[];for(let k=0;k+1<v.length;k+=2)p.push([v[k],v[k+1],0]);return p.length>1?{subs:[{p,c:t==='polygon'}]}:null}
+    if(t==='path')return{subs:pathSubs(el.getAttribute('d'))};
+    return null;
+  }
+  const flatB=(p,closed)=>{ // trải cung (bulge) thành điểm
+    const o=[],n=p.length;for(let k=0;k<n;k++){const a=p[k];o.push([a[0],a[1]]);if(!a[2]||(!closed&&k===n-1))continue;const b=p[(k+1)%n],bg=a[2];
+      const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-12)continue;const off=L/2*(1-bg*bg)/(2*bg),cx=(a[0]+b[0])/2-(b[1]-a[1])/L*off,cy=(a[1]+b[1])/2+(b[0]-a[0])/L*off;
+      const th=4*Math.atan(bg),R=Math.hypot(a[0]-cx,a[1]-cy),a0=Math.atan2(a[1]-cy,a[0]-cx),N=Math.max(4,Math.ceil(Math.abs(th)/(Math.PI/18)));
+      for(let j=1;j<N;j++){const an=a0+th*j/N;o.push([cx+R*Math.cos(an),cy+R*Math.sin(an)])}}
+    return o};
+  /* ---- ngữ cảnh: model space hoặc 1 block ---- */
+  function newCtx(map,blk){return{map,blk,ents:[],masks:[]}}
+  function tfSubs(ctx,M,subs){ // M: cục bộ → ngữ cảnh SVG; ctx.map: ngữ cảnh → DXF
+    const T=mMul(ctx.map,M),sim=mSim(T),sg=Math.sign(T[0]*T[3]-T[1]*T[2]);
+    return subs.map(s=>{const p=sim?s.p:flatB(s.p,s.c).map(q=>[q[0],q[1],0]);return{c:s.c,p:p.map(q=>{const r=mAp(T,q[0],q[1]);return[r[0],r[1],(q[2]||0)*sg]})}})}
+  const area=p=>{let s=0;for(let k=0;k<p.length;k++){const a=p[k],b=p[(k+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+  const convex=p=>{let sg=0;for(let k=0;k<p.length;k++){const a=p[k],b=p[(k+1)%p.length],c=p[(k+2)%p.length];const z=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(z)<1e-12)continue;if(!sg)sg=Math.sign(z);else if(Math.sign(z)!==sg)return false}return true};
+  const bbox=p=>{let a=[1e18,1e18,-1e18,-1e18];for(const q of p){a[0]=Math.min(a[0],q[0]);a[1]=Math.min(a[1],q[1]);a[2]=Math.max(a[2],q[0]);a[3]=Math.max(a[3],q[1])}return a};
+  const inPoly=(pt,p)=>{let c=false;for(let k=0,j=p.length-1;k<p.length;j=k++){const a=p[k],b=p[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+  const segD=(pt,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((pt[0]-a[0])*dx+(pt[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(pt[0]-a[0]-t*dx,pt[1]-a[1]-t*dy)};
+  const strictIn=(pt,p,eps)=>{if(!inPoly(pt,p))return false;for(let k=0;k<p.length;k++)if(segD(pt,p[k],p[(k+1)%p.length])<eps)return false;return true};
+  function patOf(id,s){ // mẫu tô SVG → HATCH; s = số đơn vị DXF trên 1 px của mẫu
+    const k=id.replace(/^[a-z]\d+/,'');const L=(ang,sp,base=[0,0],dash)=>{const a=ang*Math.PI/180;return{ang,base,off:[-Math.sin(a)*sp,Math.cos(a)*sp],dash}};
+    if(k==='hx')return{name:'ANSI37',type:1,scale:10/Math.SQRT2*s/3.175,lines:[L(45,10/Math.SQRT2*s),L(135,10/Math.SQRT2*s)],col:[0,0,0]};
+    if(k==='hl')return{name:'ANSI31',type:1,scale:5*s/3.175,lines:[L(45,5*s)],col:[0,0,0]};
+    if(k==='hd')return{name:'ANSI31',type:1,scale:6*s/3.175,ang:90,lines:[L(135,6*s)],col:[0,0,0]};
+    if(k==='dot')return{name:'PCCC_SAN',type:2,scale:1,lines:[L(45,11*Math.SQRT2*s,[4*s,-4*s],[0,-11*Math.SQRT2*s])],col:[85,85,85]};
+    if(k==='rd')return{solid:1,col:[238,0,0]};
+    return{solid:1,col:[160,160,160]};
+  }
+  function lyOf(el){const g=el.closest('[data-ly]');return g?g.dataset.ly:'0'}
+  function emitShape(ctx,el,M,st,lyr,sScale){ // st: computed style
+    const sh=shapeOf(el);if(!sh||!sh.subs.length)return;const ord=ORD++,T=mMul(ctx.map,M),sim=mSim(T),k=Math.sqrt(Math.abs(T[0]*T[3]-T[1]*T[2]));
+    const fill=st.fill,fc=rgb(fill),pm=/url\("?#([^")]+)"?\)/.exec(fill||'');
+    const subs=tfSubs(ctx,M,sh.subs);
+    // vùng tô
+    const closedish=subs.filter(s=>Math.abs(area(flatB(s.p,true)))>1e-6*k*k);
+    if(closedish.length&&(pm||fc)){
+      const white=fc&&isWhite(fc);
+      if(!white){const P=pm?patOf(pm[1],k):{solid:1,col:fc};ctx.ents.push({t:'hatch',ord,ly:lyr,loops:closedish.map(s=>s.p),P,col:colOf(P.col,ctx.blk)})}
+      if(!(pm&&/dot$/.test(pm[1])))for(const s of closedish){const fp=flatB(s.p,true);ctx.masks.push({p:fp,ord,cv:convex(fp),bb:bbox(fp),noIsland:!white})}
+    }
+    // nét
+    const sc=rgb(st.stroke),sw=parseFloat(st.strokeWidth)||0;
+    if(sc&&sw>0){
+      const col=colOf(sc,ctx.blk),lw=lwOf(sw*k/u*sScale*0.21);let lt=null,lts=1;
+      const da=(st.strokeDasharray||'none')==='none'?null:nums(st.strokeDasharray);
+      if(da&&da.length&&da.some(v=>v>0)){const arr=da.length%2?da.concat(da):da;const nm='NET_DUT_'+arr.map(v=>String(+v.toFixed(2)).replace('.','p')).join('_');LT[nm]=arr;lt=nm;lts=k}
+      const base={ord,ly:lyr,col,lw,lt,lts};
+      if(sh.circle&&sim){const c=mAp(T,sh.circle[0],sh.circle[1]);ctx.ents.push({...base,t:'circle',c,r:sh.circle[2]*k})}
+      else if(sh.ellipse&&sim){const[cx,cy,rx,ry]=sh.ellipse,c=mAp(T,cx,cy),a=rx>=ry?mAp(T,cx+rx,cy):mAp(T,cx,cy+ry);ctx.ents.push({...base,t:'ellipse',c,ax:[a[0]-c[0],a[1]-c[1]],ratio:Math.min(rx,ry)/Math.max(rx,ry)})}
+      else for(const s of subs){if(s.p.length===2&&!s.c&&!s.p[0][2])ctx.ents.push({...base,t:'line',a:s.p[0],b:s.p[1]});else ctx.ents.push({...base,t:'pl',p:s.p,c:s.c})}
+      // mũi tên ở cuối đường (marker-end)
+      const me=/url\("?#([^")]+)"?\)/.exec(st.markerEnd||'');const mk=me&&document.getElementById(me[1]);
+      if(mk){const last=sh.subs[sh.subs.length-1],fp=flatB(last.p,false);const e=fp[fp.length-1];let j=fp.length-2;while(j>=0&&Math.hypot(fp[j][0]-e[0],fp[j][1]-e[1])<1e-9)j--;
+        if(j>=0){const an=Math.atan2(e[1]-fp[j][1],e[0]-fp[j][0]),vb=nums(mk.getAttribute('viewBox')),mw=A(mk,'markerWidth')||3,s=sw*mw/(vb[2]||mw);
+          const MM=mMul(mMul([1,0,0,1,e[0],e[1]],[Math.cos(an),Math.sin(an),-Math.sin(an),Math.cos(an),0,0]),[s,0,0,s,-A(mk,'refX')*s,-A(mk,'refY')*s]);
+          for(const ch of mk.querySelectorAll('path,line,polyline,polygon,rect,circle'))emitShape(ctx,ch,mMul(M,MM),getComputedStyle(ch),lyr,sScale)}}
+    }
+  }
+  function emitText(ctx,el,M,lyr){
+    const st=getComputedStyle(el),fs=parseFloat(st.fontSize)||16,bold=(parseInt(st.fontWeight)||400)>=600,ar=/arial|sans/i.test(st.fontFamily);
+    const style=(ar?'ARIAL':'TNR')+(bold?'_DAM':''),cap=ar?0.716:0.662,anc=st.textAnchor==='middle'?1:st.textAnchor==='end'?2:0;
+    const col=colOf(rgb(st.fill),ctx.blk),T=mMul(ctx.map,M);
+    const parts=[...el.querySelectorAll('tspan')].filter(t=>t.hasAttribute('x')||t.hasAttribute('y'));
+    const items=parts.length?parts.map(t=>[nums(t.getAttribute('x'))[0]||0,nums(t.getAttribute('y'))[0]||0,t.textContent]):[[nums(el.getAttribute('x'))[0]||0,nums(el.getAttribute('y'))[0]||0,el.textContent]];
+    for(const[x,y,s]of items){const str=s.replace(/\s+/g,' ').trim();if(!str)continue;const p=mAp(T,x,y),q=mAp(T,x+1,y),k=Math.hypot(q[0]-p[0],q[1]-p[1]);
+      ctx.ents.push({t:'text',ord:ORD++,ly:lyr,col,p,h:fs*cap*k,rot:Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI,str,style,anc})}
+  }
+  function walk(ctx,el,base,sScale){
+    for(const ch of el.children){
+      const tg=ch.tagName.toLowerCase();if(/^(defs|pattern|marker|title|desc|style|clippath|mask)$/.test(tg))continue;
+      const st=getComputedStyle(ch);if(st.display==='none'||st.visibility==='hidden')continue;
+      if(tg==='g'||tg==='svg'){
+        const sym=ch.dataset&&ch.dataset.sym;
+        if(sym&&!ctx.blk){const RM=mMul(mInv(mScr(base)),mScr(ch)),T=mMul(ctx.map,RM);
+          if(mSim(T)&&(T[0]*T[3]-T[1]*T[2])<0){
+            const key=sym+'|'+ch.innerHTML.replace(/url\(#[a-z]\d+/g,'url(#');let b=BL[key];
+            const s=Math.hypot(T[0],T[1])/u;
+            if(!b){BLN[sym]=(BLN[sym]||0)+1;b=BL[key]={name:(DXF_BN[sym]||sym.toUpperCase())+(BLN[sym]>1?'_'+BLN[sym]:''),ctx:newCtx([u,0,0,-u,0,0],true)};walk(b.ctx,ch,ch,s);finish(b.ctx)}
+            const ord=ORD++,p=mAp(T,0,0);ctx.ents.push({t:'insert',ord,ly:lyOf(ch),name:b.name,p,s,rot:Math.atan2(T[1],T[0])*180/Math.PI});
+            // vùng trắng của ký hiệu che nét / làm lỗ cho vùng tô bên dưới
+            const mc=newCtx(ctx.map,false),o0=ORD;walk(mc,ch,base,1);ORD=o0;for(const m of mc.masks){m.ord=ord;ctx.masks.push(m)}
+            continue}}
+        walk(ctx,ch,base,sScale);continue}
+      const M=mMul(mInv(mScr(base)),mScr(ch)),lyr=ctx.blk?'0':lyOf(ch);
+      if(tg==='text')emitText(ctx,ch,M,lyr);
+      else emitShape(ctx,ch,M,st,lyr,sScale);
+    }
+  }
+  /* ---- che nét bởi hình trắng phía trên; tạo lỗ cho HATCH ---- */
+  function clipSeg(a,b,poly,eps){ // trả về các đoạn của ab nằm ngoài đa giác lồi
+    const sg=Math.sign(area(poly))||1;let t0=0,t1=1;
+    for(let k=0;k<poly.length;k++){const p=poly[k],q=poly[(k+1)%poly.length];let nx=-(q[1]-p[1])*sg,ny=(q[0]-p[0])*sg;const L=Math.hypot(nx,ny);if(L<1e-12)continue;nx/=L;ny/=L;
+      const f0=nx*(a[0]-p[0])+ny*(a[1]-p[1])-eps,f1=nx*(b[0]-p[0])+ny*(b[1]-p[1])-eps;
+      if(f0<0&&f1<0)return[[a,b]];if(f0<0)t0=Math.max(t0,f0/(f0-f1));else if(f1<0)t1=Math.min(t1,f0/(f0-f1))}
+    if(t0>=t1)return[[a,b]];const P=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],o=[];if(t0>1e-9)o.push([a,P(t0)]);if(t1<1-1e-9)o.push([P(t1),b]);return o}
+  function finish(ctx){
+    const eps=0.05*u,out=[];
+    for(const e of ctx.ents){
+      if((e.t==='line'||(e.t==='pl'&&!e.p.some(q=>q[2])))){
+        const ms=ctx.masks.filter(m=>m.ord>e.ord&&m.cv&&m.p.length>2);if(!ms.length){out.push(e);continue}
+        let segs=[];const pts=e.t==='line'?[e.a,e.b]:e.p.map(q=>[q[0],q[1]]);if(e.t==='pl'&&e.c)pts.push(pts[0]);for(let k=0;k+1<pts.length;k++)segs.push([pts[k],pts[k+1]]);
+        let cut=false;for(const m of ms){const eb=bbox(segs.flat());if(eb[0]>m.bb[2]||eb[2]<m.bb[0]||eb[1]>m.bb[3]||eb[3]<m.bb[1])continue;const ns=[];for(const[a,b]of segs){const r=clipSeg(a,b,m.p,eps);if(r.length!==1||r[0][0]!==a||r[0][1]!==b)cut=true;ns.push(...r)}segs=ns}
+        if(!cut){out.push(e);continue}
+        const runs=[];for(const s of segs){const L=runs[runs.length-1];if(L&&Math.hypot(L[L.length-1][0]-s[0][0],L[L.length-1][1]-s[0][1])<1e-9)L.push(s[1]);else runs.push([s[0],s[1]])}
+        for(const r of runs)if(r.length===2)out.push({...e,t:'line',a:r[0],b:r[1]});else out.push({...e,t:'pl',c:false,p:r.map(q=>[q[0],q[1],0])})
+      }else if(e.t==='hatch'){
+        const outer=flatB(e.loops[0],true),isl=[];
+        for(const m of ctx.masks){if(m.ord<=e.ord||m.noIsland)continue;if(!m.p.every(q=>strictIn(q,outer,eps)))continue;if(isl.some(o=>!(o.bb[0]>m.bb[2]||o.bb[2]<m.bb[0]||o.bb[1]>m.bb[3]||o.bb[3]<m.bb[1])))continue;isl.push(m)}
+        out.push({...e,loops:e.loops.concat(isl.map(m=>m.p.map(q=>[q[0],q[1],0])))})
+      }else out.push(e)}
+    ctx.ents=out.sort((a,b)=>a.ord-b.ord);
+  }
+  /* ---- dựng từng sơ đồ ---- */
+  const GAP=W*u*0.12;let ext=null;
+  list.forEach((d,ix)=>{
+    host.innerHTML=svgWrap(diagSVG(cs,d),'width="1000" height="1414"');const svg=host.firstElementChild;
+    const ox=ix*(W*u+GAP),ctx=newCtx([u,0,0,-u,ox,H*u],false);walk(ctx,svg,svg,1);finish(ctx);roots.push(...ctx.ents);
+    const e=[ox,0,ox+W*u,H*u];ext=ext?[Math.min(ext[0],e[0]),0,Math.max(ext[2],e[2]),e[3]]:e;
+  });
+  host.remove();
+  return{u,ents:roots,blocks:Object.values(BL),ltypes:LT,ext,title:list.map(d=>d.title)};
+}
+function dxfFile(M){
+  let hs=0x100;const H_=()=>(hs++).toString(16).toUpperCase();const o=[];
+  const P=(c,v)=>o.push(String(c).padStart(3),v);
+  const F=v=>{if(!isFinite(v))v=0;let s=(+v).toFixed(6).replace(/\.?0+$/,'');return s==='-0'?'0':s};
+  const esc=s=>{let r='';for(const ch of s.replace(/%%/g,'%%%%%%').replace(/\^/g,'^ ')){const c=ch.codePointAt(0);r+=c<32?' ':c<0x10000?ch:'?'}return r};
+  const raw=t=>{const a=t.split('\n');for(let k=0;k+1<a.length;k+=2)P(a[k].trim(),a[k+1])};
+  const [x0,y0,x1,y1]=M.ext,now=Date.now()/864e5+2440587.5;
+  const gid=()=>'{'+(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16))).toUpperCase()+'}';
+  // HEADER
+  const HV=DXF_HDR.split('~').map(v=>v.split('|')).concat([['$EXTMIN',10,F(x0),20,F(y0),30,0],['$EXTMAX',10,F(x1),20,F(y1),30,0],['$LIMMIN',10,F(x0),20,F(y0)],['$LIMMAX',10,F(x1),20,F(y1)],['$TEXTSTYLE',7,'TNR'],['$TEXTSIZE',40,F(2.5*M.u*0.21*10)],['$MIRRTEXT',70,0],['$LUPREC',70,0],['$PLINEGEN',70,1],['$LWDISPLAY',290,1],
+    ['$TDCREATE',40,F(now)],['$TDUPDATE',40,F(now)],['$HANDSEED',5,'@@HS@@'],['$FINGERPRINTGUID',2,gid()],['$VERSIONGUID',2,gid()]]);
+  P(0,'SECTION');P(2,'HEADER');for(const v of HV){P(9,v[0]);for(let k=1;k<v.length;k+=2)P(v[k],v[k+1])}P(0,'ENDSEC');
+  // CLASSES
+  P(0,'SECTION');P(2,'CLASSES');
+  for(const[a,b,c,f]of[['ACDBDICTIONARYWDFLT','AcDbDictionaryWithDefault','ObjectDBX Classes',0],['SUN','AcDbSun','SCENEOE',1153],['VISUALSTYLE','AcDbVisualStyle','ObjectDBX Classes',4095],['MATERIAL','AcDbMaterial','ObjectDBX Classes',1153],['SCALE','AcDbScale','ObjectDBX Classes',1153],['TABLESTYLE','AcDbTableStyle','ObjectDBX Classes',4095],['MLEADERSTYLE','AcDbMLeaderStyle','ACDB_MLEADERSTYLE_CLASS',4095],['DICTIONARYVAR','AcDbDictionaryVar','ObjectDBX Classes',0],['CELLSTYLEMAP','AcDbCellStyleMap','ObjectDBX Classes',1152],['MENTALRAYRENDERSETTINGS','AcDbMentalRayRenderSettings','SCENEOE',1024],['ACDBDETAILVIEWSTYLE','AcDbDetailViewStyle','ObjectDBX Classes',1025],['ACDBSECTIONVIEWSTYLE','AcDbSectionViewStyle','ObjectDBX Classes',1025],['RASTERVARIABLES','AcDbRasterVariables','ISM',0],['ACDBPLACEHOLDER','AcDbPlaceHolder','ObjectDBX Classes',0],['LAYOUT','AcDbLayout','ObjectDBX Classes',0]]){P(0,'CLASS');P(1,a);P(2,b);P(3,c);P(90,f);P(91,0);P(280,0);P(281,0)}
+  P(0,'ENDSEC');
+  // TABLES
+  P(0,'SECTION');P(2,'TABLES');
+  const TAB=(name,h,n)=>{P(0,'TABLE');P(2,name);P(5,h);P(330,0);P(100,'AcDbSymbolTable');P(70,n)};
+  const REC=(type,h,own,sub)=>{P(0,type);P(5,h);P(330,own);P(100,'AcDbSymbolTableRecord');P(100,sub)};
+  TAB('VPORT','8',1);REC('VPORT','23','8','AcDbViewportTableRecord');P(2,'*Active');P(70,0);P(10,0);P(20,0);P(11,1);P(21,1);P(12,F((x0+x1)/2));P(22,F((y0+y1)/2));P(13,0);P(23,0);P(14,10);P(24,10);P(15,10);P(25,10);P(16,0);P(26,0);P(36,1);P(17,0);P(27,0);P(37,0);
+  P(40,F((y1-y0)*1.08));P(41,F(Math.max(1.4,(x1-x0)/(y1-y0)*1.02)));P(42,50);P(43,0);P(44,0);P(50,0);P(51,0);P(71,0);P(72,1000);P(73,1);P(74,3);P(75,0);P(76,0);P(77,0);P(78,0);P(281,0);P(65,0);P(146,0);P(0,'ENDTAB');
+  const LTs=Object.entries(M.ltypes);TAB('LTYPE','2',3+LTs.length);
+  for(const[nm,h]of[['ByBlock','24'],['ByLayer','25'],['Continuous','26']]){REC('LTYPE',h,'2','AcDbLinetypeTableRecord');P(2,nm);P(70,0);P(3,nm==='Continuous'?'Solid line':'');P(72,65);P(73,0);P(40,0)}
+  for(const[nm,arr]of LTs){REC('LTYPE',H_(),'2','AcDbLinetypeTableRecord');P(2,nm);P(70,0);P(3,'Net dut '+arr.join(' '));P(72,65);P(73,arr.length);P(40,F(arr.reduce((a,b)=>a+b,0)));arr.forEach((v,k)=>{P(49,F(k%2?-v:v));P(74,0)})}
+  P(0,'ENDTAB');
+  TAB('LAYER','1',2+DXF_LAYERS.length);
+  for(const[nm,c,h]of[['0',7,'27'],['Defpoints',7,'28'],...DXF_LAYERS]){REC('LAYER',h||H_(),'1','AcDbLayerTableRecord');P(2,nm);P(70,0);P(62,c);P(6,'Continuous');if(nm==='Defpoints')P(290,0);P(370,-3);P(390,'13');P(347,'21')}
+  P(0,'ENDTAB');
+  const STY=[['Standard','txt','29'],['TNR','times.ttf'],['TNR_DAM','timesbd.ttf'],['ARIAL','arial.ttf'],['ARIAL_DAM','arialbd.ttf']];
+  TAB('STYLE','5',STY.length);for(const[nm,f,h]of STY){REC('STYLE',h||H_(),'5','AcDbTextStyleTableRecord');P(2,nm);P(70,0);P(40,0);P(41,1);P(50,0);P(71,0);P(42,2.5);P(3,f);P(4,'')}P(0,'ENDTAB');
+  TAB('VIEW','7',0);P(0,'ENDTAB');TAB('UCS','6',0);P(0,'ENDTAB');
+  TAB('APPID','3',1);REC('APPID','2A','3','AcDbRegAppTableRecord');P(2,'ACAD');P(70,0);P(0,'ENDTAB');
+  P(0,'TABLE');P(2,'DIMSTYLE');P(5,'4');P(330,0);P(100,'AcDbSymbolTable');P(70,1);P(100,'AcDbDimStyleTable');
+  raw(`0\nDIMSTYLE\n105\n2B\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbDimStyleTableRecord\n2\nStandard\n70\n0\n40\n1.0\n41\n2.5\n42\n0.625\n43\n3.75\n44\n1.25\n45\n0.0\n46\n0.0\n47\n0.0\n48\n0.0\n49\n2.5\n140\n2.5\n141\n2.5\n142\n0.0\n143\n0.03937007874\n144\n1.0\n145\n0.0\n146\n1.0\n147\n0.625\n148\n0.0\n69\n0\n70\n0\n71\n0\n72\n0\n73\n0\n74\n0\n75\n0\n76\n0\n77\n1\n78\n8\n79\n3\n170\n0\n171\n3\n172\n1\n173\n0\n174\n0\n175\n0\n176\n0\n177\n0\n178\n0\n179\n2\n271\n2\n272\n2\n273\n2\n274\n3\n275\n0\n276\n0\n277\n2\n278\n44\n279\n0\n280\n0\n281\n0\n282\n0\n283\n0\n284\n8\n285\n0\n286\n0\n288\n0\n289\n3\n290\n0\n371\n-2\n372\n-2`);
+  P(0,'ENDTAB');
+  for(const b of M.blocks){b.rec=H_();b.hb=H_();b.he=H_()}
+  TAB('BLOCK_RECORD','9',2+M.blocks.length);
+  REC('BLOCK_RECORD','17','9','AcDbBlockTableRecord');P(2,'*Model_Space');P(340,'1A');P(70,0);P(280,1);P(281,0);
+  REC('BLOCK_RECORD','1B','9','AcDbBlockTableRecord');P(2,'*Paper_Space');P(340,'1E');P(70,0);P(280,1);P(281,0);
+  for(const b of M.blocks){REC('BLOCK_RECORD',b.rec,'9','AcDbBlockTableRecord');P(2,b.name);P(340,'0');P(70,0);P(280,1);P(281,0)}
+  P(0,'ENDTAB');P(0,'ENDSEC');
+  // ENTITIES
+  const ENT=(e,own)=>{
+    const head=(type)=>{P(0,type);P(5,H_());P(330,own);P(100,'AcDbEntity');P(8,e.ly||'0');if(e.lt)P(6,e.lt);if(e.col&&e.col.aci!==256)P(62,e.col.aci);if(e.lw!=null)P(370,e.lw);if(e.lt&&e.lts!==1)P(48,F(e.lts));if(e.col&&e.col.tc!=null)P(420,e.col.tc)};
+    if(e.t==='line'){head('LINE');P(100,'AcDbLine');P(10,F(e.a[0]));P(20,F(e.a[1]));P(30,0);P(11,F(e.b[0]));P(21,F(e.b[1]));P(31,0)}
+    else if(e.t==='pl'){head('LWPOLYLINE');P(100,'AcDbPolyline');P(90,e.p.length);P(70,(e.c?1:0)|(e.lt?128:0));P(43,0);for(const q of e.p){P(10,F(q[0]));P(20,F(q[1]));if(q[2])P(42,F(q[2]))}}
+    else if(e.t==='circle'){head('CIRCLE');P(100,'AcDbCircle');P(10,F(e.c[0]));P(20,F(e.c[1]));P(30,0);P(40,F(e.r))}
+    else if(e.t==='ellipse'){head('ELLIPSE');P(100,'AcDbEllipse');P(10,F(e.c[0]));P(20,F(e.c[1]));P(30,0);P(11,F(e.ax[0]));P(21,F(e.ax[1]));P(31,0);P(210,0);P(220,0);P(230,1);P(40,F(e.ratio));P(41,0);P(42,F(2*Math.PI))}
+    else if(e.t==='text'){head('TEXT');P(100,'AcDbText');P(10,F(e.p[0]));P(20,F(e.p[1]));P(30,0);P(40,F(e.h));P(1,esc(e.str));if(Math.abs(e.rot)>1e-6)P(50,F((e.rot%360+360)%360));P(7,e.style);if(e.anc){P(72,e.anc);P(11,F(e.p[0]));P(21,F(e.p[1]));P(31,0)}P(100,'AcDbText')}
+    else if(e.t==='insert'){head('INSERT');P(100,'AcDbBlockReference');P(2,e.name);P(10,F(e.p[0]));P(20,F(e.p[1]));P(30,0);P(41,F(e.s));P(42,F(e.s));P(43,F(e.s));if(Math.abs(e.rot)>1e-6)P(50,F((e.rot%360+360)%360))}
+    else if(e.t==='hatch'){const Pt=e.P;head('HATCH');P(100,'AcDbHatch');P(10,0);P(20,0);P(30,0);P(210,0);P(220,0);P(230,1);P(2,Pt.solid?'SOLID':Pt.name);P(70,Pt.solid?1:0);P(71,0);P(91,e.loops.length);
+      e.loops.forEach((lp,k)=>{const hb=lp.some(q=>q[2]);P(92,k?2:3);P(72,hb?1:0);P(73,1);P(93,lp.length);for(const q of lp){P(10,F(q[0]));P(20,F(q[1]));if(hb)P(42,F(q[2]||0))}P(97,0)});
+      P(75,0);P(76,Pt.solid?1:Pt.type);
+      if(!Pt.solid){P(52,F(Pt.ang||0));P(41,F(Pt.scale));P(77,0);P(78,Pt.lines.length);for(const l of Pt.lines){P(53,F(l.ang));P(43,F(l.base[0]));P(44,F(l.base[1]));P(45,F(l.off[0]));P(46,F(l.off[1]));P(79,l.dash?l.dash.length:0);for(const v of l.dash||[])P(49,F(v))}}
+      P(98,0)}
+  };
+  P(0,'SECTION');P(2,'BLOCKS');
+  const BLK=(name,hb,he,rec,ents)=>{P(0,'BLOCK');P(5,hb);P(330,rec);P(100,'AcDbEntity');P(8,'0');P(100,'AcDbBlockBegin');P(2,name);P(70,0);P(10,0);P(20,0);P(30,0);P(3,name);P(1,'');for(const e of ents)ENT(e,rec);P(0,'ENDBLK');P(5,he);P(330,rec);P(100,'AcDbEntity');P(8,'0');P(100,'AcDbBlockEnd')};
+  BLK('*Model_Space','18','19','17',[]);BLK('*Paper_Space','1C','1D','1B',[]);
+  for(const b of M.blocks)BLK(b.name,b.hb,b.he,b.rec,b.ctx.ents);
+  P(0,'ENDSEC');
+  P(0,'SECTION');P(2,'ENTITIES');for(const e of M.ents)ENT(e,'17');P(0,'ENDSEC');
+  // OBJECTS (từ điển gốc, layout, kiểu đường đa tuyến… – bắt buộc với DXF R2000 trở lên)
+  P(0,'SECTION');P(2,'OBJECTS');
+  raw(`0\nDICTIONARY\n5\nA\n330\n0\n100\nAcDbDictionary\n281\n1\n3\nACAD_COLOR\n350\nB\n3\nACAD_GROUP\n350\nC\n3\nACAD_LAYOUT\n350\nD\n3\nACAD_MATERIAL\n350\nE\n3\nACAD_MLEADERSTYLE\n350\nF\n3\nACAD_MLINESTYLE\n350\n10\n3\nACAD_PLOTSETTINGS\n350\n11\n3\nACAD_PLOTSTYLENAME\n350\n12\n3\nACAD_SCALELIST\n350\n14\n3\nACAD_TABLESTYLE\n350\n15\n3\nACAD_VISUALSTYLE\n350\n16
+0\nDICTIONARY\n5\nB\n330\nA\n100\nAcDbDictionary\n281\n1
+0\nDICTIONARY\n5\nC\n330\nA\n100\nAcDbDictionary\n281\n1
+0\nDICTIONARY\n5\nD\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nModel\n350\n1A\n3\nLayout1\n350\n1E
+0\nDICTIONARY\n5\nE\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nByBlock\n350\n1F\n3\nByLayer\n350\n20\n3\nGlobal\n350\n21
+0\nDICTIONARY\n5\nF\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nStandard\n350\n2C
+0\nDICTIONARY\n5\n10\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nStandard\n350\n22
+0\nDICTIONARY\n5\n11\n330\nA\n100\nAcDbDictionary\n281\n1
+0\nACDBDICTIONARYWDFLT\n5\n12\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nNormal\n350\n13\n100\nAcDbDictionaryWithDefault\n340\n13
+0\nACDBPLACEHOLDER\n5\n13\n330\n12
+0\nDICTIONARY\n5\n14\n330\nA\n100\nAcDbDictionary\n281\n1
+0\nDICTIONARY\n5\n15\n330\nA\n100\nAcDbDictionary\n281\n1
+0\nDICTIONARY\n5\n16\n330\nA\n100\nAcDbDictionary\n281\n1`);
+  const LAYOUT=(h,name,f,ord,rec)=>raw(`0\nLAYOUT\n5\n${h}\n330\nD\n100\nAcDbPlotSettings\n1\n\n4\nA3\n6\n\n40\n7.5\n41\n20.0\n42\n7.5\n43\n20.0\n44\n420.0\n45\n297.0\n46\n0.0\n47\n0.0\n48\n0.0\n49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n70\n${f}\n72\n1\n73\n0\n74\n5\n7\n\n75\n16\n76\n0\n77\n2\n78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n1\n${name}\n70\n1\n71\n${ord}\n10\n0.0\n20\n0.0\n11\n420.0\n21\n297.0\n12\n0.0\n22\n0.0\n32\n0.0\n14\n1e+20\n24\n1e+20\n34\n1e+20\n15\n-1e+20\n25\n-1e+20\n35\n-1e+20\n146\n0.0\n13\n0.0\n23\n0.0\n33\n0.0\n16\n1.0\n26\n0.0\n36\n0.0\n17\n0.0\n27\n1.0\n37\n0.0\n76\n1\n330\n${rec}`);
+  LAYOUT('1A','Model',1024,0,'17');LAYOUT('1E','Layout1',0,1,'1B');
+  const MAT=(h,n)=>raw(`0\nMATERIAL\n5\n${h}\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n1\n${n}\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63`);
+  MAT('1F','ByBlock');MAT('20','ByLayer');MAT('21','Global');
+  raw(`0\nMLINESTYLE\n5\n22\n102\n{ACAD_REACTORS\n330\n10\n102\n}\n330\n10\n100\nAcDbMlineStyle\n2\nStandard\n70\n0\n3\n\n62\n256\n51\n90.0\n52\n90.0\n71\n2\n49\n0.5\n62\n256\n6\nBYLAYER\n49\n-0.5\n62\n256\n6\nBYLAYER`);
+  raw(`0\nMLEADERSTYLE\n5\n2C\n102\n{ACAD_REACTORS\n330\nF\n102\n}\n330\nF\n100\nAcDbMLeaderStyle\n179\n2\n170\n2\n171\n1\n172\n0\n90\n2\n40\n0.0\n41\n0.0\n173\n1\n91\n-1056964608\n92\n-2\n290\n1\n42\n2.0\n291\n1\n43\n8.0\n3\nStandard\n44\n4.0\n300\n\n342\n29\n174\n1\n175\n1\n176\n0\n178\n1\n93\n-1056964608\n45\n4.0\n292\n0\n297\n0\n46\n4.0\n94\n-1056964608\n47\n1.0\n49\n1.0\n140\n1.0\n294\n1\n141\n0.0\n177\n0\n142\n1.0\n295\n0\n296\n0\n143\n3.75\n271\n0\n272\n9\n273\n9`);
+  P(0,'ENDSEC');P(0,'EOF');
+  const hsIdx=o.indexOf('@@HS@@');o[hsIdx]=hs.toString(16).toUpperCase();
+  return o.join('\r\n')+'\r\n';
+}
+function dxfBlob(cs,list){return new Blob([dxfFile(dxfDiagrams(cs,list))],{type:'application/dxf'})}
+const slug=s=>(s||'co_so').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+function dxfSave(list,name){
+  if(!cur||!list.length)return toast('Chưa có sơ đồ để xuất');
+  try{dl(dxfBlob(cur,list),name);toast('Đã tải file AutoCAD (.dxf) – '+list.length+' sơ đồ')}catch(err){console.error(err);toast('Không tạo được file AutoCAD: '+err.message)}
+}
 
 /* ================= DANH SÁCH CƠ SỞ ================= */
 let ALL=[],cur=null,tab='info',editDoc=false,saveT=null,bundle='hs';
@@ -606,12 +902,13 @@ let dSel=0,sel=null,drag=null;
 const PAL={b:['phong','thang','ke','chu','tu_dien','gas','cua','xemay'],p:['bc','bco2','nguoi','tn','exit','den','nq','chu'],h:['vc','xp','kvc','ptr','tc','binh','nguoi','tn','bc','chu']};
 function renderDraw(){
   ensureObj(cur);const DL=diagList(cur);if(dSel>=DL.length)dSel=0;const d=DL[dSel],lay=layerOf(d);const pal=PAL[lay[0]];
-  $('#pDraw').innerHTML=`<div class="card"><h3>Vẽ sơ đồ <span class="tools"><select id="dlSel" style="width:auto;max-width:460px">${DL.map((x,i)=>`<option value="${i}" ${i===dSel?'selected':''}>${i+1}. ${x.title.replace('SƠ ĐỒ ','')}</option>`).join('')}</select><button class="sm" id="bResetD">↺ Vẽ lại mặc định</button></span></h3>
+  $('#pDraw').innerHTML=`<div class="card"><h3>Vẽ sơ đồ <span class="tools"><select id="dlSel" style="width:auto;max-width:460px">${DL.map((x,i)=>`<option value="${i}" ${i===dSel?'selected':''}>${i+1}. ${x.title.replace('SƠ ĐỒ ','')}</option>`).join('')}</select><button class="sm" id="bResetD">↺ Vẽ lại mặc định</button><button class="sm" id="bDxf1" title="Tải sơ đồ đang vẽ thành file AutoCAD">📐 Tải sơ đồ này (AutoCAD .dxf)</button></span></h3>
   <p class="hint">${d.mode==='tt'?'<b>Mặt bằng tổng thể</b>: vẽ phòng, cầu thang, quầy, kệ hàng… Phần này dùng chung cho mọi sơ đồ của tầng.':d.mode==='tn'?'<b>Phương tiện &amp; thoát nạn</b>: đặt bình chữa cháy, lực lượng, hướng thoát nạn… Các ký hiệu này hiện ở sơ đồ thoát nạn và sơ đồ tình huống của tầng.':'<b>Tình huống cháy</b>: kéo "khu vực đám cháy" đến vị trí cháy. Đường tấn công (nét đứt) tự vẽ từ các bình chữa cháy đến đám cháy.'} Bấm ký hiệu bên trái để thêm, kéo thả để di chuyển, chọn để xoay / đổi kích thước / ghi chữ / xóa.</p>
   <div class="edwrap"><div class="palette"><b>THÊM KÝ HIỆU</b>${pal.map(t=>`<button data-addic="${t}">${symMini(t)}${SYM[t].n}</button>`).join('')}</div>
   <div class="canvas"><div class="selbar" id="selbar"></div><svg id="edSvg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"></svg></div></div></div>`;
   drawEd();
   $('#dlSel').onchange=e=>{dSel=+e.target.value;sel=null;renderDraw()};
+  $('#bDxf1').onclick=()=>dxfSave([d],`So_do_${dSel+1}_${slug(cur.ten)}.dxf`);
   $('#bResetD').onclick=()=>{if(!confirm('Xóa các ký hiệu của lớp này (tầng đang chọn) và vẽ lại mặc định?'))return;const def=defObj(cur).filter(o=>o.f===d.f&&o.L===lay);cur.obj=cur.obj.filter(o=>!(o.f===d.f&&o.L===lay)).concat(def);sel=null;save();renderDraw()};
   const svg=$('#edSvg');
   svg.onpointerdown=e=>{const gi=e.target.closest('[data-i]');if(!gi){sel=null;drawEd();return}
@@ -1380,6 +1677,7 @@ $('#bWord').onclick=async()=>{
     toast('Đã tải file Word (.docx)');
   }catch(e){console.error(e);toast('Lỗi tạo file Word: '+e.message)}finally{btn.disabled=false}
 };
+$('#bDxf').onclick=()=>{if(!cur)return;dxfSave(diagList(cur).filter(d=>docOn[d.k]!==false),`So_do_PCCC_${slug(cur.ten)}.dxf`)};
 function dl(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 
 /* ================= SAO LƯU ================= */
