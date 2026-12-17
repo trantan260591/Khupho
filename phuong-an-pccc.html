@@ -99,6 +99,14 @@ table.ed td{padding:2px}
 .cover .foot{margin-top:auto;padding-top:10px;text-align:center;font-weight:bold}
 .page.diagram{width:297mm;min-height:210mm;padding:16mm 17mm 14mm 17mm}
 .page.cv{padding:16mm 16mm 16mm 29mm}
+/* trang khổ ngang thường (Sổ theo dõi phương tiện): lề trên rộng vì khi đóng tập dọc, mép trên của trang ngang nằm ở gáy */
+.page.land{width:297mm;min-height:210mm;padding:22mm 15mm 15mm 22mm}
+.page.land.cv .cover{height:173mm;min-height:0;padding:10mm 16mm;overflow:hidden}
+.sopt .qh{text-align:center;font-size:13pt;line-height:1.35}.sopt .qh .ul{width:26%}
+.sopt .title{font-size:20pt;margin:24px 0 20px}.sopt .ttin{font-size:14pt;line-height:1.9}.sopt .ttin p{margin:0}
+.page .soh{font-size:12.5pt;font-weight:bold;text-align:center;margin:0 0 8px;line-height:1.35;text-wrap:balance}
+.page table.t.so{table-layout:fixed;width:100%}.page table.t.so th{font-size:12pt;line-height:1.25;padding:3px 4px}
+.page table.t.so td{height:22mm;font-size:11.5pt;line-height:1.25;padding:2px 4px;vertical-align:middle}.page table.t.so td.ql{vertical-align:bottom;text-align:center}
 .page.fit{line-height:1.32}.page.fit p{margin-bottom:3px}.page.fit table.t td,.page.fit table.t th{padding-top:2px;padding-bottom:2px}.page.fit .sig .blank{height:62px}
 .page.fit2{line-height:1.25}.page.fit2 p{margin-bottom:2px}.page.fit2 table.t td,.page.fit2 table.t th{padding-top:1px;padding-bottom:1px}.page.fit2 .sig .blank{height:56px}.page.fit2 h2{margin-top:6px}
 .page.cv .cover{height:263mm;min-height:0;padding:9mm;overflow:hidden}
@@ -116,6 +124,8 @@ table.ed td{padding:2px}
 @page{size:A4;margin:20mm 15mm 20mm 30mm}
 @page diag{size:A4 landscape;margin:16mm 17mm 14mm 17mm}
 @page cv{size:A4;margin:16mm 16mm 16mm 29mm}
+@page land{size:A4 landscape;margin:22mm 15mm 15mm 22mm}
+@page landcv{size:A4 landscape;margin:22mm 15mm 15mm 22mm}
 @media print{
   body{background:#fff}
   .noprint{display:none!important}
@@ -127,6 +137,8 @@ table.ed td{padding:2px}
   .page.diagram{page:diag;padding:0;width:auto;min-height:0;break-inside:avoid;overflow:hidden}
   .page.cv{page:cv;padding:0}
   .page.cv .cover{height:263mm}
+  .page.land{page:land;padding:0;width:auto;min-height:0;break-inside:avoid;overflow:hidden}
+  .page.cv.land{page:landcv}.page.cv.land .cover{height:171mm}
   .cover .photoph{display:none}
   .page table.t tr{break-inside:avoid}
   .page thead{display:table-header-group}
@@ -239,6 +251,9 @@ const LOAI={
  'Văn phòng công ty':{nn:'Hoạt động văn phòng',kd:'văn phòng làm việc',chat:'bàn ghế, tủ hồ sơ, giấy tờ, máy vi tính, thiết bị văn phòng',vp:1},
  'Khác':{nn:'',kd:'kinh doanh',chat:'hàng hóa, vật dụng, trang thiết bị phục vụ kinh doanh và sinh hoạt (gỗ, giấy, vải, nhựa...)'}
 };
+/* tiêu đề phần trong Sổ theo dõi phương tiện (theo sổ thực tế cơ sở đang dùng) */
+const SOPT_A='BÌNH CHỮA CHÁY CÁC LOẠI, THIẾT BỊ BÁO CHÁY ĐỘC LẬP, THIẾT BỊ THUỘC HỆ THỐNG BÁO CHÁY, THIẾT BỊ THUỘC HỆ THỐNG LOA THÔNG BÁO VÀ HƯỚNG DẪN THOÁT NẠN, THIẾT BỊ THUỘC HỆ THỐNG CHỮA CHÁY, ĐÈN CHIẾU SÁNG SỰ CỐ, CHỈ DẪN THOÁT NẠN';
+const SOPT_B='PHƯƠNG TIỆN CỨU NẠN, CỨU HỘ VÀ CÁC PHƯƠNG TIỆN KHÁC';
 const PT_MAU=[['Bình bột chữa cháy xách tay loại 8kg','Bình','01'],['Bình khí CO2 chữa cháy xách tay loại 3kg','Bình','03'],['Đèn chiếu sáng sự cố','Cái','01'],['Đèn chỉ dẫn thoát nạn','Cái','01'],['Bảng chỉ dẫn PCCC','Cái','01'],['Búa tạ','Cái','01'],['Mặt nạ phòng độc','Cái','03'],['Nội quy, tiêu lệnh PCCC','Cái','01'],['Xà beng','Cái','01'],['Cáng cứu thương','Cái','01'],['Túi cứu thương','Cái','01'],['Kìm cắt cộng lực','Cái','01']];
 /* Căn cứ ban hành văn bản của cơ sở: chỉ các văn bản quy định trực tiếp trách nhiệm PCCC của cơ sở.
    (Luật Tổ chức Chính phủ, Luật CAND, NĐ 02/2025 là căn cứ thẩm quyền của cơ quan nhà nước – cơ sở không viện dẫn.) */
@@ -276,7 +291,7 @@ function blankCS(){return{
  dtKD:'',hangHoa:'de',nhaO:true,soNguoiLV:'',toChuc:'auto',tgHD:'',
  tt:{ngay:'',gio:'',th:'1',soNguoi:'',chiHuy:'',ketQua:'',tonTai:''},kt:{ngay:'',ketQua:'bảo đảm'},
  cnch:{gio:'10 giờ 30 phút ngày X/Y/Z',viTri:'',soNguoi:'02',tang:1},
- cd:{diaDanh:'',ngay:'',canCu:CANCU,mauSo:'PC06',noiNhan:'',kh:'',soHS:'',soLL:'',soNQ:''},
+ cd:{nguoiQLPT:'',soToPT:'',ghiPT:'co',diaDanh:'',ngay:'',canCu:CANCU,mauSo:'PC06',noiNhan:'',kh:'',soHS:'',soLL:'',soNQ:''},
  anh:{matTien:null,banDo:null,khac:[]},
  obj:null,objV:2,khoSD:'A4',tyLe:'',ovr:{}
 }}
@@ -973,7 +988,7 @@ const FORM=[
  {t:'4. Vị trí, giao thông',f:[F('huong','Mặt tiền nhìn về hướng',{sel:SEL_HUONG}),F('duong','Tên đường trước cơ sở'),F('rongDuong','Đường rộng (m)'),F('duongChinh','Các tuyến đường chính xung quanh',{ph:'Phan Văn Trị, Nguyễn Oanh, Lê Đức Thọ'}),F('giap.Dong','Phía Đông giáp'),F('giap.Tay','Phía Tây giáp'),F('giap.Nam','Phía Nam giáp'),F('giap.Bac','Phía Bắc giáp'),F('donViCC','Đội PCCC & CNCH khu vực',{ph:'Đội PCCC & CNCH CA TP Hồ Chí Minh khu vực 15'}),F('kcDoiCC','Cách Đội PCCC (km)'),F('kcCongAn','Cách Công an phường (km)'),F('huongCongAn','Cơ sở nằm về hướng ... của Công an phường',{sel:[['','—'],['Bắc','Bắc'],['Nam','Nam'],['Đông','Đông'],['Tây','Tây'],['Đông Bắc','Đông Bắc'],['Đông Nam','Đông Nam'],['Tây Bắc','Tây Bắc'],['Tây Nam','Tây Nam']]}),F('giaoThong','Giao thông phục vụ chữa cháy (PC01 mục 3)',{ta:1,w:1,ph:'Đường rộng 8m, xe chữa cháy tiếp cận được trước cơ sở...'})]},
  {t:'5. Nguồn nước chữa cháy',tb:'nuoc',f:[F('nuocBe','Bồn, bể / hệ thống cấp nước',{ta:1,w:1}),F('aoHo','Ao, hồ, sông, suối')]},
  {t:'6. Đội PCCC & CNCH cơ sở (dòng đầu là Đội trưởng)',tb:'doi',f:[F('trongGio','Lực lượng huy động trong giờ (người)'),F('ngoaiGio','Ngoài giờ (người)')]},
- {t:'7. Phương tiện chữa cháy, cứu nạn, cứu hộ',tb:'pt',f:[F('coGioiCC','Phương tiện chữa cháy cơ giới (PC01 5.3)')]},
+ {t:'7. Phương tiện chữa cháy, cứu nạn, cứu hộ',tb:'pt',f:[F('coGioiCC','Phương tiện chữa cháy cơ giới (PC01 5.3)'),F('cd.nguoiQLPT','Người được phân công quản lý phương tiện (ghi ở Sổ theo dõi)',{ph:'Để trống = người đầu danh sách Đội / người đứng đầu'}),F('cd.ghiPT','Sổ theo dõi: ghi sẵn lần kiểm tra đầu tiên',{sel:[['co','Có – ngày lập sổ là ngày ký hồ sơ (mục 13)'],['khong','Không – để trống, ghi tay']]}),F('cd.soToPT','Sổ theo dõi: số trang trống in thêm',{ph:'4'})]},
  {t:'8. Số điện thoại cơ quan liên quan',tb:'dt',hint:'{PX} = tên phường, {DV} = tên Đội PCCC khu vực (tự thay khi in).'},
  {t:'9. Lưu ý an toàn khi chữa cháy (mục III.2)',f:[F('luuY.kyNuoc','Chất, hàng hóa kỵ nước'),F('luuY.khoiDoc','Khu vực dễ sinh khói khí độc',{ta:1,w:1}),F('luuY.khoTiepCan','Khu vực khó tiếp cận khi cứu nạn'),F('luuY.no','Khu vực nguy hiểm nổ',{ta:1,w:1})]},
  {t:'10. Giả định tình huống cháy',th:1},
@@ -1169,7 +1184,7 @@ function renderDoc(){
   $('#docOpts').innerHTML=parts.map(([k,n])=>`<label><input type="checkbox" data-part="${k}" ${isOn(k)?'checked':''}>${n}</label>`).join('')+`<span style="margin-left:auto"><button class="sm" data-all="1">Chọn hết</button> <button class="sm" data-all="0">Bỏ hết</button></span>`;
   $('#doc').innerHTML=bundle==='hs'?buildHS(cur):bundle==='pa'?buildPA(cur):bundle==='sd'?buildSD(cur):buildAll(cur);
   prepPrint();
-  $('#pgnum').textContent=bundle==='all'&&wanted('allNum')?'@page{@top-center{content:counter(page);font:13pt "Times New Roman"}}@page:first{@top-center{content:none}}@page diag{@top-center{content:none}}@page cv{@top-center{content:none}}':'';
+  $('#pgnum').textContent=bundle==='all'&&wanted('allNum')?'@page{@top-center{content:counter(page);font:13pt "Times New Roman"}}@page:first{@top-center{content:none}}@page diag{@top-center{content:none}}@page cv{@top-center{content:none}}@page landcv{@top-center{content:none}}':'';
   {const m=diagM(cur);$('#pgdiag').textContent=`@page diag{${diagPg(cur)}}@media print{.page.diagram svg{max-height:${m.ph-m.t-m.b-2}mm;width:auto;max-width:100%;margin:0 auto}}`;}
   $('#allHint').hidden=bundle!=='all';
   fitPages();if(bundle==='all')numberAll();
@@ -1404,11 +1419,38 @@ function buildHS0(cs){
   if(isOn('bcDinhKy')){const nb=(cs.pt||[]).filter(r=>/binh/.test(norm(r.ten))).reduce((a,r)=>a+num(r.sl),0);
     o+=page(`${hdr(cs,'BC')}<h2>BÁO CÁO ĐỊNH KỲ</h2><p class="sub">VỀ CÔNG TÁC PHÒNG CHÁY, CHỮA CHÁY CƠ SỞ</p>${kinhGui(cs)}${OV('bc_nd',`<p>Qua công tác theo dõi, thực hiện về công tác phòng cháy chữa cháy <b>${T}</b> báo cáo cụ thể như sau:</p><p><b>1. Về tình hình cháy, nổ:</b> Số vụ cháy nổ xảy ra: 00 vụ.</p><p><b>2. Hồ sơ quản lý PCCC và công tác kiểm tra định kỳ:</b> <b>${T}</b> đã thực hiện đầy đủ theo quy định an toàn PCCC:</p><p>- Có hồ sơ theo dõi, quản lý hoạt động phòng cháy và chữa cháy theo Nghị định số 105/2025/NĐ-CP ngày 15 tháng 05 năm 2025 của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ được lưu giữ tại cơ sở, có phương án chữa cháy, đã thành lập lực lượng PCCC tại chỗ gồm ${two(nDoi(cs))} người. Có duy trì chế độ tự kiểm tra định kỳ 03 tháng 01 lần theo đúng quy định.</p><p>- Tổ chức tuyên truyền cho nhân viên trong cơ sở về công tác PCCC nhằm nâng cao ý thức, tinh thần trách nhiệm trong việc thực hiện nhiệm vụ phòng cháy, chữa cháy.</p><p>- Chủ cơ sở có chủ động tăng cường việc kiểm tra, giám sát công tác PCCC tại cơ sở.</p><p>- Phương tiện chữa cháy tại chỗ: Có trang bị ${two(nb)} bình chữa cháy xách tay các loại${(cs.pt||[]).filter(r=>!/binh/.test(norm(r.ten))&&has(r.sl)&&has(r.ten)).slice(0,4).map(r=>', '+esc(n2(r.sl))+' '+esc(r.ten.toLowerCase())).join('')}... và các trang thiết bị cứu hộ, cứu nạn khác được bố trí nơi dễ thấy, dễ lấy và được bảo quản, bảo dưỡng định kỳ.</p><p>- Hệ thống điện và dây dẫn điện dẫn đến các thiết bị tiêu thụ điện được đi trong ống bảo vệ. Có lắp thiết bị đóng, ngắt điện tự động (aptomat) cho từng khu vực. Các thiết bị tiêu thụ điện hoạt động bình thường.</p>`)}${ky(cs,{sub:'(Ký và ghi rõ họ, tên)'})}`);}
   const so=(k,title,sub,cols,n=18)=>{if(isOn(k))o+=page(`${hdr(cs,false)}<h2>${title}</h2><p class="sub">${sub}</p><table class="t"><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${blankRows(n,cols.length)}</table>${ky(cs,{sub:'(Ký và ghi rõ họ, tên)'})}`)};
-  if(isOn('soPT')){const P=(cs.pt||[]).filter(r=>has(r.ten));
-    o+=page(`${hdr(cs,false)}<h2>SỔ THEO DÕI</h2><p class="sub">PHƯƠNG TIỆN PHÒNG CHÁY, CHỮA CHÁY, CỨU NẠN, CỨU HỘ</p>
-    <p><b>I. DANH MỤC PHƯƠNG TIỆN ĐƯỢC TRANG BỊ</b></p><table class="t"><tr><th style="width:36px">STT</th><th>Tên phương tiện</th><th>Đơn vị tính</th><th>Số lượng</th><th>Ký mã hiệu / số seri</th><th>Vị trí bố trí</th><th>Ngày trang bị</th><th>Hạn kiểm định / nạp lại</th></tr>${P.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.dvt)}</td><td class="c">${esc(n2(r.sl))}</td><td>${esc(r.kyHieu)}</td><td>${esc(r.viTri)}</td><td></td><td></td></tr>`).join('')}${blankRows(2,8)}</table>
-    <p><b>II. THEO DÕI KIỂM TRA, BẢO QUẢN, BẢO DƯỠNG</b></p><p class="note"><i>Bình chữa cháy: kiểm tra bên ngoài hằng tháng (áp suất, niêm chì, vòi, vỏ bình); bảo dưỡng, nạp lại theo khuyến cáo của nhà sản xuất. Sau mỗi lần bảo quản, bảo dưỡng, người được phân công phải ghi kết quả vào sổ.</i></p>
-    <table class="t"><tr><th style="width:36px">STT</th><th>Ngày, tháng, năm</th><th>Tên phương tiện, số lượng</th><th>Nội dung kiểm tra, bảo quản, bảo dưỡng</th><th>Kết quả (tình trạng, hư hỏng, khắc phục)</th><th>Người thực hiện (ký, ghi rõ họ tên)</th><th>Xác nhận của người đứng đầu</th></tr>${blankRows(16,7)}</table>${ky(cs,{left:false,sub:'(Ký và ghi rõ họ, tên)'})}`);}
+  if(isOn('soPT')){
+    /* Sổ theo dõi phương tiện: sổ khổ ngang như sổ thực tế – bìa riêng, mỗi trang một bảng 7 cột, hàng cao để ghi tay */
+    const ql=(has(cs.cd.nguoiQLPT)?cs.cd.nguoiQLPT:(doiList(cs)[0]?.hoTen||cs.chuCoSo||'')).trim(),qlH=ql?esc(ql):'…………………………………';
+    const dS=has(cs.cd.ngay)&&!isNaN(new Date(cs.cd.ngay))?new Date(cs.cd.ngay):null;
+    const ngayLap=dS?`ngày ${two(dS.getDate())} tháng ${two(dS.getMonth()+1)} năm ${dS.getFullYear()}`:'ngày …… tháng …… năm 20……';
+    o+=page(`<div class="cover sopt"><div class="qh"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập – Tự do – Hạnh phúc</b><br><span class="ul"></span></div>
+    <div class="title">SỔ THEO DÕI PHƯƠNG TIỆN<br>PHÒNG CHÁY, CHỮA CHÁY, CỨU NẠN, CỨU HỘ</div>
+    <div class="ttin"><p>Tên cơ sở: <b>${T}</b></p><p>Địa chỉ: ${v(fullAddr(cs))}</p><p>Số điện thoại: ${v(cs.sdt)}</p><p>Lập sổ ${ngayLap}</p><p>Người lập sổ: ${qlH}</p><p>Người được phân công quản lý phương tiện phòng cháy, chữa cháy, cứu nạn, cứu hộ: ${qlH}</p></div>
+    <div class="foot">NĂM ${namIn(cs)}</div></div>`,'land');
+    const ghi=cs.cd.ghiPT!=='khong'&&!!dS;
+    const items=(cs.pt||[]).filter(r=>has(r.ten)&&!/noi quy|tieu lenh/.test(norm(r.ten)));
+    const isA=r=>/binh|bao chay|dau bao|chuong|coi |loa|thong bao|den|chi dan|exit|thoat nan|sprinkler|vach tuong|lang|voi|tru nuoc|hong nuoc|bom/.test(norm(r.ten));
+    const danhGia=t=>{const n=norm(t);
+      if(/binh/.test(n)&&/co2|khi|mt\d/.test(n))return 'Đủ khối lượng khí, còn chốt an toàn và niêm chì; loa phun, vòi, vỏ bình không nứt vỡ, hoen gỉ; đặt đúng vị trí, sẵn sàng hoạt động.';
+      if(/binh/.test(n))return 'Đủ áp suất (kim đồng hồ ở vùng xanh), còn chốt an toàn và niêm chì; vòi phun, vỏ bình không nứt vỡ, hoen gỉ; đặt đúng vị trí, sẵn sàng hoạt động.';
+      if(/den/.test(n)&&/su co|chieu sang/.test(n))return 'Đèn tự sáng khi ngắt điện lưới, ắc quy còn tốt, không hư hỏng; đặt đúng vị trí, sẵn sàng hoạt động.';
+      if(/chi dan|exit|thoat nan/.test(n))return 'Sáng rõ, chỉ đúng hướng thoát nạn, không bị che khuất; đặt đúng vị trí, sẵn sàng hoạt động.';
+      if(/bao chay|dau bao|chuong|coi /.test(n))return 'Thử hoạt động tốt (còi, đèn báo), nguồn điện hoặc pin còn tốt; sẵn sàng hoạt động.';
+      if(/voi|lang|hong nuoc|tru nuoc|bom/.test(n))return 'Đầy đủ, không rò rỉ, hư hỏng; đặt đúng vị trí, sẵn sàng hoạt động.';
+      return 'Đầy đủ, không hư hỏng; để đúng vị trí quy định, sẵn sàng sử dụng.'};
+    const TH=`<tr><th style="width:12mm">STT</th><th style="width:56mm">Tên phương tiện</th><th style="width:19mm">Đơn vị tính</th><th style="width:18mm">Số lượng</th><th style="width:34mm">Ngày, tháng, năm kiểm tra, bảo quản, bảo dưỡng</th><th>Đánh giá tình trạng hoạt động</th><th style="width:44mm">Người được phân công quản lý <i style="font-weight:normal">(Ký, ghi rõ họ tên)</i></th></tr>`;
+    const row=(r,i)=>`<tr><td class="c">${i}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.dvt)}</td><td class="c">${esc(n2(r.sl))}</td><td class="c">${fdate(cs.cd.ngay)}</td><td>${danhGia(r.ten)}</td><td class="ql">${qlH}</td></tr>`;
+    const BL='<tr>'+'<td>&nbsp;</td>'.repeat(7)+'</tr>',CAP1=5,CAP=6;
+    const sec=(title,list,extra)=>{const R=ghi?list.map((r,i)=>row(r,i+1)):[];let k=0,first=true;
+      do{const cap=first?CAP1:CAP,chunk=R.slice(k,k+cap);k+=cap;while(chunk.length<cap)chunk.push(BL);
+        o+=page(`${first?`<p class="soh">${title}</p>`:''}<table class="t so">${TH}${chunk.join('')}</table>`,'land');first=false}while(k<R.length);
+      for(let x=0;x<extra;x++)o+=page(`<table class="t so">${TH}${BL.repeat(CAP)}</table>`,'land')};
+    const A=items.filter(isA),B=items.filter(r=>!isA(r));
+    const nX=Math.max(0,Math.min(40,has(cs.cd.soToPT)?(parseInt(cs.cd.soToPT,10)||0):4)),xB=B.length&&nX>1?1:0;
+    sec(SOPT_A,A,nX-xB);
+    if(B.length)sec(SOPT_B,B,xB);
+  }
   so('soTT','SỔ THEO DÕI CÔNG TÁC','TUYÊN TRUYỀN, BỒI DƯỠNG, HUẤN LUYỆN PCCC &amp; CNCH',['STT','Ngày/tháng/năm','Nội dung tuyên truyền, bồi dưỡng, huấn luyện PCCC','Cán bộ tuyên truyền','Số người tham gia','Số người được cấp giấy chứng nhận HL PCCC','Ghi chú']);
   so('soKT','SỔ THEO DÕI','CÔNG TÁC KIỂM TRA AN TOÀN PCCC &amp; CNCH',['STT','Ngày/tháng/năm','Nội dung kiểm tra','Kết quả, tồn tại phát hiện','Biện pháp khắc phục','Người kiểm tra','Ghi chú']);
   if(isOn('keHoachTT'))o+=page(`${hdr(cs,'KH')}<h2>KẾ HOẠCH</h2><p class="sub">Thực tập phương án chữa cháy, cứu nạn, cứu hộ năm ${has(cs.tt.ngay)?new Date(cs.tt.ngay).getFullYear():'20…'}</p>${OV('khtt_nd',`<p><b>I. MỤC ĐÍCH, YÊU CẦU</b></p><p>- Thực hiện quy định thực tập phương án chữa cháy, cứu nạn, cứu hộ của cơ sở định kỳ ít nhất 01 lần trong năm theo Nghị định số 105/2025/NĐ-CP; bảo đảm lần lượt thực tập tất cả các tình huống đã giả định trong phương án.</p><p>- Nâng cao khả năng xử lý tình huống, sử dụng thành thạo phương tiện chữa cháy tại chỗ, tổ chức thoát nạn an toàn; tuyệt đối an toàn cho người và tài sản trong quá trình thực tập.</p><p><b>II. NỘI DUNG</b></p><p>1. Thời gian: ${esc(cs.tt.gio||'…… giờ ……')} ngày ${fdate(cs.tt.ngay)}.</p><p>2. Địa điểm: ${T} – ${v(fullAddr(cs))}.</p><p>3. Tình huống thực tập: ${TH} theo phương án chữa cháy, cứu nạn, cứu hộ của cơ sở (Mẫu PC06).</p><p>4. Thành phần: người đứng đầu cơ sở và ${coDoi(cs)?'Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở':'những người được phân công nhiệm vụ phòng cháy, chữa cháy và cứu nạn, cứu hộ'}; dự kiến ${v(n2(cs.tt.soNguoi),'……')} người.</p><p>5. Phương tiện sử dụng: bình chữa cháy xách tay, đèn chiếu sáng sự cố, dụng cụ phá dỡ thô sơ, túi sơ cứu… hiện có tại cơ sở.</p><p>6. Trình tự: phát hiện cháy, báo động, cắt điện; giả định gọi 114, 115; hướng dẫn thoát nạn, cứu người; sử dụng phương tiện chữa cháy tại chỗ; di chuyển tài sản; giả định đón lực lượng Cảnh sát PCCC &amp; CNCH; rút kinh nghiệm.</p><p><b>III. TỔ CHỨC THỰC HIỆN</b></p><p>- Chỉ huy thực tập: ông/bà <b>${chiHuy}</b>.</p><p>- Sau thực tập lập biên bản, ghi vào mục VI phương án (theo dõi thực tập) và Sổ theo dõi; kết quả được tổng hợp vào báo cáo Mẫu PC04.</p><p>- Có thể mời Công an ${esc(PX(cs))} hướng dẫn, theo dõi.</p>`)}${ky(cs)}`);
@@ -1613,7 +1655,7 @@ function simSheets(U,C,shift0){
   return{cnt,fill:maxB-(cnt-1)*C};
 }
 function sheetsOf(pg,mm){
-  if(pg.classList.contains('diagram')||pg.classList.contains('cv'))return 1;
+  if(pg.classList.contains('diagram')||pg.classList.contains('cv')||pg.classList.contains('land'))return 1;
   const r=simSheets(unitsOf(pg,mm),257*mm,0);pg.dataset.fill=(r.fill/mm).toFixed(1);return r.cnt;
 }
 /* Tự co giãn nhẹ (giãn dòng 1,4 → 1,32 → 1,25) khi một văn bản nằm sát ranh giới trang:
@@ -1623,7 +1665,7 @@ function fitPages(){
   const pages=$$('#doc .page');if(!pages.length)return;const mm=mmOf(pages),C=257*mm,d=6*mm;
   const test=pg=>{const U=unitsOf(pg,mm),r=simSheets(U,C,0),a=simSheets(U,C,d).cnt,b=simSheets(U,C,-d).cnt;return{cnt:r.cnt,fill:r.fill,risky:a!==r.cnt||b!==r.cnt}};
   for(const pg of pages){
-    if(pg.classList.contains('diagram')||pg.classList.contains('cv'))continue;
+    if(pg.classList.contains('diagram')||pg.classList.contains('cv')||pg.classList.contains('land'))continue;
     pg.classList.remove('fit','fit2');
     const r0=test(pg);if(!r0.risky&&!(r0.cnt>1&&r0.fill<70*mm))continue;
     let ok=null;
@@ -1635,7 +1677,7 @@ function fitPages(){
       if(best)pg.classList.add(best)}
   }
 }
-const mmOf=P=>{const r=P.find(p=>!p.classList.contains('diagram'))||P[0];return r.getBoundingClientRect().width/210};
+const mmOf=P=>{const r=P.find(p=>!p.classList.contains('diagram')&&!p.classList.contains('land'))||P[0];return r.getBoundingClientRect().width/210};
 function numberAll(){
   const pages=$$('#doc .page');if(!pages.length)return;
   const mm=mmOf(pages);let n=0,v='1';const rng={},tot={};
@@ -1702,7 +1744,9 @@ const diagPg=cs=>{const m=diagM(cs);return `size:${m.sz} landscape;margin:${m.t}
 const WPAGE={
   normal:{t:20,r:15,b:20,l:30},
   cover:{t:16,r:16,b:16,l:29,pad:9},
-  diagram:{t:8,r:6,b:8,l:22}
+  diagram:{t:8,r:6,b:8,l:22},
+  land:{t:22,r:15,b:15,l:22},
+  landcv:{t:22,r:15,b:15,l:22,pad:9}
 };
 async function buildDocx(){
   const pages=$$('#doc .page');if(!pages.length)return null;
@@ -1908,7 +1952,8 @@ async function buildDocx(){
     rows.forEach((r,ri)=>{
       const hdr=ri===0&&[...r.cells].every(c=>c.tagName==='TH');
       const tall=r.getBoundingClientRect().height>500;
-      s+=`<w:tr><w:trPr>${tall?'':'<w:cantSplit/>'}${hdr?'<w:tblHeader/>':''}</w:trPr>`;
+      const fixH=tb.classList.contains('so')&&!hdr?`<w:trHeight w:val="${Math.round(r.getBoundingClientRect().height*15)}" w:hRule="atLeast"/>`:'';
+      s+=`<w:tr><w:trPr>${tall?'':'<w:cantSplit/>'}${fixH}${hdr?'<w:tblHeader/>':''}</w:trPr>`;
       const cells=[...r.cells].map(c=>{const b=c.getBoundingClientRect();return{c,a:idx(b.left),z:idx(b.right)}}).sort((p,q)=>p.a-q.a);
       let col=0;
       const vm=upto=>{while(col<upto){const o=occ[col];if(o&&o.left>0){const span=o.span;s+=`<w:tc><w:tcPr><w:tcW w:w="${W.slice(col,col+span).reduce((x,y)=>x+y,0)}" w:type="dxa"/>${span>1?`<w:gridSpan w:val="${span}"/>`:''}<w:vMerge/><w:tcBorders>${o.bd}</w:tcBorders></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p></w:tc>`;o.left--;col+=span}else col++}};
@@ -1926,11 +1971,11 @@ async function buildDocx(){
   const secFirst={},secLast={};pages.forEach((p,i)=>{const k=p.dataset.sec;if(k){if(secFirst[k]==null)secFirst[k]=i;secLast[k]=i}});
   let body='';
   pages.forEach((pg,i)=>{
-    const cover=pg.querySelector(':scope>.cover'),kind=pg.classList.contains('diagram')?'diagram':cover?'cover':'normal',M=kind==='diagram'?diagM(cur):WPAGE[kind];
+    const cover=pg.querySelector(':scope>.cover'),land=pg.classList.contains('land'),kind=pg.classList.contains('diagram')?'diagram':cover?'cover':'normal',M=kind==='diagram'?diagM(cur):land?WPAGE[cover?'landcv':'land']:WPAGE[kind];
     const ps=GS(pg),PR=pg.getBoundingClientRect();
     let box=cover||pg,bs=GS(box),BR=box.getBoundingClientRect();
     const ctx={L:BR.left+pxv(bs.borderLeftWidth)+pxv(bs.paddingLeft),R:BR.right-pxv(bs.borderRightWidth)-pxv(bs.paddingRight),h2:0,toc};
-    const wordW=((kind==='diagram'?M.pw:210)-M.l-M.r-(cover?2*M.pad+1:0))*1440/25.4,SC=kind==='diagram'?wordW*.995/((ctx.R-ctx.L)*15):Math.min(1.25,wordW/((ctx.R-ctx.L)*15));
+    const wordW=((kind==='diagram'?M.pw:land?297:210)-M.l-M.r-(cover?2*M.pad+1:0))*1440/25.4,SC=kind==='diagram'?wordW*.995/((ctx.R-ctx.L)*15):Math.min(1.25,wordW/((ctx.R-ctx.L)*15));
     const k=pg.dataset.sec;
     if(k&&secFirst[k]===i&&toc){const id=bmId++;pendBm=`<w:bookmarkStart w:id="${id}" w:name="_PS_${k}"/><w:bookmarkEnd w:id="${id}"/>`}
     const out=[];
@@ -1939,7 +1984,7 @@ async function buildDocx(){
     let items=out;
     if(cover){/* khung bìa: bảng 1 ô viền đôi, chiều cao cố định đúng 1 trang (Word, WPS, LibreOffice đều hiển thị như nhau) */
       if(!out.length||!out[out.length-1].P){const P=newP(cover,ctx);P.runs=[{raw:''}];P.tiny=1;P.exact=20;out.push({P})}
-      const W=MM(210-M.l-M.r),Hh=MM(297-M.t-M.b-4),pad=MM(M.pad),bd='w:val="double" w:sz="6" w:space="0" w:color="000000"';
+      const W=MM((land?297:210)-M.l-M.r),Hh=MM((land?210:297)-M.t-M.b-4),pad=MM(M.pad),bd='w:val="double" w:sz="6" w:space="0" w:color="000000"';
       const vC=GS(cover).justifyContent==='center'?'<w:vAlign w:val="center"/>':'';
       items=[{xml:`<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders><w:top ${bd}/><w:left ${bd}/><w:bottom ${bd}/><w:right ${bd}/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="${pad}" w:type="dxa"/><w:left w:w="${pad}" w:type="dxa"/><w:bottom w:w="${pad}" w:type="dxa"/><w:right w:w="${pad}" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="${W}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${Hh}" w:hRule="exact"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="${W}" w:type="dxa"/>${vC}</w:tcPr>${serOut(out)}</w:tc></w:tr></w:tbl>`}];
     }
@@ -1947,7 +1992,7 @@ async function buildDocx(){
     if(!last||!last.P){const P=newP(pg,ctx);P.tiny=1;P.exact=20;P.noCollapse=1;P.runs=[{raw:''}];items.push({P});last=items[items.length-1]}
     if(k&&secLast[k]===i&&toc){const id=bmId++;last.P.bmEnd=`<w:bookmarkStart w:id="${id}" w:name="_PE_${k}"/><w:bookmarkEnd w:id="${id}"/>`}
     const hdrR=num?(kind==='normal'?'<w:headerReference w:type="default" r:id="rId3"/>':'<w:headerReference w:type="default" r:id="rId4"/>'):'';
-    const pgSz=kind==='diagram'?`<w:pgSz w:w="${MM(M.pw)}" w:h="${MM(M.ph)}" w:orient="landscape"/>`:'<w:pgSz w:w="11906" w:h="16838"/>';
+    const pgSz=kind==='diagram'?`<w:pgSz w:w="${MM(M.pw)}" w:h="${MM(M.ph)}" w:orient="landscape"/>`:land?'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>':'<w:pgSz w:w="11906" w:h="16838"/>';
     const restart=num&&pg.dataset.vol==='2'?'<w:pgNumType w:start="1"/>':'';
     const sect=`<w:sectPr>${hdrR}<w:type w:val="nextPage"/>${pgSz}<w:pgMar w:top="${MM(M.t)}" w:right="${MM(M.r)}" w:bottom="${MM(M.b)}" w:left="${MM(M.l)}" w:header="567" w:footer="510" w:gutter="0"/>${restart}<w:cols w:space="720"/></w:sectPr>`;
     if(i===pages.length-1){body+=serOut(items)+sect}else{last.P.sect=sect;body+=serOut(items)}
