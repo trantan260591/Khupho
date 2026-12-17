@@ -201,3 +201,11 @@ Cách chuyển sang hồ sơ (hàm `toCS(x)` trong khối dùng chung):
 - Những ý không có chỗ trong hồ sơ để ở `phieuCS.ghiChu`; phần mềm hiện thành thẻ **"Thông tin cơ sở tự khai"** ở đầu thẻ "1. Thông tin cơ sở".
 
 Danh mục loại hình (`LOAI`) của phần mềm và `LOAI` trong khối dùng chung phải khớp: sửa bên này thì sửa cả bên kia (`kiem-tra-dong-bo.js` báo nếu lệch).
+
+## Phiếu thông tin cơ sở dạng Word (`Phieu-thong-tin-co-so.docx`)
+
+Người dùng xin thêm một phiếu Word đơn giản (cơ sở gõ trong Word hoặc in ra điền tay rồi chụp lại). Tạo lại bằng `node cong-cu/tao-phieu-word.js`.
+
+- Cùng các câu hỏi với phiếu trên trang web, viết dạng bảng hai cột: tên mục ở bên trái, cơ sở ghi vào bên phải. Câu có/không thì ghi "Có" hoặc "Không". Thêm bảng công năng từng tầng, bảng phương tiện (số lượng, để ở đâu), bảng người tham gia chữa cháy, ô ghi chú và chỗ ký.
+- Cán bộ chép phiếu đã điền trong Word (Ctrl+A, Ctrl+C) rồi dán vào ô "Dán nhanh" của phần mềm. Mỗi dòng bảng thành "Tên mục:<Tab>nội dung", nên phần mềm tự điền 17 mục chính: tên, ngành nghề, địa chỉ, phường xã, tỉnh thành, năm hoạt động, chủ cơ sở, điện thoại, ngang, dài, số tầng, lửng, kết cấu, hàng hóa dễ cháy, hướng, đường, đường chính. Khi sửa tên mục phải giữ đúng điều này. Xem chú thích đầu `tao-phieu-word.js`: các chữ ALIAS bắt nhầm, không dùng dấu hai chấm trong lời dặn.
+- Người dùng gửi Claude phiếu Word đã điền (hoặc ảnh phiếu điền tay): đọc bằng `pandoc -t plain` (ảnh thì đọc bằng mắt), rồi viết phiếu cho `tao-file-nhap.js` như thường. Dữ liệu thật để trong thư mục tạm, không đưa vào kho mã.
