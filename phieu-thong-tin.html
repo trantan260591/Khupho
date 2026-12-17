@@ -112,7 +112,7 @@ button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
   </div>
   <div id="form"></div>
   <div class="card" id="secGui">
-    <h2>8. Gửi phiếu</h2>
+    <h2>9. Gửi phiếu</h2>
     <p class="hint">Điền xong, bấm “Gửi cho cán bộ”. Phiếu được gửi thành <b>một tệp</b> để cán bộ nạp thẳng vào phần mềm lập hồ sơ.</p>
     <div class="acts">
       <button class="pri" data-act="gui">📤 Gửi cho cán bộ</button>
@@ -242,14 +242,19 @@ const S=[
   R('diaChi','Số nhà, tên đường',{req:1,ph:'VD: 123 Nguyễn Văn Lượng'}),
   R('phuongXa','Phường / xã',{req:1,ph:'VD: Phường Gò Vấp'}),
   R('tinhTp','Tỉnh / thành phố'),
-  R('chuCoSo','Họ tên chủ cơ sở (người đứng đầu)',{req:1,ph:'VD: NGUYỄN VĂN AN'}),
-  R('sdt','Số điện thoại',{req:1,type:'tel',ph:'VD: 0909 123 456'}),
   R('namHD','Năm bắt đầu kinh doanh tại địa chỉ này',{type:'int',ph:'VD: 2020'}),
-  R('quanLy','Người trực tiếp quản lý (nếu khác chủ cơ sở)'),
   R('pccc','Nhà đã được cơ quan PCCC thẩm duyệt thiết kế hoặc nghiệm thu chưa?',{type:'rad',opts:[['khong','Chưa / Không'],['co','Có']],hint:'Nhà phố, cửa hàng nhỏ thường là “Chưa”.'}),
   R('pcccSo','Ghi số, ngày của văn bản thẩm duyệt / nghiệm thu',{show:x=>x.pccc==='co',bl:'Nếu có: số, ngày văn bản'})
  ]},
- {t:'2. Nhà, công trình',f:[
+ {t:'2. Thông tin chủ cơ sở',hint:'Người đứng đầu cơ sở, người đứng tên hộ kinh doanh.',f:[
+  R('chuCoSo','Họ và tên chủ cơ sở',{req:1,ph:'VD: NGUYỄN VĂN AN'}),
+  R('namSinh','Năm sinh',{type:'int',half:1,ph:'VD: 1980'}),
+  R('sdt','Số điện thoại',{req:1,type:'tel',half:1,ph:'VD: 0909 123 456'}),
+  R('cccd','Số căn cước công dân',{type:'int',ph:'12 số (không bắt buộc)'}),
+  R('noiO','Nơi ở hiện nay',{ph:'VD: tại cơ sở / 45 Lê Lợi, Phường …'}),
+  R('quanLy','Người trực tiếp quản lý cơ sở (nếu khác chủ cơ sở)',{ph:'Họ và tên'})
+ ]},
+ {t:'3. Nhà, công trình',f:[
   R('rong','Chiều ngang mặt tiền (mét)',{req:1,type:'dec',ph:'VD: 4,5',half:1}),
   R('dai','Chiều dài vào hết nhà (mét)',{req:1,type:'dec',ph:'VD: 18',half:1}),
   R('soTang','Số tầng, tính cả tầng trệt',{req:1,type:'int',ph:'VD: 3',pin:1,hint:'Không tính tầng lửng và sân thượng. VD: nhà 1 trệt 2 lầu = 3 tầng.'}),
@@ -266,7 +271,7 @@ const S=[
   R('cuaSauMoTa','Lối ra đó ở đâu, ra đâu',{ph:'VD: cửa sau ra hẻm 2m; lối lên sân thượng sang nhà bên',show:x=>x.cuaSau==='co',bl:'Nếu có: ở đâu, ra đâu'}),
   R('longSat','Ban công, cửa sổ có khung sắt (lồng sắt) bịt kín',{type:'chk'})
  ]},
- {t:'3. Hoạt động của cơ sở',f:[
+ {t:'4. Hoạt động của cơ sở',f:[
   R('cn','Nhà đang được dùng để (chọn các ý đúng)',{type:'chks',items:[['cnKd','Bán hàng, kinh doanh, sản xuất'],['cnO','Có người ăn ở, ngủ lại trong nhà'],['cnKho','Có kho chứa hàng'],['cnXe','Để xe máy trong nhà'],['cnVp','Làm văn phòng'],['cnDv','Phục vụ khách tại chỗ (ăn uống, làm đẹp, lưu trú…)']]}),
   R('khoMoTa','Kho ở đâu, rộng khoảng bao nhiêu m²',{ph:'VD: phía sau tầng trệt, khoảng 20 m²',show:x=>x.cnKho,bl:'Nếu có kho: ở đâu, rộng bao nhiêu m²'}),
   R('soNguoiLV','Số người làm việc thường xuyên (kể cả chủ)',{type:'int',half:1}),
@@ -283,7 +288,7 @@ const S=[
   R('chatNHMoTa','Ghi rõ: loại gì, khoảng bao nhiêu, để ở đâu',{show:x=>x.chatNH,bl:'Nếu có: loại gì, bao nhiêu, để ở đâu'}),
   R('tuDien','Cầu dao / CB tổng (tủ điện) đặt ở đâu',{ph:'VD: tường bên trái, gần cửa ra vào'})
  ]},
- {t:'4. Xung quanh cơ sở',f:[
+ {t:'5. Xung quanh cơ sở',f:[
   R('huong','Mặt tiền nhà nhìn ra hướng nào?',{type:'sel',pin:1,opts:[['','Không rõ'],['Dong','Đông'],['Tay','Tây'],['Nam','Nam'],['Bac','Bắc']],hint:'Đứng trong nhà nhìn thẳng ra đường. Có thể mở ứng dụng La bàn trên điện thoại, chọn hướng gần nhất.'}),
   R('duong','Tên đường (hoặc hẻm) trước nhà',{ph:'VD: Nguyễn Oanh; hẻm 12 Lê Đức Thọ'}),
   R('rongDuong','Đường, hẻm trước nhà rộng khoảng (mét)',{type:'dec',ph:'VD: 8'}),
@@ -296,9 +301,9 @@ const S=[
   R('bonNuocViTri','Bồn nước đặt ở đâu',{half:1,ph:'VD: trên sân thượng'}),
   R('aoHo','Gần đó có ao, hồ, sông, kênh lấy nước được không?',{ph:'VD: Không có / kênh A, cách 300m'})
  ]},
- {t:'5. Phương tiện phòng cháy, chữa cháy đang có',hint:'Ghi số lượng đang có trong nhà. Loại nào chưa có thì để trống. Có số lượng thì ghi thêm vị trí đặt, VD: “cạnh cửa ra vào, tầng trệt”.',f:[{blk:'pt'}]},
- {t:'6. Người tham gia chữa cháy tại chỗ',hint:'Ghi những người thường xuyên có mặt (chủ cơ sở, người nhà, nhân viên). Người đầu tiên là người chỉ huy chữa cháy tại chỗ, thường là chủ cơ sở.',f:[{blk:'doi'}]},
- {t:'7. Ghi chú và xác nhận',f:[
+ {t:'6. Phương tiện phòng cháy, chữa cháy đang có',hint:'Ghi số lượng đang có trong nhà. Loại nào chưa có thì để trống. Có số lượng thì ghi thêm vị trí đặt, VD: “cạnh cửa ra vào, tầng trệt”.',f:[{blk:'pt'}]},
+ {t:'7. Người tham gia chữa cháy tại chỗ',hint:'Ghi những người thường xuyên có mặt (chủ cơ sở, người nhà, nhân viên). Người đầu tiên là người chỉ huy chữa cháy tại chỗ, thường là chủ cơ sở.',f:[{blk:'doi'}]},
+ {t:'8. Ghi chú và xác nhận',f:[
   R('ghiChu','Ghi chú thêm (nếu có)',{type:'ta',ph:'Những điều cần lưu ý khác về cơ sở'}),
   R('nguoiKhai','Người khai phiếu (họ tên)',{ph:'Để trống = chủ cơ sở'}),
   R('ngayKhai','Ngày khai',{type:'date'}),
@@ -352,6 +357,7 @@ function missing(){
   const m=REQ.filter(([k,,n])=>n?!(num(d[k])>0):!has(d[k])).map(([,l])=>l);
   return m;
 }
+function secThieu(){const k=(REQ.find(([k,,n])=>n?!(num(d[k])>0):!has(d[k]))||[''])[0];return Math.max(0,S.findIndex(s=>s.f.some(f=>f.k===k)))+1}
 function status(){
   const m=missing(),tot=REQ.length,ok=tot-m.length;
   $('#st').innerHTML=m.length?`Đã điền <b>${ok}/${tot}</b> mục chính.<br>Còn thiếu: ${esc(m.slice(0,3).join(', '))}${m.length>3?'…':''}`:`<b>Đã điền đủ các mục chính.</b><br>Tự lưu trên máy này.`;
@@ -476,6 +482,7 @@ function toCS(){
 }
 function ghiChu(nPt){
   const x=d,g=[],A=(l,v)=>{if(has(v))g.push(l+': '+String(v).trim())};
+  if(has(x.namSinh)||has(x.cccd)||has(x.noiO))g.push('Chủ cơ sở: '+[has(x.namSinh)?'năm sinh '+x.namSinh.trim():'',has(x.cccd)?'CCCD số '+x.cccd.trim():'',has(x.noiO)?'nơi ở: '+x.noiO.trim():''].filter(Boolean).join('; ')+'.');
   if(!x.huong)g.push('Hướng mặt tiền: cơ sở không rõ – tạm để hướng Nam; cần xác định lại hướng.');
   if(x.xeVao==='khongro')g.push('Xe chữa cháy vào tới trước nhà: cơ sở không rõ.');
   if(x.truNuoc==='khong')g.push('Trụ nước chữa cháy gần nhà: cơ sở khai không có.');else if(x.truNuoc!=='co')g.push('Trụ nước chữa cháy gần nhà: cơ sở không rõ – cần xác định.');
@@ -499,7 +506,7 @@ function makeFile(){const j={app:'hoso_pccc',v:2,nguon:'phieu-co-so',data:[toCS(
 /* ===== Gửi ===== */
 function moGui(){
   const m=missing();
-  $('#guiMiss').innerHTML=m.length?`<div class="note miss"><b>Phiếu còn thiếu:</b> ${m.map(x=>esc(x)).join(', ')}. <a href="#" data-act="diToi" data-to="${/Chiều|Số tầng/.test(m[0])?'sec2':'sec1'}">Điền tiếp</a> hoặc vẫn gửi nếu chưa có thông tin.</div>`:`<div class="note ok">Phiếu đã điền đủ các mục chính.</div>`;
+  $('#guiMiss').innerHTML=m.length?`<div class="note miss"><b>Phiếu còn thiếu:</b> ${m.map(x=>esc(x)).join(', ')}. <a href="#" data-act="diToi" data-to="sec${secThieu()}">Điền tiếp</a> hoặc vẫn gửi nếu chưa có thông tin.</div>`:`<div class="note ok">Phiếu đã điền đủ các mục chính.</div>`;
   const {blob}=makeFile();
   $('#guiInfo').textContent=`Tệp gửi đi: ${fileName()} – khoảng ${Math.max(1,Math.round(blob.size/1024))} KB.`;
   let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],fileName(),{type:'application/json'})]}))}catch(e){}
@@ -528,7 +535,7 @@ function toText(){
   if(x.truNuoc==='co')A('Trụ nước',(x.truNuocViTri||'').trim()+(has(x.truNuocKc)?', cách '+Math.round(num(x.truNuocKc))+'m':''));
   (c.doi||[]).forEach((r,i)=>A(i?'Đội viên':'Đội trưởng',r.hoTen));
   o.push('','THÔNG TIN THÊM');
-  const B=(l,v)=>{if(has(v))o.push('• '+l+' — '+String(v).trim().replace(/:/g,'h'))};
+  const B=(l,v)=>{if(has(v))o.push('• '+l+' — '+String(v).trim().replace(/(\d)\s*:\s*(\d)/g,'$1h$2').replace(/:/g,' –'))};
   B('Công năng từng tầng',(c.congNang||'').replace(/\n/g,'; '));B('Cầu thang, lối thoát',c.cauThang);
   B('Đường trước nhà rộng',num(x.rongDuong)>0?vn(num(x.rongDuong))+' m':'');B('Xe chữa cháy vào tới nhà',{duoc:'được',khong:'không (hẻm nhỏ)',khongro:'không rõ'}[x.xeVao]);
   B('Người làm việc thường xuyên',x.soNguoiLV);B('Người tham gia chữa cháy',(c.doi||[]).map((r,i)=>(i+1)+') '+r.hoTen+(r.sdt?' – '+r.sdt:'')).join('; '));
@@ -554,7 +561,7 @@ function printHTML(trong){
   const box=(on,l)=>`<span class="op">${on?'☒':'☐'} ${esc(l)}</span>`;
   const row=(l,v)=>`<tr><td class="k">${l}</td><td>${v}</td></tr>`;
   let h=`<p class="pt">PHIẾU THÔNG TIN CƠ SỞ</p><p class="ps">(Phục vụ lập hồ sơ quản lý và phương án chữa cháy, cứu nạn, cứu hộ của cơ sở)</p>`;
-  for(const s of S.slice(0,4)){
+  for(const s of S.slice(0,5)){
     let r='';
     for(const f of s.f){
       if(f.blk==='cn'){r+=row('Từng tầng dùng để làm gì',`${(trong?[{t:'Tầng trệt'},{t:'Tầng lửng'},{t:'Tầng lầu 1'},{t:'Tầng lầu 2'},{t:'Sân thượng'}]:tangsIn(x)).map(t=>`<div>${esc(t.t)}: ${trong?'':esc(x['cn_'+t.k]||'')}</div>${trong||!has(x['cn_'+t.k])?'<div class="dl"></div>':''}`).join('')}`);continue}
@@ -571,12 +578,12 @@ function printHTML(trong){
   }
   /* 5. phương tiện */
   const P=x.pt||{},pts=trong?PTL.map(([k,,dvt,l])=>({l,dvt,sl:'',vt:''})).concat([{},{}].map(()=>({l:'',dvt:'',sl:'',vt:''}))):PTL.filter(([k])=>num((P[k]||{}).sl)>0).map(([k,,dvt,l])=>({l,dvt,sl:P[k].sl,vt:P[k].viTri||''})).concat((x.pt2||[]).filter(r=>has(r.ten)).map(r=>({l:r.ten,dvt:'Cái',sl:r.sl,vt:r.viTri||''})));
-  h+=`<div class="sec"><h3>5. Phương tiện phòng cháy, chữa cháy đang có</h3>${pts.length?`<table class="g"><tr><th style="width:8%">STT</th><th>Loại phương tiện</th><th style="width:10%">ĐVT</th><th style="width:13%">Số lượng</th><th style="width:32%">Vị trí đặt</th></tr>${pts.map((p,i)=>`<tr><td class="c">${i+1}</td><td>${esc(p.l)}&nbsp;</td><td class="c">${esc(p.dvt)}</td><td class="c">${esc(p.sl)}</td><td>${esc(p.vt)}</td></tr>`).join('')}</table>`:'<p>Chưa có.</p>'}</div>`;
+  h+=`<div class="sec"><h3>${esc(S[5].t)}</h3>${pts.length?`<table class="g"><tr><th style="width:8%">STT</th><th>Loại phương tiện</th><th style="width:10%">ĐVT</th><th style="width:13%">Số lượng</th><th style="width:32%">Vị trí đặt</th></tr>${pts.map((p,i)=>`<tr><td class="c">${i+1}</td><td>${esc(p.l)}&nbsp;</td><td class="c">${esc(p.dvt)}</td><td class="c">${esc(p.sl)}</td><td>${esc(p.vt)}</td></tr>`).join('')}</table>`:'<p>Chưa có.</p>'}</div>`;
   /* 6. người */
   const ng=trong?Array(5).fill({}):(x.doi||[]).filter(r=>has(r.hoTen));
-  h+=`<div class="sec"><h3>6. Người tham gia chữa cháy tại chỗ</h3><p style="margin:0 0 2px;font-style:italic">(Người thứ nhất là người chỉ huy chữa cháy tại chỗ)</p>${ng.length?`<table class="g"><tr><th style="width:8%">STT</th><th>Họ và tên</th><th style="width:22%">Chủ / người nhà / nhân viên</th><th style="width:24%">Số điện thoại</th></tr>${ng.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(TEN(r.hoTen||''))}&nbsp;</td><td>${esc(r.hoTen?r.qh:'')}</td><td>${esc(r.sdt||'')}</td></tr>`).join('')}</table>`:'<p>Chưa ghi.</p>'}</div>`;
+  h+=`<div class="sec"><h3>${esc(S[6].t)}</h3><p style="margin:0 0 2px;font-style:italic">(Người thứ nhất là người chỉ huy chữa cháy tại chỗ)</p>${ng.length?`<table class="g"><tr><th style="width:8%">STT</th><th>Họ và tên</th><th style="width:22%">Chủ / người nhà / nhân viên</th><th style="width:24%">Số điện thoại</th></tr>${ng.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(TEN(r.hoTen||''))}&nbsp;</td><td>${esc(r.hoTen?r.qh:'')}</td><td>${esc(r.sdt||'')}</td></tr>`).join('')}</table>`:'<p>Chưa ghi.</p>'}</div>`;
   /* 7. ghi chú */
-  const gc=trong||has(x.ghiChu)?`<div class="sec"><h3>7. Ghi chú thêm</h3>${V(x.ghiChu,3)}</div>`:'';
+  const gc=trong||has(x.ghiChu)?`<div class="sec"><h3>8. Ghi chú thêm</h3>${V(x.ghiChu,3)}</div>`:'';
   /* ký */
   const nk=x.ngayKhai&&!trong?x.ngayKhai.split('-'):null;
   let ky=`<div class="ky"><div><i>${esc(!trong&&has(x.phuongXa)?x.phuongXa.trim():'……………')}, ngày ${nk?nk[2]:'……'} tháng ${nk?nk[1]:'……'} năm ${nk?nk[0]:'20……'}</i><br><b>NGƯỜI KHAI</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br><br><b>${esc(trong?'':UP(x.nguoiKhai||x.chuCoSo||''))}</b></div></div>`;
