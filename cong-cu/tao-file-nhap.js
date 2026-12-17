@@ -27,13 +27,27 @@ const MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':
 const readImg=p=>{if(!p)return null;const f=path.resolve(BASE,p);if(!fs.existsSync(f))throw new Error('Không thấy ảnh: '+f);
   const ext=path.extname(f).toLowerCase();if(!MIME[ext])throw new Error('Không đọc được loại ảnh này (dùng jpg, png, webp): '+f);
   return{b64:fs.readFileSync(f).toString('base64'),type:MIME[ext]}};
-/* tepCoSo: tệp .json cơ sở tự gửi qua "Phiếu thông tin cơ sở" (phieu-thong-tin.html) – dùng làm nền, giữ nguyên mã hồ sơ và ảnh */
-const GOC=phieu.tepCoSo?(j=>(Array.isArray(j)?j:(j.data||[j]))[0])(JSON.parse(fs.readFileSync(path.resolve(BASE,phieu.tepCoSo),'utf8'))):null;
-if(phieu.tepCoSo&&!(GOC&&GOC.id))throw new Error('Tệp cơ sở gửi không đúng dạng: '+phieu.tepCoSo);
+/* tepCoSo: cái cơ sở tự gửi qua "Phiếu thông tin cơ sở" (phieu-thong-tin.html) – dùng làm nền, giữ nguyên mã hồ sơ và ảnh.
+   Nhận cả tệp .json lẫn tệp chữ (.txt) chứa tin nhắn Zalo có mã PCCC1Z[…] / PCCC1J[…]. */
+async function docCoSo(f){
+  const txt=fs.readFileSync(path.resolve(BASE,f),'utf8');
+  if(/PCCC1[ZJ]\s*\[/.test(txt)){
+    const vm=require('vm'),h=fs.readFileSync(path.join(__dirname,'..','phieu-thong-tin.html'),'utf8');
+    const a=h.indexOf('/* <<PHIEU-CHUNG'),b=h.indexOf('/* PHIEU-CHUNG>> */');if(a<0||b<a)throw new Error('Không thấy khối PHIEU-CHUNG trong phieu-thong-tin.html');
+    const P=vm.runInNewContext(h.slice(a,b)+';PHIEU',{Blob,Response,TextEncoder,TextDecoder,CompressionStream,DecompressionStream});
+    let j;try{j=await P.giaiMa(txt)}catch(e){throw new Error('Mã phiếu trong '+f+' bị '+({thieu:'thiếu đoạn cuối',sai:'sai ký tự',hong:'hỏng'}[e.ma]||'lỗi')+': chép lại đủ cả tin nhắn')}
+    if(j&&j.f&&j.f.id)return P.toCS(P.moRong(j.f));
+    if(j&&j.cs&&j.cs.id){delete j.cs._th;return j.cs}
+    throw new Error('Mã trong '+f+' không phải phiếu thông tin cơ sở');
+  }
+  const j=JSON.parse(txt);return (Array.isArray(j)?j:(j.data||[j]))[0];
+}
+let GOC=null;
 const A=phieu.anh||{};
 const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).map(k=>typeof k==='string'?{img:readImg(k),cap:''}:{img:readImg(k.src),cap:k.cap||k.ghi||''})};
 
 (async()=>{
+  if(phieu.tepCoSo){GOC=await docCoSo(phieu.tepCoSo);if(!(GOC&&GOC.id))throw new Error('Tệp cơ sở gửi không đúng dạng: '+phieu.tepCoSo)}
   const b=await chromium.launch();
   const errs=[];
   const open=async()=>{const p=await b.newPage({viewport:{width:1500,height:1000},acceptDownloads:true});

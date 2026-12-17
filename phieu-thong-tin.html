@@ -64,6 +64,12 @@ button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
 .modal h3{margin:0 0 8px;font-size:17px;color:var(--pri)}
 .modal textarea{min-height:240px;font-size:14px}
 .miss a{color:var(--pri)}
+ol.buoc{margin:12px 0 0;padding-left:22px}
+ol.buoc>li{margin:0 0 12px;font-size:15.5px;line-height:1.45}
+ol.buoc button{width:100%;margin-top:8px;text-align:center}
+#maTxt{min-height:110px;font-size:12px;word-break:break-all;margin-top:8px}
+details.khac{margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+details.khac summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:15px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2933;color:#fff;padding:10px 16px;border-radius:20px;font-size:14.5px;z-index:30;max-width:90vw;text-align:center}
 .toast[hidden]{display:none}
 [hidden]{display:none!important}
@@ -106,6 +112,7 @@ button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
   <h1>PHIẾU THÔNG TIN CƠ SỞ<br><span style="font-weight:normal;font-size:15px">phục vụ lập hồ sơ phòng cháy, chữa cháy và cứu nạn, cứu hộ</span></h1>
 </header>
 <main id="app">
+  <div class="note" id="trongApp" hidden style="margin:0 0 12px"></div>
   <div class="card">
     <p style="margin:0">Anh/chị điền các mục dưới đây. Mục có dấu <b class="req">*</b> là bắt buộc, mục nào không biết thì để trống.</p>
     <p class="hint">Phiếu <b>tự lưu trên điện thoại này</b>, có thể điền dần, tắt đi mở lại vẫn còn. Điền xong bấm <b>“Gửi cho cán bộ”</b> ở cuối trang. Thông tin chỉ nằm trên máy của anh/chị cho tới khi anh/chị tự gửi đi.</p>
@@ -113,10 +120,9 @@ button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
   <div id="form"></div>
   <div class="card" id="secGui">
     <h2>9. Gửi phiếu</h2>
-    <p class="hint">Điền xong, bấm “Gửi cho cán bộ”. Phiếu được gửi thành <b>một tệp</b> để cán bộ nạp thẳng vào phần mềm lập hồ sơ.</p>
+    <p class="hint">Điền xong, bấm “Gửi cho cán bộ”. Phiếu được chép thành <b>một tin nhắn</b>, anh/chị dán vào Zalo gửi cho cán bộ là xong.</p>
     <div class="acts">
       <button class="pri" data-act="gui">📤 Gửi cho cán bộ</button>
-      <button data-act="chep">📋 Chép nội dung thành tin nhắn chữ</button>
       <button data-act="in">🖨 In phiếu đã điền / lưu PDF</button>
       <button data-act="inTrong">📄 In phiếu trống (để điền tay)</button>
       <button class="del" data-act="moi">🗑 Xóa phiếu này, làm phiếu mới</button>
@@ -128,21 +134,32 @@ button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
 <div class="modal" id="mGui" hidden><div class="box">
   <h3>Gửi phiếu cho cán bộ</h3>
   <div id="guiMiss"></div>
-  <p class="hint" id="guiInfo"></p>
-  <div class="acts">
-    <button class="pri" data-act="share" id="bShare">📤 Gửi qua Zalo, Messenger, email…</button>
-    <button data-act="taiVe">💾 Lưu tệp về máy (rồi gửi bằng Zalo)</button>
-    <button data-act="chep">📋 Chép nội dung thành tin nhắn chữ</button>
-  </div>
+  <ol class="buoc">
+    <li>Bấm nút dưới đây để <b>chép phiếu</b> thành một tin nhắn.
+      <button class="pri" data-act="chepMa" id="bChepMa" disabled>Đang chuẩn bị phiếu…</button>
+      <div id="chepKq"></div>
+    </li>
+    <li>Mở <b>Zalo</b>, vào khung chat với cán bộ.</li>
+    <li><b>Giữ tay</b> vào ô nhập tin nhắn → chọn <b>Dán</b> → bấm <b>Gửi</b>.</li>
+  </ol>
+  <p class="hint" style="margin-top:0">Tin nhắn có một đoạn mã dài, đó là toàn bộ phiếu. Anh/chị không cần đọc hay sửa đoạn mã, cứ dán và gửi nguyên cả tin nhắn.</p>
+  <button data-act="shareMa" id="bShareMa" hidden style="width:100%">📤 Hoặc gửi bằng nút Chia sẻ của điện thoại</button>
+  <details class="khac"><summary>Cách khác (nếu cán bộ dặn)</summary>
+    <div class="acts">
+      <button data-act="share" id="bShare">📎 Gửi phiếu dạng tệp qua Zalo, email…</button>
+      <button data-act="taiVe" id="bTaiVe">💾 Lưu phiếu dạng tệp về máy</button>
+      <button data-act="chep">📝 Chép bản chữ dễ đọc (không có mã)</button>
+    </div>
+    <p class="hint" id="guiInfo"></p>
+  </details>
   <div id="guiOk"></div>
-  <div class="note" style="margin-top:12px"><b>Cách gửi bằng Zalo:</b> <span id="guiCach">bấm “Gửi qua Zalo…” rồi chọn Zalo và người nhận. Nếu không thấy Zalo:</span> bấm “Lưu tệp về máy”, sau đó mở Zalo → vào khung chat với cán bộ → bấm biểu tượng đính kèm (📎 hoặc ⊕) → <b>Tệp / File</b> → chọn tệp <b>phieu-PCCC_….json</b> vừa lưu (iPhone: mục <i>Tải về</i> trong ứng dụng Tệp).</div>
   <div style="margin-top:12px;text-align:right"><button data-act="dong">Đóng</button></div>
 </div></div>
 
 <div class="modal" id="mChep" hidden><div class="box">
   <h3>Nội dung phiếu dạng chữ</h3>
   <p class="hint" id="chepMsg"></p>
-  <textarea id="chepTxt" readonly></textarea>
+  <textarea id="chepTxt"></textarea>
   <div style="margin-top:10px;display:flex;gap:10px;justify-content:flex-end"><button data-act="chepLai">Chép lại</button><button data-act="dong">Đóng</button></div>
 </div></div>
 
@@ -151,7 +168,11 @@ button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
 
 <script>
 'use strict';
-/* ===== Danh mục (giữ khớp với phần mềm phuong-an-pccc.html) ===== */
+/* <<PHIEU-CHUNG  Khối này có Y HỆT ở phieu-thong-tin.html và phuong-an-pccc.html: sửa ở một nơi thì chép sang nơi kia
+   (kiểm tra: node cong-cu/kiem-tra-dong-bo.js). Gồm danh mục, giá trị mặc định của phiếu, cách chuyển phiếu thành hồ sơ
+   của phần mềm (toCS) và mã gửi bằng tin nhắn. */
+const PHIEU=(()=>{
+/* Danh mục (LOAI giữ khớp với LOAI riêng của phần mềm) */
 const LOAI={
  'Cửa hàng tạp hóa':{nn:'Bán lẻ hàng tạp hóa, đồ dùng gia đình',kd:'kinh doanh mua bán lẻ hàng tạp hóa',chat:'hàng hóa tiêu dùng (bánh kẹo, mì gói, dầu ăn, nước giải khát, đồ nhựa gia dụng, giấy, bao bì carton, túi nilon...), kệ trưng bày bằng gỗ, xe máy'},
  'Bán lẻ trái cây, thực phẩm':{nn:'Bán lẻ trái cây, thực phẩm',kd:'kinh doanh mua bán lẻ trái cây',chat:'thùng carton, sọt nhựa, bao bì, túi nilon, bàn ghế, xe máy'},
@@ -191,9 +212,7 @@ const PTL=[
 ];
 const KC=[['tường gạch, sàn bê tông cốt thép','Nhà xây: tường gạch, sàn bê tông'],['tường gạch, mái tôn','Tường gạch, mái tôn'],['khung thép, mái tôn','Khung thép, mái tôn'],['khac','Khác']];
 
-/* ===== Tiện ích ===== */
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Tiện ích */
 const has=v=>String(v??'').trim()!=='';
 const num=s=>parseFloat(String(s??'').replace(',','.'))||0;
 const vn=x=>String(x).replace('.',',');/* số thập phân viết dấu phẩy */
@@ -209,19 +228,7 @@ const dmy=s=>{const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?`$
 const duongTen=s=>String(s||'').trim().replace(/^(đường|duong)\s+/i,'');
 const duongDayDu=s=>{s=String(s||'').trim();if(!s)return '';return /^(đường|hẻm|hem|ngõ|ngách|kiệt|phố|quốc lộ|tỉnh lộ|hương lộ|tỉnh lộ)/i.test(s)?s:'đường '+s};
 const sach=s=>low1(String(s||'').trim().replace(/^(dùng làm|dùng để|để làm|dùng|làm)\s+/i,'').replace(/[.。]+$/,''));
-function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
-
-/* ===== Lưu nháp trên máy (IndexedDB, dự phòng localStorage) ===== */
-const KV={
-  db:null,
-  open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('phieu_tt_pccc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
-  get(){return new Promise(res=>{if(!this.db){try{res(JSON.parse(localStorage.getItem('phieu_tt_pccc')||'null'))}catch(e){res(null)}return}const q=this.db.transaction('p').objectStore('p').get('cur');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})},
-  put(v){return new Promise(res=>{if(!this.db){try{localStorage.setItem('phieu_tt_pccc',JSON.stringify(v))}catch(e){}res();return}const tx=this.db.transaction('p','readwrite');tx.objectStore('p').put(v,'cur');tx.oncomplete=()=>res();tx.onerror=()=>res()})}
-};
-let d=null,saveT=null;
-function save(now){clearTimeout(saveT);d.updated=Date.now();if(now)return KV.put(d);saveT=setTimeout(()=>KV.put(d),350)}
 function blank(){return{id:uid(),created:Date.now(),updated:Date.now(),tinhTp:'Thành phố Hồ Chí Minh',pccc:'khong',ketCau:KC[0][0],cnKd:true,cnO:true,soCauThang:'1',cauThangLoai:'bằng bê tông cốt thép',cuaChinh:'cửa cuốn',cuaSau:'',bep:'',banGas:'khong',huong:'',xeVao:'',truNuoc:'',pt:{},pt2:[],doi:[{hoTen:'',sdt:'',qh:'Chủ cơ sở'},{hoTen:'',sdt:'',qh:'Người nhà'},{hoTen:'',sdt:'',qh:'Nhân viên'}],ngayKhai:today()}}
-
 /* ===== Các tầng ===== */
 function tangs(x){
   const n=Math.min(10,Math.max(1,Math.round(num(x.soTang))||1));
@@ -230,6 +237,144 @@ function tangs(x){
   return a;
 }
 const tangsIn=x=>[...tangs(x),...(x.sanThuong?[{k:'st',t:'Sân thượng'}]:[])];
+
+/* ===== Chuyển thành hồ sơ của phần mềm ===== */
+const TH_MAU=[
+ {viTri:'khu vực kinh doanh buôn bán',thoiDiem:'20 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Do bắt lửa từ tàn thuốc lá, đèn dầu, nến... và lửa từ các nguồn khác',chatChay:'Vật dụng sinh hoạt, hàng hóa, xe máy, xe đạp, xe điện',dienTich:'30',soNguoi:'02',tang:1},
+ {viTri:'khu vực chứa hàng hóa phía sau',thoiDiem:'14 giờ 00 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện tại ổ cắm, dây dẫn điện',chatChay:'Hàng hóa, bao bì, thùng carton',dienTich:'20',soNguoi:'02',tang:1},
+ {viTri:'khu vực phòng ngủ, sinh hoạt',thoiDiem:'10 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện (quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng...)',chatChay:'quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng, chăn màn, quần áo',dienTich:'30',soNguoi:'02',tang:2}];
+const LEFT={Nam:'Tay',Bac:'Dong',Dong:'Nam',Tay:'Bac'},OPP={Nam:'Bac',Bac:'Nam',Dong:'Tay',Tay:'Dong'},TEN_H={Nam:'Nam',Bac:'Bắc',Dong:'Đông',Tay:'Tây'};
+function toCS(x){
+  const loai=LOAI[x.loaiHinh]?x.loaiHinh:'Khác',L=LOAI[loai],T=tangs(x),H=x.huong||'Nam',cs={};
+  const set=(k,v)=>{if(v!==undefined&&v!==null&&v!=='')cs[k]=v};
+  cs.id=x.id;cs.created=x.created;cs.updated=Date.now();cs.nguon='phieu-co-so';
+  set('ten',UP(x.ten));cs.loaiHinh=loai;set('nganhNghe',(x.nganhNghe||'').trim()||L.nn);
+  set('diaChi',(x.diaChi||'').trim());set('phuongXa',(x.phuongXa||'').trim());set('tinhTp',(x.tinhTp||'').trim());
+  set('namHD',(x.namHD||'').trim());set('chuCoSo',UP(x.chuCoSo));set('sdt',(x.sdt||'').trim());set('quanLy',(x.quanLy||'').trim());
+  if(x.pccc==='co')cs.thamDuyet=has(x.pcccSo)?x.pcccSo.trim():'Có';
+  if(num(x.rong)>0)cs.rong=String(num(x.rong));if(num(x.dai)>0)cs.dai=String(num(x.dai));
+  if(num(x.soTang)>0)cs.soTang=String(Math.round(num(x.soTang)));cs.coLung=!!x.coLung;
+  set('ketCau',x.ketCau==='khac'?(x.ketCauKhac||'').trim():x.ketCau);
+  /* công năng từng tầng */
+  if(T.some(t=>has(x['cn_'+t.k]))||(x.sanThuong&&has(x.cn_st))){
+    const ln=T.map((t,i)=>{const v=sach(x['cn_'+t.k])||(i===0?'nơi trông giữ xe, '+L.kd:'nơi sinh hoạt, nghỉ ngơi');return i===0?`01 ${t.t.toLowerCase()} dùng làm ${v}`:`${t.t} dùng làm ${v}`});
+    if(x.sanThuong&&has(x.cn_st))ln.push('Sân thượng dùng làm '+sach(x.cn_st));
+    cs.congNang=ln.join('\n');
+  }
+  /* cầu thang, lối thoát */
+  const cua=x.cuaChinh&&x.cuaChinh!=='khac'?x.cuaChinh:'cửa ra vào';
+  let ct=T.length>1?`${pad2(Math.max(1,Math.round(num(x.soCauThang))||1))} cầu thang bộ${x.cauThangLoai?' '+x.cauThangLoai:''}${has(x.cauThangViTri)?' (vị trí: '+x.cauThangViTri.trim()+')':''} thông từ tầng trệt lên các tầng trên để đi lại và thoát nạn khi có sự cố xảy ra`:'Nhà 01 tầng, không có cầu thang';
+  ct+=`; lối ra vào chính bằng ${cua} ở mặt tiền, thông ra ${has(x.duong)?duongDayDu(x.duong):'đường phía trước'}`;
+  if(x.cuaSau==='co')ct+='; lối ra phía sau: '+(has(x.cuaSauMoTa)?x.cuaSauMoTa.trim():'có');else if(x.cuaSau==='khong')ct+='; không có lối ra phía sau';
+  cs.cauThang=ct;
+  /* công năng, người */
+  cs.cn={kd:!!x.cnKd,o:!!x.cnO,kho:!!x.cnKho,xe:!!x.cnXe,vp:!!x.cnVp,dv:!!x.cnDv};cs.nhaO=!!x.cnO;
+  set('khoMoTa',(x.khoMoTa||'').trim());set('soNguoiLV',has(x.soNguoiLV)?String(Math.round(num(x.soNguoiLV))):'');
+  cs.soXeMay=x.cnXe?(has(x.soXeMay)?String(Math.round(num(x.soXeMay))):'2'):'0';
+  let hh=/nha hang|quan|ca phe|spa|nha tro|cat toc/.test(norm(loai))?'anuong':L.xang?'gas':L.kho?'kho':'de';if(x.banGas==='co')hh='gas';cs.hangHoa=hh;
+  set('chatChay',(x.chatChay||'').trim()||L.chat);
+  const gas=x.bep==='gas'||x.bep==='ca2',lua=['hút thuốc vứt tàn'];if(x.banTho)lua.unshift('thắp nhang thờ cúng');if(gas)lua.unshift('bếp gas đun nấu');else if(x.bep==='dien')lua.unshift('đun nấu');
+  cs.nguonNhiet=`ngọn lửa trần (${lua.join(', ')}…), sự cố hệ thống điện, thiết bị điện${x.xeDien?', sạc xe điện, pin lithium':''}, vi phạm quy định về PCCC khi sử dụng điện`;
+  /* vị trí, giáp ranh */
+  cs.huong=H;set('duong',duongTen(x.duong));if(num(x.rongDuong)>0)cs.rongDuong=vn(num(x.rongDuong));set('duongChinh',(x.duongChinh||'').trim());
+  const g={Bac:'',Dong:'',Nam:'',Tay:''};g[H]=has(x.duong)?cap1(duongDayDu(x.duong)):'';g[LEFT[H]]=g[OPP[LEFT[H]]]=g[OPP[H]]='Nhà dân';cs.giap=g;/* phiếu không hỏi giáp ranh: ba phía còn lại tạm ghi nhà dân, như sơ đồ của phần mềm */
+  if(x.xeVao==='khong')cs.giaoThong=`${cap1(has(x.duong)?duongDayDu(x.duong):'đường trước cơ sở')}${num(x.rongDuong)>0?' rộng khoảng '+vn(num(x.rongDuong))+'m':''}, xe chữa cháy không vào được tới trước cơ sở, phải dừng ở tuyến đường lớn gần nhất và triển khai đường vòi vào.`;
+  /* nguồn nước */
+  const bon=has(x.bonNuoc)||has(x.bonNuocViTri);
+  cs.nuoc=[{loai:'trong',ten:bon?'Bồn nước sinh hoạt':'Nguồn nước sinh hoạt',luuLuong:num(x.bonNuoc)>0?Math.round(num(x.bonNuoc))+' lít':'',viTri:(x.bonNuocViTri||'').trim(),kc:'',luuY:''}];
+  if(x.truNuoc==='co')cs.nuoc.push({loai:'ngoai',ten:'Trụ nước chữa cháy',luuLuong:'14 l/s',viTri:(x.truNuocViTri||'').trim(),kc:has(x.truNuocKc)?String(Math.round(num(x.truNuocKc))):'',luuY:'Xe và máy bơm chữa cháy lấy nước được'});
+  else if(x.truNuoc!=='khong')cs.nuoc.push({loai:'ngoai',ten:'Trụ nước',luuLuong:'14 l/s',viTri:'',kc:'',luuY:'Xe và máy bơm chữa cháy lấy nước được'});
+  if(num(x.bonNuoc)>0)cs.nuocBe=`Cơ sở có 01 bồn chứa nước sinh hoạt dung tích khoảng ${Math.round(num(x.bonNuoc))} lít${has(x.bonNuocViTri)?' ('+x.bonNuocViTri.trim()+')':''}, có thể dùng phục vụ công tác chữa cháy khi cần thiết.`;
+  cs.aoHo=has(x.aoHo)?x.aoHo.trim():'Không';
+  /* lưu ý an toàn */
+  const no=[];if(x.cnXe)no.push('khu vực để xe máy ở tầng trệt (xe có xăng trong bình)');if(gas)no.push('khu vực bếp có sử dụng bình gas'+(has(x.bepViTri)?' ('+x.bepViTri.trim()+')':''));if(x.banGas==='co')no.push('khu vực chứa gas, xăng dầu để bán');if(x.chatNH)no.push('nơi cất giữ '+(has(x.chatNHMoTa)?x.chatNHMoTa.trim():'chất dễ cháy nổ'));if(x.xeDien)no.push('nơi để, sạc xe điện, pin lithium');
+  const kho=[];if(x.longSat)kho.push('ban công, cửa sổ có khung sắt bảo vệ bịt kín, khó tiếp cận cứu người từ bên ngoài');if(x.xeVao==='khong')kho.push('xe chữa cháy không vào được tới trước cơ sở');
+  cs.luuY={no:no.length?cap1(no.join('; ')):'Không có',khoTiepCan:kho.length?cap1(kho.join('; ')):'Không có'};
+  /* đội, phương tiện */
+  let ds=(x.doi||[]).filter(r=>has(r.hoTen));if(!ds.length&&has(x.chuCoSo))ds=[{hoTen:x.chuCoSo,sdt:x.sdt}];
+  if(ds.length)cs.doi=ds.map((r,i)=>({hoTen:TEN(r.hoTen),chucDanh:i===0?'Đội trưởng':'Đội viên',sdt:(r.sdt||'').trim(),noiCT:''}));
+  const pt=[],P=x.pt||{};
+  PTL.forEach(([k,ten,dvt])=>{const r=P[k];if(r&&num(r.sl)>0)pt.push({ten,dvt,sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
+  (x.pt2||[]).forEach(r=>{if(has(r.ten)&&num(r.sl)>0)pt.push({ten:r.ten.trim(),dvt:'Cái',sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
+  if(pt.length)cs.pt=pt;
+  /* tình huống giả định: không vượt số tầng */
+  cs.th=TH_MAU.map(t=>({...t,tang:Math.min(t.tang,T.length)}));cs.th[2].tang=T.length;/* tình huống 3 ở tầng trên cùng */
+  if(!x.cnO)cs.th[2].viTri=T.length>1?'khu vực tầng trên':'khu vực phía sau nhà';
+  cs.phieuCS={ngayKhai:x.ngayKhai||today(),nguoiKhai:TEN(x.nguoiKhai||x.chuCoSo),xacNhan:!!x.camKet,ghiChu:ghiChu(x,pt.length)};
+  return cs;
+}
+function ghiChu(x,nPt){
+  const g=[],A=(l,v)=>{if(has(v))g.push(l+': '+String(v).trim())};
+  if(has(x.namSinh)||has(x.noiO))g.push('Chủ cơ sở: '+[has(x.namSinh)?'năm sinh '+x.namSinh.trim():'',has(x.noiO)?'nơi ở: '+x.noiO.trim():''].filter(Boolean).join('; ')+'.');
+  if(!x.huong)g.push('Hướng mặt tiền: cơ sở không rõ – tạm để hướng Nam; cần xác định lại hướng.');
+  if(x.xeVao==='khongro')g.push('Xe chữa cháy vào tới trước nhà: cơ sở không rõ.');
+  if(x.truNuoc==='khong')g.push('Trụ nước chữa cháy gần nhà: cơ sở khai không có.');else if(x.truNuoc!=='co')g.push('Trụ nước chữa cháy gần nhà: cơ sở không rõ – cần xác định.');
+  A('Giờ mở cửa',x.gioMo);if(x.cnO)A('Số người ngủ lại ban đêm',x.soNguoiDem);
+  if(x.bep)g.push('Nấu ăn: '+({gas:'bếp gas',dien:'bếp điện, bếp từ',ca2:'bếp gas và bếp điện',khong:'không nấu ăn trong nhà'}[x.bep])+(has(x.bepViTri)?' – '+x.bepViTri.trim():''));
+  if(x.banTho)g.push('Có bàn thờ, thắp nhang.');if(x.xeDien)g.push('Có xe điện / sạc pin lớn trong nhà.');
+  if(x.banGas==='co')g.push('Cơ sở có bán gas, xăng dầu – kiểm tra lại diện quản lý.');if(x.chatNH)A('Cất giữ chất dễ cháy nổ',x.chatNHMoTa||'có');
+  A('Tủ điện, CB tổng',x.tuDien);A('Cửa chính',x.cuaChinh==='khac'?'khác':x.cuaChinh);
+  if(x.cuaSau==='co')A('Lối ra phía sau',x.cuaSauMoTa||'có');else if(x.cuaSau==='khong')g.push('Không có lối ra phía sau.');
+  if(x.longSat)g.push('Ban công, cửa sổ có lồng sắt bịt kín.');if(x.sanThuong)g.push('Có sân thượng'+(has(x.cn_st)?' – '+x.cn_st.trim():'')+'.');
+  if(x.ketCau!==KC[0][0])g.push('Kết cấu: '+(x.ketCau==='khac'?(x.ketCauKhac||'khác'):x.ketCau)+' – cần xác định lại bậc chịu lửa.');
+  if(x.pccc==='co')A('Văn bản thẩm duyệt / nghiệm thu PCCC (kiểm tra lại)',x.pcccSo||'có');
+  if(!nPt)g.push('Phương tiện PCCC: cơ sở khai CHƯA CÓ – danh sách phương tiện đang để mức tối thiểu mặc định, cần hướng dẫn cơ sở trang bị.');
+  A('Ghi chú của cơ sở',x.ghiChu);
+  if(!x.camKet)g.push('Người khai chưa đánh dấu ô xác nhận thông tin.');
+  return g;
+}
+/* ----- Mã gửi bằng tin nhắn: chỉ gửi những mục khác mặc định, nén (nếu máy hỗ trợ), viết bằng chữ cái và chữ số để Zalo không đổi ký tự ----- */
+const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function b62(u){const g=[0];for(const by of [1,...u]){let c=by;for(let j=0;j<g.length;j++){c+=g[j]*256;g[j]=c%62;c=Math.floor(c/62)}while(c){g.push(c%62);c=Math.floor(c/62)}}let s='';for(let j=g.length-1;j>=0;j--)s+=B62[g[j]];return s}
+function ub62(s){const g=[0];for(const ch of s){let c=B62.indexOf(ch);if(c<0)throw new Error('ký tự lạ');for(let j=0;j<g.length;j++){c+=g[j]*62;g[j]=c&255;c=c>>8}while(c){g.push(c&255);c=c>>8}}g.reverse();if(g[0]!==1)throw new Error('mã hỏng');return new Uint8Array(g.slice(1))}
+async function quaLuong(u,S){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer())}
+function rutGon(x){
+  const B=blank(),L=LOAI[x.loaiHinh]||{},o={id:x.id,created:x.created,ngayKhai:x.ngayKhai||today()};
+  for(const k in x){
+    if(k in o||k==='updated'||k==='daGui')continue;const v=x[k];
+    if(!(k in B)&&(v===undefined||v===null||v===''||v===false))continue;
+    if((k==='chatChay'&&String(v).trim()===L.chat)||(k==='nganhNghe'&&String(v).trim()===L.nn))continue;
+    if(JSON.stringify(v)!==JSON.stringify(B[k]))o[k]=v;
+  }
+  return o;
+}
+const moRong=o=>({...blank(),...o});
+async function maHoa(x){
+  const js=JSON.stringify({p:2,f:rutGon(x)}),u=new TextEncoder().encode(js);
+  try{if(typeof CompressionStream==='function'&&typeof DecompressionStream==='function'){const z=await quaLuong(u,new CompressionStream('deflate'));const lai=new TextDecoder().decode(await quaLuong(ub62(b62(z)),new DecompressionStream('deflate')));if(lai===js)return 'PCCC1Z['+b62(z)+']'}}catch(e){}
+  return 'PCCC1J['+b62(u)+']';
+}
+/* trả về {p,f} hoặc {p,cs}; ném lỗi có mã: thieu, sai, cu, hong */
+async function giaiMa(txt){
+  const m=String(txt||'').match(/PCCC1([ZJ])\s*\[([0-9A-Za-z\s]*)(\])?/);if(!m)return null;
+  const loi=c=>{const e=new Error(c);e.ma=c;return e};
+  if(!m[3])throw loi('thieu');
+  let u;try{u=ub62(m[2].replace(/\s+/g,''))}catch(e){throw loi('sai')}
+  if(m[1]==='Z'){if(typeof DecompressionStream!=='function')throw loi('cu');try{u=await quaLuong(u,new DecompressionStream('deflate'))}catch(e){throw loi('hong')}}
+  try{return JSON.parse(new TextDecoder().decode(u))}catch(e){throw loi('hong')}
+}
+const V=2;
+return {V,LOAI,PTL,KC,TH_MAU,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn,toCS,ghiChu,b62,ub62,rutGon,moRong,maHoa,giaiMa};
+})();
+/* PHIEU-CHUNG>> */
+const {LOAI,PTL,KC,TH_MAU,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn}=PHIEU;
+const toCS=()=>PHIEU.toCS(d),ghiChu=nPt=>PHIEU.ghiChu(d,nPt);
+
+/* ===== Tiện ích ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
+
+/* ===== Lưu nháp trên máy (IndexedDB, dự phòng localStorage) ===== */
+const KV={
+  db:null,
+  open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('phieu_tt_pccc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+  ls(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('phieu_tt_pccc')||'null');localStorage.setItem('phieu_tt_pccc',JSON.stringify(v))}catch(e){return null}},
+  get(){return new Promise(res=>{if(!this.db){res(this.ls());return}try{const q=this.db.transaction('p').objectStore('p').get('cur');q.onsuccess=()=>res(q.result||this.ls());q.onerror=()=>res(this.ls())}catch(e){res(this.ls())}})},
+  put(v){return new Promise(res=>{if(!this.db){this.ls(v);res();return}try{const tx=this.db.transaction('p','readwrite');tx.objectStore('p').put(v,'cur');tx.oncomplete=()=>res();tx.onerror=()=>{this.ls(v);res()}}catch(e){this.ls(v);res()}})}
+};
+let d=null,saveT=null;
+function save(now){clearTimeout(saveT);d.updated=Date.now();if(now)return KV.put(d);saveT=setTimeout(()=>KV.put(d),350)}
 
 /* ===== Nội dung phiếu ===== */
 const R=(k,l,o={})=>({k,l,...o});
@@ -403,6 +548,8 @@ main.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='gui')moGui();
+  if(a==='chepMa')chepMa();
+  if(a==='shareMa')shareMa();
   if(a==='share')guiShare();
   if(a==='taiVe')taiVe();
   if(a==='chep')chep();
@@ -414,111 +561,66 @@ document.addEventListener('click',e=>{
 });
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.hidden=true}));
 
-/* ===== Chuyển thành hồ sơ của phần mềm ===== */
-const TH_MAU=[
- {viTri:'khu vực kinh doanh buôn bán',thoiDiem:'20 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Do bắt lửa từ tàn thuốc lá, đèn dầu, nến... và lửa từ các nguồn khác',chatChay:'Vật dụng sinh hoạt, hàng hóa, xe máy, xe đạp, xe điện',dienTich:'30',soNguoi:'02',tang:1},
- {viTri:'khu vực chứa hàng hóa phía sau',thoiDiem:'14 giờ 00 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện tại ổ cắm, dây dẫn điện',chatChay:'Hàng hóa, bao bì, thùng carton',dienTich:'20',soNguoi:'02',tang:1},
- {viTri:'khu vực phòng ngủ, sinh hoạt',thoiDiem:'10 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện (quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng...)',chatChay:'quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng, chăn màn, quần áo',dienTich:'30',soNguoi:'02',tang:2}];
-const LEFT={Nam:'Tay',Bac:'Dong',Dong:'Nam',Tay:'Bac'},OPP={Nam:'Bac',Bac:'Nam',Dong:'Tay',Tay:'Dong'},TEN_H={Nam:'Nam',Bac:'Bắc',Dong:'Đông',Tay:'Tây'};
-function toCS(){
-  const x=d,loai=LOAI[x.loaiHinh]?x.loaiHinh:'Khác',L=LOAI[loai],T=tangs(x),H=x.huong||'Nam',cs={};
-  const set=(k,v)=>{if(v!==undefined&&v!==null&&v!=='')cs[k]=v};
-  cs.id=x.id;cs.created=x.created;cs.updated=Date.now();cs.nguon='phieu-co-so';
-  set('ten',UP(x.ten));cs.loaiHinh=loai;set('nganhNghe',(x.nganhNghe||'').trim()||L.nn);
-  set('diaChi',(x.diaChi||'').trim());set('phuongXa',(x.phuongXa||'').trim());set('tinhTp',(x.tinhTp||'').trim());
-  set('namHD',(x.namHD||'').trim());set('chuCoSo',UP(x.chuCoSo));set('sdt',(x.sdt||'').trim());set('quanLy',(x.quanLy||'').trim());
-  if(x.pccc==='co')cs.thamDuyet=has(x.pcccSo)?x.pcccSo.trim():'Có';
-  if(num(x.rong)>0)cs.rong=String(num(x.rong));if(num(x.dai)>0)cs.dai=String(num(x.dai));
-  if(num(x.soTang)>0)cs.soTang=String(Math.round(num(x.soTang)));cs.coLung=!!x.coLung;
-  set('ketCau',x.ketCau==='khac'?(x.ketCauKhac||'').trim():x.ketCau);
-  /* công năng từng tầng */
-  if(T.some(t=>has(x['cn_'+t.k]))||(x.sanThuong&&has(x.cn_st))){
-    const ln=T.map((t,i)=>{const v=sach(x['cn_'+t.k])||(i===0?'nơi trông giữ xe, '+L.kd:'nơi sinh hoạt, nghỉ ngơi');return i===0?`01 ${t.t.toLowerCase()} dùng làm ${v}`:`${t.t} dùng làm ${v}`});
-    if(x.sanThuong&&has(x.cn_st))ln.push('Sân thượng dùng làm '+sach(x.cn_st));
-    cs.congNang=ln.join('\n');
-  }
-  /* cầu thang, lối thoát */
-  const cua=x.cuaChinh&&x.cuaChinh!=='khac'?x.cuaChinh:'cửa ra vào';
-  let ct=T.length>1?`${pad2(Math.max(1,Math.round(num(x.soCauThang))||1))} cầu thang bộ${x.cauThangLoai?' '+x.cauThangLoai:''}${has(x.cauThangViTri)?' (vị trí: '+x.cauThangViTri.trim()+')':''} thông từ tầng trệt lên các tầng trên để đi lại và thoát nạn khi có sự cố xảy ra`:'Nhà 01 tầng, không có cầu thang';
-  ct+=`; lối ra vào chính bằng ${cua} ở mặt tiền, thông ra ${has(x.duong)?duongDayDu(x.duong):'đường phía trước'}`;
-  if(x.cuaSau==='co')ct+='; lối ra phía sau: '+(has(x.cuaSauMoTa)?x.cuaSauMoTa.trim():'có');else if(x.cuaSau==='khong')ct+='; không có lối ra phía sau';
-  cs.cauThang=ct;
-  /* công năng, người */
-  cs.cn={kd:!!x.cnKd,o:!!x.cnO,kho:!!x.cnKho,xe:!!x.cnXe,vp:!!x.cnVp,dv:!!x.cnDv};cs.nhaO=!!x.cnO;
-  set('khoMoTa',(x.khoMoTa||'').trim());set('soNguoiLV',has(x.soNguoiLV)?String(Math.round(num(x.soNguoiLV))):'');
-  cs.soXeMay=x.cnXe?(has(x.soXeMay)?String(Math.round(num(x.soXeMay))):'2'):'0';
-  let hh=/nha hang|quan|ca phe|spa|nha tro|cat toc/.test(norm(loai))?'anuong':L.xang?'gas':L.kho?'kho':'de';if(x.banGas==='co')hh='gas';cs.hangHoa=hh;
-  set('chatChay',(x.chatChay||'').trim()||L.chat);
-  const gas=x.bep==='gas'||x.bep==='ca2',lua=['hút thuốc vứt tàn'];if(x.banTho)lua.unshift('thắp nhang thờ cúng');if(gas)lua.unshift('bếp gas đun nấu');else if(x.bep==='dien')lua.unshift('đun nấu');
-  cs.nguonNhiet=`ngọn lửa trần (${lua.join(', ')}…), sự cố hệ thống điện, thiết bị điện${x.xeDien?', sạc xe điện, pin lithium':''}, vi phạm quy định về PCCC khi sử dụng điện`;
-  /* vị trí, giáp ranh */
-  cs.huong=H;set('duong',duongTen(x.duong));if(num(x.rongDuong)>0)cs.rongDuong=vn(num(x.rongDuong));set('duongChinh',(x.duongChinh||'').trim());
-  const g={Bac:'',Dong:'',Nam:'',Tay:''};g[H]=has(x.duong)?cap1(duongDayDu(x.duong)):'';g[LEFT[H]]=g[OPP[LEFT[H]]]=g[OPP[H]]='Nhà dân';cs.giap=g;/* phiếu không hỏi giáp ranh: ba phía còn lại tạm ghi nhà dân, như sơ đồ của phần mềm */
-  if(x.xeVao==='khong')cs.giaoThong=`${cap1(has(x.duong)?duongDayDu(x.duong):'đường trước cơ sở')}${num(x.rongDuong)>0?' rộng khoảng '+vn(num(x.rongDuong))+'m':''}, xe chữa cháy không vào được tới trước cơ sở, phải dừng ở tuyến đường lớn gần nhất và triển khai đường vòi vào.`;
-  /* nguồn nước */
-  const bon=has(x.bonNuoc)||has(x.bonNuocViTri);
-  cs.nuoc=[{loai:'trong',ten:bon?'Bồn nước sinh hoạt':'Nguồn nước sinh hoạt',luuLuong:num(x.bonNuoc)>0?Math.round(num(x.bonNuoc))+' lít':'',viTri:(x.bonNuocViTri||'').trim(),kc:'',luuY:''}];
-  if(x.truNuoc==='co')cs.nuoc.push({loai:'ngoai',ten:'Trụ nước chữa cháy',luuLuong:'14 l/s',viTri:(x.truNuocViTri||'').trim(),kc:has(x.truNuocKc)?String(Math.round(num(x.truNuocKc))):'',luuY:'Xe và máy bơm chữa cháy lấy nước được'});
-  else if(x.truNuoc!=='khong')cs.nuoc.push({loai:'ngoai',ten:'Trụ nước',luuLuong:'14 l/s',viTri:'',kc:'',luuY:'Xe và máy bơm chữa cháy lấy nước được'});
-  if(num(x.bonNuoc)>0)cs.nuocBe=`Cơ sở có 01 bồn chứa nước sinh hoạt dung tích khoảng ${Math.round(num(x.bonNuoc))} lít${has(x.bonNuocViTri)?' ('+x.bonNuocViTri.trim()+')':''}, có thể dùng phục vụ công tác chữa cháy khi cần thiết.`;
-  cs.aoHo=has(x.aoHo)?x.aoHo.trim():'Không';
-  /* lưu ý an toàn */
-  const no=[];if(x.cnXe)no.push('khu vực để xe máy ở tầng trệt (xe có xăng trong bình)');if(gas)no.push('khu vực bếp có sử dụng bình gas'+(has(x.bepViTri)?' ('+x.bepViTri.trim()+')':''));if(x.banGas==='co')no.push('khu vực chứa gas, xăng dầu để bán');if(x.chatNH)no.push('nơi cất giữ '+(has(x.chatNHMoTa)?x.chatNHMoTa.trim():'chất dễ cháy nổ'));if(x.xeDien)no.push('nơi để, sạc xe điện, pin lithium');
-  const kho=[];if(x.longSat)kho.push('ban công, cửa sổ có khung sắt bảo vệ bịt kín, khó tiếp cận cứu người từ bên ngoài');if(x.xeVao==='khong')kho.push('xe chữa cháy không vào được tới trước cơ sở');
-  cs.luuY={no:no.length?cap1(no.join('; ')):'Không có',khoTiepCan:kho.length?cap1(kho.join('; ')):'Không có'};
-  /* đội, phương tiện */
-  let ds=(x.doi||[]).filter(r=>has(r.hoTen));if(!ds.length&&has(x.chuCoSo))ds=[{hoTen:x.chuCoSo,sdt:x.sdt}];
-  if(ds.length)cs.doi=ds.map((r,i)=>({hoTen:TEN(r.hoTen),chucDanh:i===0?'Đội trưởng':'Đội viên',sdt:(r.sdt||'').trim(),noiCT:''}));
-  const pt=[],P=x.pt||{};
-  PTL.forEach(([k,ten,dvt])=>{const r=P[k];if(r&&num(r.sl)>0)pt.push({ten,dvt,sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
-  (x.pt2||[]).forEach(r=>{if(has(r.ten)&&num(r.sl)>0)pt.push({ten:r.ten.trim(),dvt:'Cái',sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
-  if(pt.length)cs.pt=pt;
-  /* tình huống giả định: không vượt số tầng */
-  cs.th=TH_MAU.map(t=>({...t,tang:Math.min(t.tang,T.length)}));cs.th[2].tang=T.length;/* tình huống 3 ở tầng trên cùng */
-  if(!x.cnO)cs.th[2].viTri=T.length>1?'khu vực tầng trên':'khu vực phía sau nhà';
-  cs.phieuCS={ngayKhai:x.ngayKhai||today(),nguoiKhai:TEN(x.nguoiKhai||x.chuCoSo),xacNhan:!!x.camKet,ghiChu:ghiChu(pt.length)};
-  return cs;
-}
-function ghiChu(nPt){
-  const x=d,g=[],A=(l,v)=>{if(has(v))g.push(l+': '+String(v).trim())};
-  if(has(x.namSinh)||has(x.noiO))g.push('Chủ cơ sở: '+[has(x.namSinh)?'năm sinh '+x.namSinh.trim():'',has(x.noiO)?'nơi ở: '+x.noiO.trim():''].filter(Boolean).join('; ')+'.');
-  if(!x.huong)g.push('Hướng mặt tiền: cơ sở không rõ – tạm để hướng Nam; cần xác định lại hướng.');
-  if(x.xeVao==='khongro')g.push('Xe chữa cháy vào tới trước nhà: cơ sở không rõ.');
-  if(x.truNuoc==='khong')g.push('Trụ nước chữa cháy gần nhà: cơ sở khai không có.');else if(x.truNuoc!=='co')g.push('Trụ nước chữa cháy gần nhà: cơ sở không rõ – cần xác định.');
-  A('Giờ mở cửa',x.gioMo);if(x.cnO)A('Số người ngủ lại ban đêm',x.soNguoiDem);
-  if(x.bep)g.push('Nấu ăn: '+({gas:'bếp gas',dien:'bếp điện, bếp từ',ca2:'bếp gas và bếp điện',khong:'không nấu ăn trong nhà'}[x.bep])+(has(x.bepViTri)?' – '+x.bepViTri.trim():''));
-  if(x.banTho)g.push('Có bàn thờ, thắp nhang.');if(x.xeDien)g.push('Có xe điện / sạc pin lớn trong nhà.');
-  if(x.banGas==='co')g.push('Cơ sở có bán gas, xăng dầu – kiểm tra lại diện quản lý.');if(x.chatNH)A('Cất giữ chất dễ cháy nổ',x.chatNHMoTa||'có');
-  A('Tủ điện, CB tổng',x.tuDien);A('Cửa chính',x.cuaChinh==='khac'?'khác':x.cuaChinh);
-  if(x.cuaSau==='co')A('Lối ra phía sau',x.cuaSauMoTa||'có');else if(x.cuaSau==='khong')g.push('Không có lối ra phía sau.');
-  if(x.longSat)g.push('Ban công, cửa sổ có lồng sắt bịt kín.');if(x.sanThuong)g.push('Có sân thượng'+(has(x.cn_st)?' – '+x.cn_st.trim():'')+'.');
-  if(x.ketCau!==KC[0][0])g.push('Kết cấu: '+(x.ketCau==='khac'?(x.ketCauKhac||'khác'):x.ketCau)+' – cần xác định lại bậc chịu lửa.');
-  if(x.pccc==='co')A('Văn bản thẩm duyệt / nghiệm thu PCCC (kiểm tra lại)',x.pcccSo||'có');
-  if(!nPt)g.push('Phương tiện PCCC: cơ sở khai CHƯA CÓ – danh sách phương tiện đang để mức tối thiểu mặc định, cần hướng dẫn cơ sở trang bị.');
-  A('Ghi chú của cơ sở',x.ghiChu);
-  if(!x.camKet)g.push('Người khai chưa đánh dấu ô xác nhận thông tin.');
-  return g;
-}
 function fileName(){const a=norm(d.ten||'co so').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'co-so';return `phieu-PCCC_${a}_${today().replace(/-/g,'')}.json`}
 function makeFile(){const j={app:'hoso_pccc',v:2,nguon:'phieu-co-so',data:[toCS()]};const blob=new Blob([JSON.stringify(j)],{type:'application/json'});return{blob,name:fileName()}}
 
 /* ===== Gửi ===== */
+/* Trình xem trong Zalo, Facebook… thường chặn tải tệp và chia sẻ tệp, nên cách gửi chính là chép phiếu thành tin nhắn chữ có mã. */
+const TRONG_APP=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+let TIN='';
 function moGui(){
   const m=missing();
   $('#guiMiss').innerHTML=m.length?`<div class="note miss"><b>Phiếu còn thiếu:</b> ${m.map(x=>esc(x)).join(', ')}. <a href="#" data-act="diToi" data-to="sec${secThieu()}">Điền tiếp</a> hoặc vẫn gửi nếu chưa có thông tin.</div>`:`<div class="note ok">Phiếu đã điền đủ các mục chính.</div>`;
+  TIN='';const bc=$('#bChepMa');bc.disabled=true;bc.textContent='Đang chuẩn bị phiếu…';$('#chepKq').innerHTML='';$('#guiOk').innerHTML='';
+  $('#bShareMa').hidden=!navigator.share;
   const {blob}=makeFile();
-  $('#guiInfo').textContent=`Tệp gửi đi: ${fileName()} – khoảng ${Math.max(1,Math.round(blob.size/1024))} KB.`;
+  $('#guiInfo').textContent=`Tệp: ${fileName()} – khoảng ${Math.max(1,Math.round(blob.size/1024))} KB.${TRONG_APP?' Đang mở trong Zalo/Facebook nên có thể không lưu, không gửi được tệp: hãy dùng cách chép tin nhắn ở trên.':''}`;
   let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],fileName(),{type:'application/json'})]}))}catch(e){}
-  $('#bShare').hidden=!ok;$('#guiCach').hidden=!ok;$('#guiOk').innerHTML='';$('#mGui').hidden=false;
+  $('#bShare').hidden=!ok;$('#mGui').hidden=false;
+  taoTin().then(t=>{TIN=t;bc.disabled=false;bc.textContent='📋 Chép phiếu để gửi Zalo'}).catch(e=>{bc.disabled=false;bc.textContent='📋 Chép phiếu để gửi Zalo';console.error(e)});
+}
+const maPhieu=()=>PHIEU.maHoa(d);
+async function taoTin(){
+  const c=toCS(),o=['📋 PHIẾU THÔNG TIN CƠ SỞ – HỒ SƠ PCCC'];
+  o.push('Cơ sở: '+(c.ten||'(chưa ghi tên)'));
+  if(c.diaChi||c.phuongXa)o.push('Địa chỉ: '+[c.diaChi,c.phuongXa].filter(Boolean).join(', '));
+  if(c.chuCoSo||c.sdt)o.push('Chủ cơ sở: '+[c.chuCoSo,c.sdt].filter(Boolean).join(' – '));
+  o.push('Ngày khai: '+dmy(d.ngayKhai||today()));
+  o.push('(Cán bộ chép cả tin nhắn này, dán vào ô “Dán nhanh” của phần mềm hồ sơ rồi bấm “Điền tự động”.)');
+  o.push(await maPhieu());
+  return o.join('\n');
+}
+function chepVao(t){
+  /* chép ngay trong lúc bấm nút (Safari, trình xem trong Zalo chỉ cho chép lúc này); ô chữ tạm để chỉ đọc nên không bật bàn phím */
+  let ok=false;const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:-9999px;width:10px;height:10px;font-size:16px';document.body.appendChild(ta);
+  try{ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand('copy')}catch(e){}
+  ta.remove();try{getSelection().removeAllRanges()}catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){let p;try{p=navigator.clipboard.writeText(t).then(()=>true,()=>ok)}catch(e){p=Promise.resolve(ok)}return ok?Promise.resolve(true):p}
+  return Promise.resolve(ok);
+}
+async function chepMa(){
+  if(!TIN)TIN=await taoTin();
+  const ok=await chepVao(TIN);
+  $('#chepKq').innerHTML=(ok?`<div class="note ok">✅ <b>Đã chép phiếu.</b> Bây giờ mở Zalo, vào khung chat với cán bộ, giữ tay vào ô nhập tin → <b>Dán</b> → <b>Gửi</b>.</div>`
+    :`<div class="note miss">⚠ Máy không cho chép tự động. Giữ tay vào ô chữ bên dưới → <b>Chọn tất cả</b> → <b>Sao chép</b>, rồi dán vào Zalo.</div>`)
+    +`<textarea id="maTxt" aria-label="Nội dung phiếu để gửi"></textarea>`;
+  const m=$('#maTxt');m.value=TIN;
+  if(ok)daGui('Phiếu đã được chép lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'. Dán vào Zalo và bấm Gửi là xong. Nếu sau này sửa phiếu, hãy bấm “Gửi cho cán bộ” để chép và gửi lại.');
+  else{m.focus();m.select()}
+}
+async function shareMa(){
+  if(!TIN)TIN=await taoTin();
+  try{await navigator.share({text:TIN});daGui('Đã mở phần chia sẻ. Chọn Zalo, chọn cán bộ rồi gửi.')}
+  catch(e){if(e&&e.name==='AbortError')return;toast('Máy không mở được phần chia sẻ. Hãy dùng nút “Chép phiếu để gửi Zalo”.',4000)}
 }
 async function guiShare(){
   const {blob,name}=makeFile(),f=new File([blob],name,{type:'application/json'});
-  try{await navigator.share({files:[f],title:'Phiếu thông tin PCCC',text:'Phiếu thông tin PCCC – '+(d.ten||'')});daGui('Đã mở phần gửi. Nếu đã gửi xong, cán bộ sẽ nhận được tệp '+name+'.')}
+  try{await navigator.share({files:[f],title:'Phiếu thông tin PCCC',text:'Phiếu thông tin PCCC – '+(d.ten||'')});daGui('Đã mở phần gửi tệp. Nếu đã gửi xong, cán bộ sẽ nhận được tệp '+name+'.')}
   catch(e){if(e&&e.name==='AbortError')return;taiVe()}
 }
 function taiVe(){
-  const {blob,name}=makeFile(),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-  daGui('Đã lưu tệp '+name+' về máy (mục Tải về). Mở Zalo và gửi tệp này cho cán bộ.');
+  try{const {blob,name}=makeFile(),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  daGui('Đã cho lưu tệp '+name+' (mục Tải về). Nếu không thấy tệp, máy này không cho lưu: hãy dùng nút “Chép phiếu để gửi Zalo”.')}catch(e){toast('Máy không cho lưu tệp. Hãy dùng nút “Chép phiếu để gửi Zalo”.',4000)}
 }
 function daGui(m){$('#guiOk').innerHTML=`<div class="note ok">${esc(m)}</div>`;d.daGui=Date.now();save(1)}
 
@@ -546,9 +648,10 @@ function toText(){
 }
 async function chep(lai){
   const t=toText();$('#mGui').hidden=true;$('#chepTxt').value=t;$('#mChep').hidden=false;
-  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const ta=$('#chepTxt');ta.focus();ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand('copy')}catch(e2){}}
-  $('#chepMsg').textContent=ok?'Đã chép. Mở Zalo, vào khung chat với cán bộ, giữ tay vào ô nhập tin rồi chọn “Dán”.':'Máy không cho chép tự động: giữ tay vào ô bên dưới, chọn “Chọn tất cả” rồi “Sao chép”.';
+  const ok=await chepVao(t);
+  $('#chepMsg').textContent=ok?'Đã chép bản chữ. Mở Zalo, vào khung chat với cán bộ, giữ tay vào ô nhập tin rồi chọn “Dán”. (Bản chữ chỉ để đọc; muốn cán bộ nạp thẳng vào phần mềm thì dùng nút “Gửi cho cán bộ” → “Chép phiếu để gửi Zalo”.)':'Máy không cho chép tự động: giữ tay vào ô bên dưới, chọn “Chọn tất cả” rồi “Sao chép”.';
 }
+
 
 /* ===== Bản in ===== */
 function inPhieu(trong){$('#print').innerHTML=printHTML(trong);setTimeout(()=>window.print(),60)}
@@ -591,9 +694,10 @@ function printHTML(trong){
 }
 
 /* ===== Khởi động ===== */
+if(TRONG_APP&&/^https?:/.test(location.protocol)){const t=$('#trongApp');t.innerHTML='Anh/chị đang mở phiếu <b>ngay trong Zalo</b>. Vẫn điền và gửi được bình thường. Muốn điền dần nhiều lần cho chắc, nên bấm dấu <b>⋯</b> ở góc trên → <b>Mở bằng trình duyệt</b> rồi mới điền.';t.hidden=false}
 (async()=>{
   try{await KV.open()}catch(e){KV.db=null}
-  d=await KV.get();
+  try{d=await KV.get()}catch(e){d=null}
   if(!d||!d.id)d=blank();
   d={...blank(),...d,id:d.id};delete d.anh;if(!Array.isArray(d.doi)||!d.doi.length)d.doi=blank().doi;
   render();

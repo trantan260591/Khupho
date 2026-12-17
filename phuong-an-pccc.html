@@ -165,6 +165,7 @@ table.ed td{padding:2px}
   <button id="bNew">＋ Cơ sở mới</button>
   <button id="bDup">⧉ Nhân bản</button>
   <button id="bImport">Nhập file</button>
+  <button id="bDanPhieu" title="Nạp phiếu thông tin cơ sở tự điền, gửi qua Zalo dạng tin nhắn có mã PCCC1…">📋 Dán phiếu Zalo</button>
   <button id="bExport">Xuất file sao lưu</button>
   <input type="file" id="fImport" accept=".json,application/json" hidden>
 </div>
@@ -1033,7 +1034,7 @@ function phieuCard(cs){
 }
 function renderInfo(){
   $('#pInfo').innerHTML=phieuCard(cur)+FORM.map(s=>{
-    if(s.paste)return `<div class="card"><h3>⚡ Dán nhanh thông tin <span class="hint" style="font-weight:normal">(mỗi dòng "Tên mục: nội dung")</span></h3><textarea id="pasteBox" placeholder="Tên cơ sở: HỘ KINH DOANH CAM SÀNH MIỀN TÂY\nĐịa chỉ: 113/2B Lê Đức Thọ\nPhường: Phường Gò Vấp\nNgười đứng đầu: NGUYỄN VĂN TIẾN\nĐiện thoại: 0909...\nNgành nghề: Bán lẻ trái cây\nKích thước: 4x16\nSố tầng: 2\nHướng: Đông\nĐường: Lê Đức Thọ\nPhía Bắc giáp: Khu dân cư..."></textarea><div style="margin-top:6px"><button class="pri sm" data-act="paste">Điền tự động</button></div></div>`;
+    if(s.paste)return `<div class="card"><h3>⚡ Dán nhanh thông tin <span class="hint" style="font-weight:normal">(mỗi dòng "Tên mục: nội dung")</span></h3><p class="hint" style="margin:0 0 6px">Dán được cả <b>tin nhắn phiếu cơ sở tự điền</b> gửi qua Zalo (có đoạn mã <b>PCCC1…</b>): phần mềm nạp đủ mọi mục của phiếu.</p><textarea id="pasteBox" placeholder="Tên cơ sở: HỘ KINH DOANH CAM SÀNH MIỀN TÂY\nĐịa chỉ: 113/2B Lê Đức Thọ\nPhường: Phường Gò Vấp\nNgười đứng đầu: NGUYỄN VĂN TIẾN\nĐiện thoại: 0909...\nNgành nghề: Bán lẻ trái cây\nKích thước: 4x16\nSố tầng: 2\nHướng: Đông\nĐường: Lê Đức Thọ\nPhía Bắc giáp: Khu dân cư..."></textarea><div style="margin-top:6px"><button class="pri sm" data-act="paste">Điền tự động</button></div></div>`;
     return `<div class="card"><h3>${s.t}${s.tools?`<span class="tools">${s.tools}</span>`:''}</h3>${s.hint?`<p class="hint">${s.hint}</p>`:''}${s.th?thHTML():''}${s.f?`<div class="grid">${s.f.map(f=>`<label class="f ${f.w||f.ta?'wide':''} ${f.chk?'chk':''}">${f.chk?inputHTML(f)+f.l:f.l+inputHTML(f)}</label>`).join('')}</div>`:''}${s.tb?`<div style="margin-top:10px">${tableHTML(s.tb)}</div>`:''}${s.dg?`<div id="dgBox" style="margin-top:10px">${dgHTML(cur)}</div>`:''}</div>`;
   }).join('')+`<div class="card"><button data-act="delCS" style="color:#b71c1c">🗑 Xóa cơ sở này</button></div>`;
 }
@@ -1057,7 +1058,7 @@ $('#pInfo').addEventListener('click',e=>{
   if(b.dataset.up){const a=cur[b.dataset.up],i=+b.dataset.r;if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];save();renderInfo()}return}
   const act=b.dataset.act,L=LOAI[cur.loaiHinh]||LOAI['Khác'];
   if(act==='goiy'){cur.chatChay=L.chat;if(!has(cur.nganhNghe))cur.nganhNghe=L.nn;if(L.kho)cur.cn.kho=true;if(L.vp)cur.cn.vp=true;if(L.gas)cur.cn.dv=true;cur.th[0].chatChay='Vật dụng sinh hoạt, '+L.chat;toast('Đã điền gợi ý')}
-  if(act==='paste'){const c=parsePaste($('#pasteBox').value);toast(c?`Đã điền ${c} mục`:'Không nhận ra mục nào');if(c)cur.obj=null}
+  if(act==='paste'){const v=$('#pasteBox').value;if(/PCCC1[ZJ]\s*\[/.test(v)){napMaPhieu(v);return}const c=parsePaste(v);toast(c?`Đã điền ${c} mục`:'Không nhận ra mục nào');if(c)cur.obj=null}
   if(act==='delCS'){if(!confirm('Xóa hẳn cơ sở "'+(cur.ten||'')+'"?'))return;DB.del(cur.id);ALL=ALL.filter(c=>c!==cur);cur=null;refreshList();renderAll();return}
   save();renderInfo();
 });
@@ -2055,6 +2056,237 @@ $('#bImport').onclick=()=>$('#fImport').click();
 $('#fImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const arr=(Array.isArray(j)?j:(j.data||[j])).filter(c=>c&&c.id);const trung=arr.filter(c=>ALL.some(x=>x.id===c.id));let thay=true;
   if(trung.length)thay=confirm(`Trong máy đã có ${trung.length} cơ sở trùng với tệp: ${trung.slice(0,3).map(c=>'"'+(c.ten||'không tên')+'"').join(', ')}${trung.length>3?'…':''}.\n\nBấm OK: thay bằng bản trong tệp (bản đang có sẽ mất các chỉnh sửa).\nBấm Hủy: giữ bản đang có, thêm bản trong tệp thành cơ sở mới.`);
   let n=0;for(const c of arr){const m=upgrade(c);if(!thay&&ALL.some(x=>x.id===m.id)){m.id=uid();m.ten=(m.ten||'')+' (bản mới nhập)'}ALL=ALL.filter(x=>x.id!==m.id);ALL.push(m);await DB.put(m);n++}toast('Đã nhập '+n+' cơ sở');refreshList()}catch(err){toast('File không hợp lệ')}e.target.value=''};
+/* <<PHIEU-CHUNG  Khối này có Y HỆT ở phieu-thong-tin.html và phuong-an-pccc.html: sửa ở một nơi thì chép sang nơi kia
+   (kiểm tra: node cong-cu/kiem-tra-dong-bo.js). Gồm danh mục, giá trị mặc định của phiếu, cách chuyển phiếu thành hồ sơ
+   của phần mềm (toCS) và mã gửi bằng tin nhắn. */
+const PHIEU=(()=>{
+/* Danh mục (LOAI giữ khớp với LOAI riêng của phần mềm) */
+const LOAI={
+ 'Cửa hàng tạp hóa':{nn:'Bán lẻ hàng tạp hóa, đồ dùng gia đình',kd:'kinh doanh mua bán lẻ hàng tạp hóa',chat:'hàng hóa tiêu dùng (bánh kẹo, mì gói, dầu ăn, nước giải khát, đồ nhựa gia dụng, giấy, bao bì carton, túi nilon...), kệ trưng bày bằng gỗ, xe máy'},
+ 'Bán lẻ trái cây, thực phẩm':{nn:'Bán lẻ trái cây, thực phẩm',kd:'kinh doanh mua bán lẻ trái cây',chat:'thùng carton, sọt nhựa, bao bì, túi nilon, bàn ghế, xe máy'},
+ 'Bán lẻ quần áo, giày dép':{nn:'Bán lẻ hàng may mặc, giày, dép, hàng da và giả da',kd:'kinh doanh mua bán lẻ quần áo, giày dép',chat:'quần áo, vải, giày dép, túi xách (vải, da, nhựa, cao su), bao bì nilon, carton, ma-nơ-canh nhựa, kệ tủ gỗ'},
+ 'Nhà hàng, quán ăn':{nn:'Dịch vụ ăn uống',kd:'kinh doanh dịch vụ ăn uống',chat:'bàn ghế gỗ, nhựa, thực phẩm, dầu mỡ ăn, khí gas hóa lỏng (LPG), khăn, rèm vải, bao bì giấy'},
+ 'Quán cà phê, giải khát':{nn:'Dịch vụ phục vụ đồ uống',kd:'kinh doanh cà phê, giải khát',chat:'bàn ghế gỗ, nhựa, nệm ghế, rèm vải, đồ trang trí, bao bì giấy, ly nhựa'},
+ 'Cửa hàng điện thoại, điện máy':{nn:'Bán lẻ thiết bị điện, điện tử, điện thoại',kd:'kinh doanh thiết bị điện, điện tử',chat:'thiết bị điện, điện tử vỏ nhựa, pin lithium, thùng carton, xốp đóng gói, kệ tủ gỗ'},
+ 'Sửa chữa xe máy':{nn:'Bảo dưỡng, sửa chữa mô tô, xe máy',kd:'sửa chữa, bảo dưỡng xe máy',chat:'xăng, dầu, nhớt, săm lốp cao su, phụ tùng nhựa, giẻ lau dính dầu, xe máy của khách',xang:1},
+ 'Vật liệu xây dựng, sơn':{nn:'Bán lẻ vật liệu xây dựng, sơn',kd:'kinh doanh vật liệu xây dựng, sơn',chat:'sơn, dung môi, keo dán, ống nhựa, dây điện, gỗ, bao bì'},
+ 'Spa, cắt tóc, làm đẹp':{nn:'Dịch vụ cắt tóc, làm đẹp',kd:'kinh doanh dịch vụ làm đẹp',chat:'hóa mỹ phẩm (cồn, keo xịt tóc, thuốc nhuộm), khăn, ghế nệm, rèm vải, đồ trang trí nhựa'},
+ 'Nhà trọ, nhà nghỉ':{nn:'Dịch vụ lưu trú ngắn ngày',kd:'kinh doanh dịch vụ lưu trú',chat:'giường, nệm, chăn màn, rèm vải, tủ gỗ, đồ dùng cá nhân, xe máy, xe điện'},
+ 'Kho hàng':{nn:'Kho bãi, lưu giữ hàng hóa',kd:'kho chứa hàng hóa',chat:'hàng hóa xếp chồng (bao bì giấy, carton, nhựa, vải...), pallet gỗ',kho:1},
+ 'Văn phòng công ty':{nn:'Hoạt động văn phòng',kd:'văn phòng làm việc',chat:'bàn ghế, tủ hồ sơ, giấy tờ, máy vi tính, thiết bị văn phòng',vp:1},
+ 'Khác':{nn:'',kd:'kinh doanh',chat:'hàng hóa, vật dụng, trang thiết bị phục vụ kinh doanh và sinh hoạt (gỗ, giấy, vải, nhựa...)'}
+};
+/* [mã, tên ghi vào hồ sơ, đơn vị, tên hiện cho cơ sở] */
+const PTL=[
+ ['bb4','Bình bột chữa cháy xách tay loại 4kg','Bình','Bình bột chữa cháy 4kg'],
+ ['bb8','Bình bột chữa cháy xách tay loại 8kg','Bình','Bình bột chữa cháy 8kg'],
+ ['co3','Bình khí CO2 chữa cháy xách tay loại 3kg','Bình','Bình khí CO2 3kg'],
+ ['co5','Bình khí CO2 chữa cháy xách tay loại 5kg','Bình','Bình khí CO2 5kg'],
+ ['bn','Bình chữa cháy gốc nước','Bình','Bình chữa cháy gốc nước'],
+ ['exit','Đèn chỉ dẫn thoát nạn','Cái','Đèn chỉ dẫn thoát nạn (đèn EXIT)'],
+ ['den','Đèn chiếu sáng sự cố','Cái','Đèn sự cố (tự sáng khi mất điện)'],
+ ['bc','Thiết bị báo cháy độc lập (đầu báo khói)','Cái','Đầu báo cháy, báo khói'],
+ ['nq','Nội quy, tiêu lệnh PCCC','Cái','Nội quy, tiêu lệnh PCCC'],
+ ['bang','Bảng chỉ dẫn PCCC','Cái','Biển, bảng chỉ dẫn PCCC'],
+ ['bua','Búa tạ','Cái','Búa'],
+ ['xb','Xà beng','Cái','Xà beng'],
+ ['kim','Kìm cắt cộng lực','Cái','Kìm cộng lực'],
+ ['mn','Mặt nạ phòng độc','Cái','Mặt nạ phòng độc'],
+ ['thang','Thang','Cái','Thang (thang nhôm, thang dây)'],
+ ['chan','Chăn chữa cháy','Cái','Chăn chữa cháy (chăn chiên)'],
+ ['cang','Cáng cứu thương','Cái','Cáng cứu thương'],
+ ['tui','Túi cứu thương','Cái','Túi sơ cứu, cứu thương'],
+ ['denpin','Đèn pin','Cái','Đèn pin']
+];
+const KC=[['tường gạch, sàn bê tông cốt thép','Nhà xây: tường gạch, sàn bê tông'],['tường gạch, mái tôn','Tường gạch, mái tôn'],['khung thép, mái tôn','Khung thép, mái tôn'],['khac','Khác']];
+
+/* Tiện ích */
+const has=v=>String(v??'').trim()!=='';
+const num=s=>parseFloat(String(s??'').replace(',','.'))||0;
+const vn=x=>String(x).replace('.',',');/* số thập phân viết dấu phẩy */
+const pad2=n=>{n=String(n).trim();return /^\d$/.test(n)?'0'+n:n};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();
+const cap1=s=>{s=String(s||'').trim();return s?s[0].toLocaleUpperCase('vi')+s.slice(1):s};
+const low1=s=>{s=String(s||'').trim();return s&&!/^[A-ZÀ-Ỹ]{2}/.test(s)?s[0].toLocaleLowerCase('vi')+s.slice(1):s};
+const UP=s=>String(s||'').trim().toLocaleUpperCase('vi');
+const TEN=s=>String(s||'').trim().replace(/\s+/g,' ').split(' ').map(w=>w?w[0].toLocaleUpperCase('vi')+w.slice(1).toLocaleLowerCase('vi'):w).join(' ');
+const uid=()=>'pcs'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const dmy=s=>{const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+const duongTen=s=>String(s||'').trim().replace(/^(đường|duong)\s+/i,'');
+const duongDayDu=s=>{s=String(s||'').trim();if(!s)return '';return /^(đường|hẻm|hem|ngõ|ngách|kiệt|phố|quốc lộ|tỉnh lộ|hương lộ|tỉnh lộ)/i.test(s)?s:'đường '+s};
+const sach=s=>low1(String(s||'').trim().replace(/^(dùng làm|dùng để|để làm|dùng|làm)\s+/i,'').replace(/[.。]+$/,''));
+function blank(){return{id:uid(),created:Date.now(),updated:Date.now(),tinhTp:'Thành phố Hồ Chí Minh',pccc:'khong',ketCau:KC[0][0],cnKd:true,cnO:true,soCauThang:'1',cauThangLoai:'bằng bê tông cốt thép',cuaChinh:'cửa cuốn',cuaSau:'',bep:'',banGas:'khong',huong:'',xeVao:'',truNuoc:'',pt:{},pt2:[],doi:[{hoTen:'',sdt:'',qh:'Chủ cơ sở'},{hoTen:'',sdt:'',qh:'Người nhà'},{hoTen:'',sdt:'',qh:'Nhân viên'}],ngayKhai:today()}}
+/* ===== Các tầng ===== */
+function tangs(x){
+  const n=Math.min(10,Math.max(1,Math.round(num(x.soTang))||1));
+  const a=[{k:'tret',t:'Tầng trệt'}];if(x.coLung)a.push({k:'lung',t:'Tầng lửng'});
+  for(let i=1;i<n;i++)a.push({k:'lau'+i,t:n-1===1?'Tầng lầu':'Tầng lầu '+i});
+  return a;
+}
+const tangsIn=x=>[...tangs(x),...(x.sanThuong?[{k:'st',t:'Sân thượng'}]:[])];
+
+/* ===== Chuyển thành hồ sơ của phần mềm ===== */
+const TH_MAU=[
+ {viTri:'khu vực kinh doanh buôn bán',thoiDiem:'20 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Do bắt lửa từ tàn thuốc lá, đèn dầu, nến... và lửa từ các nguồn khác',chatChay:'Vật dụng sinh hoạt, hàng hóa, xe máy, xe đạp, xe điện',dienTich:'30',soNguoi:'02',tang:1},
+ {viTri:'khu vực chứa hàng hóa phía sau',thoiDiem:'14 giờ 00 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện tại ổ cắm, dây dẫn điện',chatChay:'Hàng hóa, bao bì, thùng carton',dienTich:'20',soNguoi:'02',tang:1},
+ {viTri:'khu vực phòng ngủ, sinh hoạt',thoiDiem:'10 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện (quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng...)',chatChay:'quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng, chăn màn, quần áo',dienTich:'30',soNguoi:'02',tang:2}];
+const LEFT={Nam:'Tay',Bac:'Dong',Dong:'Nam',Tay:'Bac'},OPP={Nam:'Bac',Bac:'Nam',Dong:'Tay',Tay:'Dong'},TEN_H={Nam:'Nam',Bac:'Bắc',Dong:'Đông',Tay:'Tây'};
+function toCS(x){
+  const loai=LOAI[x.loaiHinh]?x.loaiHinh:'Khác',L=LOAI[loai],T=tangs(x),H=x.huong||'Nam',cs={};
+  const set=(k,v)=>{if(v!==undefined&&v!==null&&v!=='')cs[k]=v};
+  cs.id=x.id;cs.created=x.created;cs.updated=Date.now();cs.nguon='phieu-co-so';
+  set('ten',UP(x.ten));cs.loaiHinh=loai;set('nganhNghe',(x.nganhNghe||'').trim()||L.nn);
+  set('diaChi',(x.diaChi||'').trim());set('phuongXa',(x.phuongXa||'').trim());set('tinhTp',(x.tinhTp||'').trim());
+  set('namHD',(x.namHD||'').trim());set('chuCoSo',UP(x.chuCoSo));set('sdt',(x.sdt||'').trim());set('quanLy',(x.quanLy||'').trim());
+  if(x.pccc==='co')cs.thamDuyet=has(x.pcccSo)?x.pcccSo.trim():'Có';
+  if(num(x.rong)>0)cs.rong=String(num(x.rong));if(num(x.dai)>0)cs.dai=String(num(x.dai));
+  if(num(x.soTang)>0)cs.soTang=String(Math.round(num(x.soTang)));cs.coLung=!!x.coLung;
+  set('ketCau',x.ketCau==='khac'?(x.ketCauKhac||'').trim():x.ketCau);
+  /* công năng từng tầng */
+  if(T.some(t=>has(x['cn_'+t.k]))||(x.sanThuong&&has(x.cn_st))){
+    const ln=T.map((t,i)=>{const v=sach(x['cn_'+t.k])||(i===0?'nơi trông giữ xe, '+L.kd:'nơi sinh hoạt, nghỉ ngơi');return i===0?`01 ${t.t.toLowerCase()} dùng làm ${v}`:`${t.t} dùng làm ${v}`});
+    if(x.sanThuong&&has(x.cn_st))ln.push('Sân thượng dùng làm '+sach(x.cn_st));
+    cs.congNang=ln.join('\n');
+  }
+  /* cầu thang, lối thoát */
+  const cua=x.cuaChinh&&x.cuaChinh!=='khac'?x.cuaChinh:'cửa ra vào';
+  let ct=T.length>1?`${pad2(Math.max(1,Math.round(num(x.soCauThang))||1))} cầu thang bộ${x.cauThangLoai?' '+x.cauThangLoai:''}${has(x.cauThangViTri)?' (vị trí: '+x.cauThangViTri.trim()+')':''} thông từ tầng trệt lên các tầng trên để đi lại và thoát nạn khi có sự cố xảy ra`:'Nhà 01 tầng, không có cầu thang';
+  ct+=`; lối ra vào chính bằng ${cua} ở mặt tiền, thông ra ${has(x.duong)?duongDayDu(x.duong):'đường phía trước'}`;
+  if(x.cuaSau==='co')ct+='; lối ra phía sau: '+(has(x.cuaSauMoTa)?x.cuaSauMoTa.trim():'có');else if(x.cuaSau==='khong')ct+='; không có lối ra phía sau';
+  cs.cauThang=ct;
+  /* công năng, người */
+  cs.cn={kd:!!x.cnKd,o:!!x.cnO,kho:!!x.cnKho,xe:!!x.cnXe,vp:!!x.cnVp,dv:!!x.cnDv};cs.nhaO=!!x.cnO;
+  set('khoMoTa',(x.khoMoTa||'').trim());set('soNguoiLV',has(x.soNguoiLV)?String(Math.round(num(x.soNguoiLV))):'');
+  cs.soXeMay=x.cnXe?(has(x.soXeMay)?String(Math.round(num(x.soXeMay))):'2'):'0';
+  let hh=/nha hang|quan|ca phe|spa|nha tro|cat toc/.test(norm(loai))?'anuong':L.xang?'gas':L.kho?'kho':'de';if(x.banGas==='co')hh='gas';cs.hangHoa=hh;
+  set('chatChay',(x.chatChay||'').trim()||L.chat);
+  const gas=x.bep==='gas'||x.bep==='ca2',lua=['hút thuốc vứt tàn'];if(x.banTho)lua.unshift('thắp nhang thờ cúng');if(gas)lua.unshift('bếp gas đun nấu');else if(x.bep==='dien')lua.unshift('đun nấu');
+  cs.nguonNhiet=`ngọn lửa trần (${lua.join(', ')}…), sự cố hệ thống điện, thiết bị điện${x.xeDien?', sạc xe điện, pin lithium':''}, vi phạm quy định về PCCC khi sử dụng điện`;
+  /* vị trí, giáp ranh */
+  cs.huong=H;set('duong',duongTen(x.duong));if(num(x.rongDuong)>0)cs.rongDuong=vn(num(x.rongDuong));set('duongChinh',(x.duongChinh||'').trim());
+  const g={Bac:'',Dong:'',Nam:'',Tay:''};g[H]=has(x.duong)?cap1(duongDayDu(x.duong)):'';g[LEFT[H]]=g[OPP[LEFT[H]]]=g[OPP[H]]='Nhà dân';cs.giap=g;/* phiếu không hỏi giáp ranh: ba phía còn lại tạm ghi nhà dân, như sơ đồ của phần mềm */
+  if(x.xeVao==='khong')cs.giaoThong=`${cap1(has(x.duong)?duongDayDu(x.duong):'đường trước cơ sở')}${num(x.rongDuong)>0?' rộng khoảng '+vn(num(x.rongDuong))+'m':''}, xe chữa cháy không vào được tới trước cơ sở, phải dừng ở tuyến đường lớn gần nhất và triển khai đường vòi vào.`;
+  /* nguồn nước */
+  const bon=has(x.bonNuoc)||has(x.bonNuocViTri);
+  cs.nuoc=[{loai:'trong',ten:bon?'Bồn nước sinh hoạt':'Nguồn nước sinh hoạt',luuLuong:num(x.bonNuoc)>0?Math.round(num(x.bonNuoc))+' lít':'',viTri:(x.bonNuocViTri||'').trim(),kc:'',luuY:''}];
+  if(x.truNuoc==='co')cs.nuoc.push({loai:'ngoai',ten:'Trụ nước chữa cháy',luuLuong:'14 l/s',viTri:(x.truNuocViTri||'').trim(),kc:has(x.truNuocKc)?String(Math.round(num(x.truNuocKc))):'',luuY:'Xe và máy bơm chữa cháy lấy nước được'});
+  else if(x.truNuoc!=='khong')cs.nuoc.push({loai:'ngoai',ten:'Trụ nước',luuLuong:'14 l/s',viTri:'',kc:'',luuY:'Xe và máy bơm chữa cháy lấy nước được'});
+  if(num(x.bonNuoc)>0)cs.nuocBe=`Cơ sở có 01 bồn chứa nước sinh hoạt dung tích khoảng ${Math.round(num(x.bonNuoc))} lít${has(x.bonNuocViTri)?' ('+x.bonNuocViTri.trim()+')':''}, có thể dùng phục vụ công tác chữa cháy khi cần thiết.`;
+  cs.aoHo=has(x.aoHo)?x.aoHo.trim():'Không';
+  /* lưu ý an toàn */
+  const no=[];if(x.cnXe)no.push('khu vực để xe máy ở tầng trệt (xe có xăng trong bình)');if(gas)no.push('khu vực bếp có sử dụng bình gas'+(has(x.bepViTri)?' ('+x.bepViTri.trim()+')':''));if(x.banGas==='co')no.push('khu vực chứa gas, xăng dầu để bán');if(x.chatNH)no.push('nơi cất giữ '+(has(x.chatNHMoTa)?x.chatNHMoTa.trim():'chất dễ cháy nổ'));if(x.xeDien)no.push('nơi để, sạc xe điện, pin lithium');
+  const kho=[];if(x.longSat)kho.push('ban công, cửa sổ có khung sắt bảo vệ bịt kín, khó tiếp cận cứu người từ bên ngoài');if(x.xeVao==='khong')kho.push('xe chữa cháy không vào được tới trước cơ sở');
+  cs.luuY={no:no.length?cap1(no.join('; ')):'Không có',khoTiepCan:kho.length?cap1(kho.join('; ')):'Không có'};
+  /* đội, phương tiện */
+  let ds=(x.doi||[]).filter(r=>has(r.hoTen));if(!ds.length&&has(x.chuCoSo))ds=[{hoTen:x.chuCoSo,sdt:x.sdt}];
+  if(ds.length)cs.doi=ds.map((r,i)=>({hoTen:TEN(r.hoTen),chucDanh:i===0?'Đội trưởng':'Đội viên',sdt:(r.sdt||'').trim(),noiCT:''}));
+  const pt=[],P=x.pt||{};
+  PTL.forEach(([k,ten,dvt])=>{const r=P[k];if(r&&num(r.sl)>0)pt.push({ten,dvt,sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
+  (x.pt2||[]).forEach(r=>{if(has(r.ten)&&num(r.sl)>0)pt.push({ten:r.ten.trim(),dvt:'Cái',sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
+  if(pt.length)cs.pt=pt;
+  /* tình huống giả định: không vượt số tầng */
+  cs.th=TH_MAU.map(t=>({...t,tang:Math.min(t.tang,T.length)}));cs.th[2].tang=T.length;/* tình huống 3 ở tầng trên cùng */
+  if(!x.cnO)cs.th[2].viTri=T.length>1?'khu vực tầng trên':'khu vực phía sau nhà';
+  cs.phieuCS={ngayKhai:x.ngayKhai||today(),nguoiKhai:TEN(x.nguoiKhai||x.chuCoSo),xacNhan:!!x.camKet,ghiChu:ghiChu(x,pt.length)};
+  return cs;
+}
+function ghiChu(x,nPt){
+  const g=[],A=(l,v)=>{if(has(v))g.push(l+': '+String(v).trim())};
+  if(has(x.namSinh)||has(x.noiO))g.push('Chủ cơ sở: '+[has(x.namSinh)?'năm sinh '+x.namSinh.trim():'',has(x.noiO)?'nơi ở: '+x.noiO.trim():''].filter(Boolean).join('; ')+'.');
+  if(!x.huong)g.push('Hướng mặt tiền: cơ sở không rõ – tạm để hướng Nam; cần xác định lại hướng.');
+  if(x.xeVao==='khongro')g.push('Xe chữa cháy vào tới trước nhà: cơ sở không rõ.');
+  if(x.truNuoc==='khong')g.push('Trụ nước chữa cháy gần nhà: cơ sở khai không có.');else if(x.truNuoc!=='co')g.push('Trụ nước chữa cháy gần nhà: cơ sở không rõ – cần xác định.');
+  A('Giờ mở cửa',x.gioMo);if(x.cnO)A('Số người ngủ lại ban đêm',x.soNguoiDem);
+  if(x.bep)g.push('Nấu ăn: '+({gas:'bếp gas',dien:'bếp điện, bếp từ',ca2:'bếp gas và bếp điện',khong:'không nấu ăn trong nhà'}[x.bep])+(has(x.bepViTri)?' – '+x.bepViTri.trim():''));
+  if(x.banTho)g.push('Có bàn thờ, thắp nhang.');if(x.xeDien)g.push('Có xe điện / sạc pin lớn trong nhà.');
+  if(x.banGas==='co')g.push('Cơ sở có bán gas, xăng dầu – kiểm tra lại diện quản lý.');if(x.chatNH)A('Cất giữ chất dễ cháy nổ',x.chatNHMoTa||'có');
+  A('Tủ điện, CB tổng',x.tuDien);A('Cửa chính',x.cuaChinh==='khac'?'khác':x.cuaChinh);
+  if(x.cuaSau==='co')A('Lối ra phía sau',x.cuaSauMoTa||'có');else if(x.cuaSau==='khong')g.push('Không có lối ra phía sau.');
+  if(x.longSat)g.push('Ban công, cửa sổ có lồng sắt bịt kín.');if(x.sanThuong)g.push('Có sân thượng'+(has(x.cn_st)?' – '+x.cn_st.trim():'')+'.');
+  if(x.ketCau!==KC[0][0])g.push('Kết cấu: '+(x.ketCau==='khac'?(x.ketCauKhac||'khác'):x.ketCau)+' – cần xác định lại bậc chịu lửa.');
+  if(x.pccc==='co')A('Văn bản thẩm duyệt / nghiệm thu PCCC (kiểm tra lại)',x.pcccSo||'có');
+  if(!nPt)g.push('Phương tiện PCCC: cơ sở khai CHƯA CÓ – danh sách phương tiện đang để mức tối thiểu mặc định, cần hướng dẫn cơ sở trang bị.');
+  A('Ghi chú của cơ sở',x.ghiChu);
+  if(!x.camKet)g.push('Người khai chưa đánh dấu ô xác nhận thông tin.');
+  return g;
+}
+/* ----- Mã gửi bằng tin nhắn: chỉ gửi những mục khác mặc định, nén (nếu máy hỗ trợ), viết bằng chữ cái và chữ số để Zalo không đổi ký tự ----- */
+const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function b62(u){const g=[0];for(const by of [1,...u]){let c=by;for(let j=0;j<g.length;j++){c+=g[j]*256;g[j]=c%62;c=Math.floor(c/62)}while(c){g.push(c%62);c=Math.floor(c/62)}}let s='';for(let j=g.length-1;j>=0;j--)s+=B62[g[j]];return s}
+function ub62(s){const g=[0];for(const ch of s){let c=B62.indexOf(ch);if(c<0)throw new Error('ký tự lạ');for(let j=0;j<g.length;j++){c+=g[j]*62;g[j]=c&255;c=c>>8}while(c){g.push(c&255);c=c>>8}}g.reverse();if(g[0]!==1)throw new Error('mã hỏng');return new Uint8Array(g.slice(1))}
+async function quaLuong(u,S){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer())}
+function rutGon(x){
+  const B=blank(),L=LOAI[x.loaiHinh]||{},o={id:x.id,created:x.created,ngayKhai:x.ngayKhai||today()};
+  for(const k in x){
+    if(k in o||k==='updated'||k==='daGui')continue;const v=x[k];
+    if(!(k in B)&&(v===undefined||v===null||v===''||v===false))continue;
+    if((k==='chatChay'&&String(v).trim()===L.chat)||(k==='nganhNghe'&&String(v).trim()===L.nn))continue;
+    if(JSON.stringify(v)!==JSON.stringify(B[k]))o[k]=v;
+  }
+  return o;
+}
+const moRong=o=>({...blank(),...o});
+async function maHoa(x){
+  const js=JSON.stringify({p:2,f:rutGon(x)}),u=new TextEncoder().encode(js);
+  try{if(typeof CompressionStream==='function'&&typeof DecompressionStream==='function'){const z=await quaLuong(u,new CompressionStream('deflate'));const lai=new TextDecoder().decode(await quaLuong(ub62(b62(z)),new DecompressionStream('deflate')));if(lai===js)return 'PCCC1Z['+b62(z)+']'}}catch(e){}
+  return 'PCCC1J['+b62(u)+']';
+}
+/* trả về {p,f} hoặc {p,cs}; ném lỗi có mã: thieu, sai, cu, hong */
+async function giaiMa(txt){
+  const m=String(txt||'').match(/PCCC1([ZJ])\s*\[([0-9A-Za-z\s]*)(\])?/);if(!m)return null;
+  const loi=c=>{const e=new Error(c);e.ma=c;return e};
+  if(!m[3])throw loi('thieu');
+  let u;try{u=ub62(m[2].replace(/\s+/g,''))}catch(e){throw loi('sai')}
+  if(m[1]==='Z'){if(typeof DecompressionStream!=='function')throw loi('cu');try{u=await quaLuong(u,new DecompressionStream('deflate'))}catch(e){throw loi('hong')}}
+  try{return JSON.parse(new TextDecoder().decode(u))}catch(e){throw loi('hong')}
+}
+const V=2;
+return {V,LOAI,PTL,KC,TH_MAU,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn,toCS,ghiChu,b62,ub62,rutGon,moRong,maHoa,giaiMa};
+})();
+/* PHIEU-CHUNG>> */
+/* ===== Phiếu cơ sở tự điền gửi bằng tin nhắn (mã PCCC1Z[…] / PCCC1J[…], tạo bởi phieu-thong-tin.html) ===== */
+async function giaiMaPhieu(txt){
+  const LAI=' Hãy chép lại đủ cả tin nhắn cơ sở gửi, hoặc nhờ cơ sở gửi lại.';
+  let j;try{j=await PHIEU.giaiMa(txt)}catch(e){throw new Error({thieu:'Mã phiếu trong tin nhắn bị thiếu đoạn cuối (không thấy dấu ] ở cuối mã).'+LAI,sai:'Mã phiếu bị sai.'+LAI,cu:'Trình duyệt này đã cũ, chưa đọc được mã phiếu. Hãy mở phần mềm bằng Chrome, Edge hoặc Safari bản mới.',hong:'Mã phiếu bị hỏng hoặc thiếu một đoạn.'+LAI}[e.ma]||'Không đọc được mã phiếu.'+LAI)}
+  if(!j)return null;
+  let cs;
+  if(j.f&&j.f.id)cs=PHIEU.toCS(PHIEU.moRong(j.f));
+  else if(j.cs&&j.cs.id){cs=j.cs;const T=blankCS().th;cs.th=T.map((t,i)=>({...t,...((cs._th||[])[i]||{})}));delete cs._th}
+  else throw new Error('Đoạn mã không phải phiếu thông tin cơ sở.');
+  return cs;
+}
+const laTrong=c=>!has(c.ten)&&!has(c.diaChi)&&!has(c.chuCoSo)&&!has(c.sdt);
+/* ghép phiếu vào hồ sơ có sẵn: mục phiếu có thì thay; ảnh, sơ đồ đã chỉnh và các mục cán bộ tự ghi thì giữ */
+function ghepPhieu(t,cs,moi){
+  const hinh=c=>[c.rong,c.dai,c.soTang,!!c.coLung,c.huong].join('|'),cu=hinh(t),thMD=JSON.stringify(t.th)===JSON.stringify(blankCS().th);
+  for(const [k,v] of Object.entries(cs)){
+    if(['id','created','updated','th','anh','obj'].includes(k))continue;
+    t[k]=v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k])?{...t[k],...v}:v;
+  }
+  if(thMD||moi)t.th=cs.th;else{const n=nFloors(t);t.th.forEach(x=>{if((x.tang||1)>n)x.tang=n})}
+  if(moi||hinh(t)!==cu)t.obj=null;
+  t.phieuId=cs.id;t.updated=Date.now();return t;
+}
+async function napMaPhieu(txt){
+  let cs;try{cs=await giaiMaPhieu(txt)}catch(e){alert(e.message);return true}
+  if(!cs)return false;
+  const tenP='"'+(cs.ten||'cơ sở chưa ghi tên')+'"',ngay=cs.phieuCS&&cs.phieuCS.ngayKhai?' (khai ngày '+String(cs.phieuCS.ngayKhai).split('-').reverse().join('/')+')':'';
+  let t=ALL.find(x=>x.phieuId===cs.id||x.id===cs.id),kq;
+  if(t){
+    if(!laTrong(t)&&!confirm(`Phiếu của ${tenP}${ngay} đã được nạp trước đây vào cơ sở "${t.ten}".\n\nBấm OK: cập nhật cơ sở này theo phiếu mới (ảnh, sơ đồ và các mục cán bộ tự ghi thêm được giữ lại).\nBấm Hủy: không nạp.`))return true;
+    ghepPhieu(t,cs,laTrong(t));kq='Đã cập nhật theo phiếu của '+tenP;
+  }else if(cur&&(laTrong(cur)||confirm(`Nạp phiếu của ${tenP}${ngay} vào cơ sở đang mở "${cur.ten||'(chưa đặt tên)'}"?\n\nBấm OK: nạp vào cơ sở đang mở (ảnh, sơ đồ được giữ lại).\nBấm Hủy: tạo cơ sở mới từ phiếu.`))){
+    const moi=laTrong(cur);t=ghepPhieu(cur,cs,moi);kq='Đã nạp phiếu của '+tenP+' vào cơ sở đang mở';
+  }else{t=upgrade(cs);t.phieuId=cs.id;if(ALL.some(x=>x.id===t.id))t.id=uid();ALL.push(t);kq='Đã tạo cơ sở mới từ phiếu của '+tenP}
+  cur=t;sel=null;dSel=0;await DB.put(t);refreshList();setTab('info');toast(kq);return true;
+}
+$('#bDanPhieu').onclick=async()=>{
+  let t='';try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}
+  if(!/PCCC1[ZJ]\s*\[/.test(t))t=prompt('Dán tin nhắn phiếu cơ sở gửi qua Zalo vào ô dưới đây (máy tính: bấm Ctrl+V; iPad, điện thoại: giữ tay vào ô → Dán), rồi bấm OK:')||'';
+  if(!t.trim())return;
+  if(!await napMaPhieu(t))alert('Không thấy mã phiếu (đoạn bắt đầu bằng PCCC1…) trong nội dung đã dán. Hãy chép cả tin nhắn cơ sở gửi rồi thử lại.');
+};
 function upgrade(c){const b=blankCS();const m=Object.assign(b,c);for(const k of['cn','giap','luuY','nv','cnch','cd','anh','tt','kt'])m[k]=Object.assign(blankCS()[k],c[k]||{});if(!m.anh.khac)m.anh.khac=[];if(String(m.cd.canCu||'').trim()===CANCU_CU.trim())m.cd.canCu=CANCU;if(!Array.isArray(m.th)||m.th.length<3||!m.th[0].thoiDiem)m.th=blankCS().th;for(const k of['pt','doi','dt'])if(!Array.isArray(m[k])||(m[k][0]&&!('sl' in m[k][0])&&k==='pt'))m[k]=blankCS()[k];if(c.icons||(m.obj&&!Array.isArray(m.obj)))m.obj=null;if(Array.isArray(m.nuoc))m.nuoc=m.nuoc.map(w=>({loai:w.loai||(w.phia==='trong'?'trong':'ngoai'),ten:w.ten||'',luuLuong:w.luuLuong||'',viTri:w.viTri||'',kc:w.kc??w.khoangCach??'',luuY:w.luuY||''}));delete m.icons;delete m.site;delete m.lucLuong;delete m.phuongTien;objV2(m,c);return m}
 
 /* ================= KHỞI ĐỘNG ================= */

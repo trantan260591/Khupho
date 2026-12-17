@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+/* Kiểm tra khối dùng chung PHIEU (giữa "<<PHIEU-CHUNG" và "PHIEU-CHUNG>>") có y hệt nhau ở
+   phieu-thong-tin.html và phuong-an-pccc.html, và danh mục loại hình LOAI của phần mềm khớp với khối đó.
+
+   Cách chạy:  node cong-cu/kiem-tra-dong-bo.js          (chỉ kiểm tra)
+               node cong-cu/kiem-tra-dong-bo.js --chep   (chép khối từ phiếu sang phần mềm rồi kiểm tra)
+
+   Thoát với mã 1 nếu có chỗ lệch. */
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const GOC=path.resolve(__dirname,'..');
+const F_PHIEU=path.join(GOC,'phieu-thong-tin.html'),F_APP=path.join(GOC,'phuong-an-pccc.html');
+const DAU='/* <<PHIEU-CHUNG',CUOI='/* PHIEU-CHUNG>> */';
+function khoi(s,ten){
+  const a=s.indexOf(DAU),b=s.indexOf(CUOI);
+  if(a<0||b<a)throw new Error('Không thấy khối PHIEU-CHUNG trong '+ten);
+  if(s.indexOf(DAU,a+1)>=0)throw new Error('Có hơn một khối PHIEU-CHUNG trong '+ten);
+  return {a,b:b+CUOI.length,text:s.slice(a,b+CUOI.length)};
+}
+let phieu=fs.readFileSync(F_PHIEU,'utf8'),app=fs.readFileSync(F_APP,'utf8');
+const kp=khoi(phieu,'phieu-thong-tin.html');
+if(process.argv.includes('--chep')){
+  const ka=khoi(app,'phuong-an-pccc.html');
+  app=app.slice(0,ka.a)+kp.text+app.slice(ka.b);fs.writeFileSync(F_APP,app);
+  console.log('Đã chép khối PHIEU-CHUNG từ phiếu sang phần mềm.');
+}
+const ka=khoi(app,'phuong-an-pccc.html');
+let loi=0;
+if(kp.text!==ka.text){
+  loi++;const x=kp.text.split('\n'),y=ka.text.split('\n');let i=0;while(i<x.length&&x[i]===y[i])i++;
+  console.log('LỆCH: khối PHIEU-CHUNG khác nhau từ dòng '+(i+1)+' của khối:\n  phiếu:     '+(x[i]||'(hết)').slice(0,160)+'\n  phần mềm:  '+(y[i]||'(hết)').slice(0,160));
+}else console.log('Khối PHIEU-CHUNG: hai tệp giống nhau ('+kp.text.split('\n').length+' dòng).');
+/* LOAI của phần mềm (khai báo đầu tiên, ngoài khối) so với LOAI trong khối */
+function layLOAI(s){
+  const a=s.indexOf('const LOAI={');if(a<0)throw new Error('Không thấy LOAI của phần mềm');
+  let i=s.indexOf('{',a),sau=0,q=null;
+  for(let j=i;j<s.length;j++){const c=s[j];
+    if(q){if(c==='\\'){j++;continue}if(c===q)q=null;continue}
+    if(c==="'"||c==='"'||c==='`'){q=c;continue}
+    if(c==='{')sau++;else if(c==='}'&&--sau===0)return vm.runInNewContext('('+s.slice(i,j+1)+')');
+  }
+  throw new Error('LOAI của phần mềm không đóng ngoặc');
+}
+const ngoai=layLOAI(app.slice(0,ka.a))||{};
+const ctx={Blob:class{},Response:class{},TextEncoder,TextDecoder,console};
+const P=vm.runInNewContext(kp.text+';PHIEU',ctx);
+for(const [ten,L] of Object.entries(P.LOAI)){
+  const A=ngoai[ten];if(!A){loi++;console.log('LỆCH: loại hình "'+ten+'" có trong phiếu nhưng phần mềm không có');continue}
+  for(const k of ['nn','kd','chat','xang','kho','vp'])if((L[k]||'')!==(A[k]||'')){loi++;console.log(`LỆCH: LOAI["${ten}"].${k} khác nhau`)}
+}
+for(const ten of Object.keys(ngoai))if(!P.LOAI[ten]){loi++;console.log('LỆCH: loại hình "'+ten+'" có trong phần mềm nhưng phiếu không có')}
+if(!loi)console.log('Danh mục loại hình: khớp ('+Object.keys(P.LOAI).length+' loại).');
+process.exit(loi?1:0);

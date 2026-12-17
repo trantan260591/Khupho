@@ -38,12 +38,17 @@ Mẫu đầy đủ, chạy được ngay: `cong-cu/vi-du/phieu-mau.json`. Đây 
    - Nhờ đó tệp mới **thay** cơ sở cũ khi nhập, không sinh bản trùng.
    - Nhắc người dùng: những gì họ tự sửa trong phần mềm sau lần nhập trước sẽ bị thay.
 
-### Khi người dùng gửi tệp cơ sở tự điền
+### Khi người dùng gửi phiếu cơ sở tự điền
 
-Cơ sở có thể tự điền **Phiếu thông tin cơ sở** (`phieu-thong-tin.html`, xem mục cuối) rồi gửi tệp `phieu-PCCC_….json`. Tệp này chỉ có **thông tin** (không có ảnh, không có sơ đồ): thông tin chung, phương tiện, người tham gia chữa cháy và các ghi chú (`phieuCS.ghiChu`). Khi người dùng chuyển tệp đó cho Claude:
+Cơ sở có thể tự điền **Phiếu thông tin cơ sở** (`phieu-thong-tin.html`, xem mục cuối) rồi gửi:
 
-1. Đọc `data[0].phieuCS.ghiChu` (giáp ranh, tủ điện, bếp, lối ra…). Ảnh và bố trí bên trong do người dùng gửi riêng; ghi ảnh vào `anh` của phiếu như thường.
-2. Viết phiếu với `"tepCoSo": "<đường dẫn tệp cơ sở gửi>"`. Công cụ lấy tệp đó làm nền, **giữ mã hồ sơ** (và ảnh nếu tệp có), rồi mới áp `thongTin`, `cs`, `soDo`. Ảnh ghi thêm trong `anh.khac` được nối vào sau.
+- thường là **một tin nhắn Zalo** có đoạn mã `PCCC1Z[…]` (hoặc `PCCC1J[…]`);
+- hoặc tệp `phieu-PCCC_….json`.
+
+Phiếu chỉ có **thông tin** (không có ảnh, không có sơ đồ): thông tin chung, phương tiện, người tham gia chữa cháy và các ghi chú (`phieuCS.ghiChu`). Khi người dùng chuyển phiếu đó cho Claude:
+
+1. Nếu là tin nhắn: lưu nguyên văn vào một tệp `.txt` trong thư mục tạm. Xem nội dung bằng cách giải mã (xem mục cuối) rồi đọc `phieuCS.ghiChu` (tủ điện, bếp, lối ra…). Ảnh và bố trí bên trong do người dùng gửi riêng; ghi ảnh vào `anh` của phiếu như thường.
+2. Viết phiếu với `"tepCoSo": "<đường dẫn tệp .txt hoặc .json cơ sở gửi>"`. Công cụ lấy tệp đó làm nền, **giữ mã hồ sơ** (và ảnh nếu tệp có), rồi mới áp `thongTin`, `cs`, `soDo`. Ảnh ghi thêm trong `anh.khac` được nối vào sau.
 3. Chạy công cụ như thường. Tệp kết quả có cùng mã với tệp cơ sở gửi. Nếu người dùng đã nhập tệp của cơ sở, phần mềm sẽ hỏi trước khi thay.
 
 **Dữ liệu thật của người dùng không đưa vào kho mã.** Gồm tên, địa chỉ, số điện thoại, ảnh, phiếu. Làm trong thư mục tạm (scratchpad). Kho mã chỉ chứa công cụ và phiếu mẫu giả.
@@ -61,7 +66,7 @@ Cơ sở có thể tự điền **Phiếu thông tin cơ sở** (`phieu-thong-ti
 }
 ```
 
-- **`tepCoSo`** (không bắt buộc): tệp `.json` cơ sở tự gửi qua Phiếu thông tin. Dùng làm nền thay cho hồ sơ trống.
+- **`tepCoSo`** (không bắt buộc): cái cơ sở tự gửi qua Phiếu thông tin: tệp `.json`, hoặc tệp `.txt` chứa nguyên tin nhắn có mã `PCCC1…`. Dùng làm nền thay cho hồ sơ trống.
 - **`thongTin`**: các dòng "Tên mục: nội dung", giống ô "Dán nhanh" của phần mềm. Phần mềm tự hiểu tên, địa chỉ, phường, người đứng đầu, điện thoại, loại hình, kích thước, số tầng, lửng, hướng, đường, giáp ranh, đội trưởng, đội viên…
 - **`cs`**: ghi thẳng vào hồ sơ. Tên mục xem `blankCS()` trong `phuong-an-pccc.html`.
   - Mục là đối tượng (`giap`, `cd`, `nv`, `cnch`, `luuY`…) thì **gộp** từng khóa.
@@ -163,12 +168,29 @@ Hướng tấn công chính trên sơ đồ tình huống cháy do phần mềm 
 Một trang riêng, gọn, cho **chủ cơ sở** tự điền trên điện thoại, không cần cài gì.
 
 - Hỏi những gì chủ cơ sở biết: thông tin chung, thông tin chủ cơ sở (họ tên, năm sinh, điện thoại, nơi ở, người quản lý trực tiếp; không hỏi số căn cước; năm sinh, nơi ở không có chỗ trong hồ sơ nên vào `phieuCS.ghiChu`), kích thước, số tầng, công năng từng tầng, cầu thang, lối ra, hoạt động (người, xe, bếp, bàn thờ, chất dễ cháy, tủ điện), xung quanh (hướng, đường, trụ nước, bồn nước), phương tiện PCCC đang có, người tham gia chữa cháy, ghi chú thêm. **Không có phần ảnh và sơ đồ** (người dùng yêu cầu bỏ để phiếu chỉ điền thông tin).
-- Tự lưu nháp trên máy (IndexedDB), điền dần được.
-- **Gửi cho cán bộ**: tạo một tệp `phieu-PCCC_<tên>_<ngày>.json` đúng dạng sao lưu của phần mềm (`{app:'hoso_pccc', v:2, data:[cs]}`), gửi qua Zalo bằng nút chia sẻ của máy, hoặc lưu về máy rồi đính kèm.
-- **Chép nội dung chữ**: tin nhắn đọc được ngay; phần đầu dán được vào ô "Dán nhanh" của phần mềm.
+- Tự lưu nháp trên máy (IndexedDB, dự phòng localStorage), điền dần được. Máy không cho lưu thì vẫn điền và gửi được, chỉ không giữ khi tắt trang.
+- **Gửi cho cán bộ** (cách chính): chép phiếu thành **một tin nhắn chữ** để dán vào Zalo. Lý do: chủ cơ sở hay mở phiếu ngay trong Zalo, mà trình xem của Zalo (và Facebook…) chặn tải tệp và chia sẻ tệp, nên cách gửi tệp không chạy được.
+  - Tin nhắn gồm vài dòng đọc được (tên, địa chỉ, chủ cơ sở, ngày khai) và đoạn mã `PCCC1Z[…]`.
+  - Mã = JSON `{p:2, f:<các mục phiếu khác mặc định>}`, nén `deflate` (CompressionStream), viết bằng 62 ký tự chữ cái và chữ số (không dùng dấu câu để Zalo không đổi thành biểu tượng). Máy không nén được thì dùng `PCCC1J[…]` (không nén, dài gấp đôi).
+  - Phiếu điền đủ: tin nhắn khoảng 1.400 ký tự.
+  - Chép bằng `execCommand('copy')` ngay lúc bấm nút (chạy được trong trình xem của Zalo), thêm `navigator.clipboard` nếu có. Không chép được thì hiện ô chữ để người dùng tự chọn và sao chép.
+  - Máy có nút Chia sẻ (Safari, Chrome) thì thêm nút gửi tin nhắn qua phần chia sẻ.
+  - Mở trong Zalo qua đường link thì hiện lời nhắc "Mở bằng trình duyệt" để lưu nháp chắc chắn.
+- **Cách khác** (gấp lại): gửi hoặc lưu tệp `phieu-PCCC_<tên>_<ngày>.json` (`{app:'hoso_pccc', v:2, data:[cs]}`), chép bản chữ dễ đọc (phần đầu dán được vào ô "Dán nhanh" như các dòng "Tên mục: nội dung").
 - **In phiếu đã điền / In phiếu trống**: khổ A4 (phiếu trống 4 trang).
 
-Cách chuyển sang hồ sơ (hàm `toCS()` trong trang):
+Cán bộ nạp tin nhắn vào phần mềm: dán cả tin nhắn vào ô **"Dán nhanh"** rồi bấm "Điền tự động", hoặc bấm nút **"📋 Dán phiếu Zalo"** trên thanh trên cùng (đọc bộ nhớ tạm; không đọc được thì hiện ô để dán).
+
+- Đang mở cơ sở trống: điền phiếu vào cơ sở đó (ảnh đã thêm được giữ).
+- Phiếu đã nạp trước đây (nhận theo `phieuId` = mã phiếu): hỏi rồi cập nhật. Mục có trong phiếu thì thay; ảnh, mục cán bộ tự ghi giữ nguyên. Sơ đồ chỉ vẽ lại khi kích thước, số tầng, lửng hay hướng thay đổi.
+- Đang mở cơ sở khác có tên: hỏi nạp vào cơ sở đang mở (OK) hay tạo cơ sở mới (Hủy).
+- Mã thiếu đoạn cuối hoặc hỏng: báo để cán bộ chép lại đủ tin nhắn.
+
+Giải mã thử bằng Node (để đọc phiếu người dùng gửi): lấy khối `PHIEU-CHUNG` trong `phieu-thong-tin.html`, chạy bằng `vm` như `docCoSo()` trong `tao-file-nhap.js`, rồi `PHIEU.toCS(PHIEU.moRong((await PHIEU.giaiMa(tinNhan)).f))`.
+
+**Khối dùng chung `PHIEU`.** Danh mục, giá trị mặc định của phiếu (`blank`), cách chuyển phiếu thành hồ sơ (`toCS`, `ghiChu`) và mã tin nhắn (`maHoa`, `giaiMa`) nằm trong khối `/* <<PHIEU-CHUNG … PHIEU-CHUNG>> */`. Khối này có **y hệt** ở cả hai tệp, vì phần mềm cần nó để giải mã tin nhắn. Sửa khối trong `phieu-thong-tin.html`, rồi chạy `node cong-cu/kiem-tra-dong-bo.js --chep` để chép sang phần mềm và kiểm tra. Lệnh không có `--chep` chỉ kiểm tra (cả `LOAI` của phần mềm). Đổi giá trị mặc định trong `blank()` làm đổi nghĩa những tin nhắn đã gửi trước đó, vì mã chỉ chứa các mục khác mặc định; khi cần đổi thì tăng `V` và xử lý bản cũ ở `giaiMaPhieu()` của phần mềm.
+
+Cách chuyển sang hồ sơ (hàm `toCS(x)` trong khối dùng chung):
 
 - Không hỏi giáp ranh (người dùng thấy không cần). `giap`: phía mặt tiền ghi tên đường, ba phía còn lại tạm ghi "Nhà dân" (giống sơ đồ của phần mềm khi để trống). Không rõ hướng thì tạm để Nam và ghi chú lại.
 - Tên cơ sở, tên chủ cơ sở viết hoa; tên người trong đội viết hoa chữ đầu.
@@ -177,4 +199,4 @@ Cách chuyển sang hồ sơ (hàm `toCS()` trong trang):
 - Tình huống giả định lấy mẫu của phần mềm, tình huống 3 đặt ở tầng trên cùng, không vượt số tầng.
 - Những ý không có chỗ trong hồ sơ để ở `phieuCS.ghiChu`; phần mềm hiện thành thẻ **"Thông tin cơ sở tự khai"** ở đầu thẻ "1. Thông tin cơ sở".
 
-Danh mục loại hình (`LOAI`) và tên phương tiện chép từ `phuong-an-pccc.html`: sửa bên đó thì sửa cả bên này.
+Danh mục loại hình (`LOAI`) của phần mềm và `LOAI` trong khối dùng chung phải khớp: sửa bên này thì sửa cả bên kia (`kiem-tra-dong-bo.js` báo nếu lệch).
