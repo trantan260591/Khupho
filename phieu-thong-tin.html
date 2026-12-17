@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="chuaChay">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -73,6 +73,11 @@ details.khac summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:1
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2933;color:#fff;padding:10px 16px;border-radius:20px;font-size:14.5px;z-index:30;max-width:90vw;text-align:center}
 .toast[hidden]{display:none}
 [hidden]{display:none!important}
+/* Khi phần chạy của phiếu chưa chạy (iPhone mở tệp ở chế độ xem trước): chỉ hiện lời hướng dẫn */
+#chuaChay{display:none;margin:0 0 12px;font-size:16px;line-height:1.5}
+#chuaChay a{color:var(--pri);font-weight:600;word-break:break-all}
+.chuaChay #chuaChay{display:block}
+.chuaChay #gioiThieu,.chuaChay #secGui,.chuaChay .bar{display:none}
 @media (min-width:700px){.modal{align-items:center}.modal .box{border-radius:16px}}
 #print{display:none}
 
@@ -112,8 +117,15 @@ details.khac summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:1
   <h1>PHIẾU THÔNG TIN CƠ SỞ<br><span style="font-weight:normal;font-size:15px">phục vụ lập hồ sơ phòng cháy, chữa cháy và cứu nạn, cứu hộ</span></h1>
 </header>
 <main id="app">
+  <div class="note" id="chuaChay">
+    <b>⚠ Điện thoại đang mở phiếu ở chế độ xem trước nên chưa điền được.</b><br>
+    Thường gặp trên iPhone khi bấm vào tệp phiếu gửi qua Zalo: máy chỉ cho xem, không hiện các ô để điền.<br><br>
+    <b>Cách mở để điền:</b> bấm vào đường link dưới đây, máy sẽ mở phiếu bằng trình duyệt:<br>
+    <a href="https://trantan260591.github.io/Khupho/phieu-thong-tin.html">https://trantan260591.github.io/Khupho/phieu-thong-tin.html</a><br><br>
+    Nếu bấm không mở được, hãy nhắn cán bộ gửi <b>đường link</b> của phiếu (không gửi tệp).
+  </div>
   <div class="note" id="trongApp" hidden style="margin:0 0 12px"></div>
-  <div class="card">
+  <div class="card" id="gioiThieu">
     <p style="margin:0">Anh/chị điền các mục dưới đây. Mục có dấu <b class="req">*</b> là bắt buộc, mục nào không biết thì để trống.</p>
     <p class="hint">Phiếu <b>tự lưu trên điện thoại này</b>, có thể điền dần, tắt đi mở lại vẫn còn. Điền xong bấm <b>“Gửi cho cán bộ”</b> ở cuối trang. Thông tin chỉ nằm trên máy của anh/chị cho tới khi anh/chị tự gửi đi.</p>
   </div>
@@ -368,7 +380,8 @@ function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.hidden=false;cle
 /* ===== Lưu nháp trên máy (IndexedDB, dự phòng localStorage) ===== */
 const KV={
   db:null,
-  open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('phieu_tt_pccc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+  /* có máy mở bộ nhớ mãi không xong: quá 1,5 giây thì dùng localStorage để phiếu vẫn hiện */
+  open(){return new Promise((res,rej)=>{let xong=0;const t=setTimeout(()=>{xong=1;rej(new Error('quá giờ'))},1500);try{const r=indexedDB.open('phieu_tt_pccc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{clearTimeout(t);if(xong)return;this.db=r.result;res()};r.onerror=()=>{clearTimeout(t);rej(r.error)}}catch(e){clearTimeout(t);rej(e)}})},
   ls(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('phieu_tt_pccc')||'null');localStorage.setItem('phieu_tt_pccc',JSON.stringify(v))}catch(e){return null}},
   get(){return new Promise(res=>{if(!this.db){res(this.ls());return}try{const q=this.db.transaction('p').objectStore('p').get('cur');q.onsuccess=()=>res(q.result||this.ls());q.onerror=()=>res(this.ls())}catch(e){res(this.ls())}})},
   put(v){return new Promise(res=>{if(!this.db){this.ls(v);res();return}try{const tx=this.db.transaction('p','readwrite');tx.objectStore('p').put(v,'cur');tx.oncomplete=()=>res();tx.onerror=()=>{this.ls(v);res()}}catch(e){this.ls(v);res()}})}
@@ -697,10 +710,11 @@ function printHTML(trong){
 if(TRONG_APP&&/^https?:/.test(location.protocol)){const t=$('#trongApp');t.innerHTML='Anh/chị đang mở phiếu <b>ngay trong Zalo</b>. Vẫn điền và gửi được bình thường. Muốn điền dần nhiều lần cho chắc, nên bấm dấu <b>⋯</b> ở góc trên → <b>Mở bằng trình duyệt</b> rồi mới điền.';t.hidden=false}
 (async()=>{
   try{await KV.open()}catch(e){KV.db=null}
-  try{d=await KV.get()}catch(e){d=null}
+  try{d=await Promise.race([KV.get(),new Promise(r=>setTimeout(()=>r(KV.ls()),1500))])}catch(e){d=null}
   if(!d||!d.id)d=blank();
   d={...blank(),...d,id:d.id};delete d.anh;if(!Array.isArray(d.doi)||!d.doi.length)d.doi=blank().doi;
   render();
+  document.documentElement.classList.remove('chuaChay');
 })();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&d)save(1)});
 window.addEventListener('pagehide',()=>{if(d)save(1)});
