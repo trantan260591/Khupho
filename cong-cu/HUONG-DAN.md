@@ -162,7 +162,7 @@ Hướng tấn công chính trên sơ đồ tình huống cháy do phần mềm 
 
 Một trang riêng, gọn, cho **chủ cơ sở** tự điền trên điện thoại, không cần cài gì.
 
-- Hỏi những gì chủ cơ sở biết: thông tin chung, kích thước, số tầng, công năng từng tầng, cầu thang, lối ra, hoạt động (người, xe, bếp, bàn thờ, chất dễ cháy, tủ điện), xung quanh (hướng, đường, giáp trái / phải / sau, trụ nước, bồn nước), phương tiện PCCC đang có, người tham gia chữa cháy, ghi chú thêm. **Không có phần ảnh và sơ đồ** (người dùng yêu cầu bỏ để phiếu chỉ điền thông tin).
+- Hỏi những gì chủ cơ sở biết: thông tin chung, kích thước, số tầng, công năng từng tầng, cầu thang, lối ra, hoạt động (người, xe, bếp, bàn thờ, chất dễ cháy, tủ điện), xung quanh (hướng, đường, trụ nước, bồn nước), phương tiện PCCC đang có, người tham gia chữa cháy, ghi chú thêm. **Không có phần ảnh và sơ đồ** (người dùng yêu cầu bỏ để phiếu chỉ điền thông tin).
 - Tự lưu nháp trên máy (IndexedDB), điền dần được.
 - **Gửi cho cán bộ**: tạo một tệp `phieu-PCCC_<tên>_<ngày>.json` đúng dạng sao lưu của phần mềm (`{app:'hoso_pccc', v:2, data:[cs]}`), gửi qua Zalo bằng nút chia sẻ của máy, hoặc lưu về máy rồi đính kèm.
 - **Chép nội dung chữ**: tin nhắn đọc được ngay; phần đầu dán được vào ô "Dán nhanh" của phần mềm.
@@ -170,7 +170,7 @@ Một trang riêng, gọn, cho **chủ cơ sở** tự điền trên điện tho
 
 Cách chuyển sang hồ sơ (hàm `toCS()` trong trang):
 
-- `giapTrai / giapPhai / giapSau` đổi ra `giap.Bac/Nam/Dong/Tay` theo hướng mặt tiền (không rõ hướng thì tạm để Nam và ghi chú lại).
+- Không hỏi giáp ranh (người dùng thấy không cần). `giap`: phía mặt tiền ghi tên đường, ba phía còn lại tạm ghi "Nhà dân" (giống sơ đồ của phần mềm khi để trống). Không rõ hướng thì tạm để Nam và ghi chú lại.
 - Tên cơ sở, tên chủ cơ sở viết hoa; tên người trong đội viết hoa chữ đầu.
 - Công năng từng tầng → `congNang`; cầu thang, cửa chính, lối ra sau → `cauThang`; bếp gas, xe, chất dễ cháy → `luuY.no`; lồng sắt, xe không vào được → `luuY.khoTiepCan`.
 - Phương tiện có số lượng → `pt` (tên khớp cách phần mềm đếm bình). Không khai gì thì giữ danh sách tối thiểu mặc định và ghi chú để cán bộ hướng dẫn trang bị.

@@ -289,9 +289,6 @@ const S=[
   R('rongDuong','Đường, hẻm trước nhà rộng khoảng (mét)',{type:'dec',ph:'VD: 8'}),
   R('xeVao','Xe chữa cháy (xe tải lớn) chạy vào tới trước nhà được không?',{type:'rad',opts:[['duoc','Được'],['khong','Không (hẻm nhỏ)'],['khongro','Không rõ']]}),
   R('duongChinh','Các tuyến đường lớn gần nhà',{ph:'VD: Phan Văn Trị, Nguyễn Oanh'}),
-  R('giapTrai','Bên TRÁI nhà giáp với',{ph:'VD: nhà dân số 121',pin:1,hint:'Đứng ngoài đường, nhìn vào nhà mình để xác định trái, phải.'}),
-  R('giapPhai','Bên PHẢI nhà giáp với',{ph:'VD: nhà dân số 125'}),
-  R('giapSau','Phía SAU nhà giáp với',{ph:'VD: hẻm 3m / nhà dân'}),
   R('truNuoc','Gần nhà có trụ nước chữa cháy (trụ cứu hỏa) không?',{type:'rad',opts:[['co','Có'],['khong','Không có'],['khongro','Không rõ']]}),
   R('truNuocViTri','Trụ nước ở đâu',{ph:'VD: trước nhà số 150, cùng phía đường',show:x=>x.truNuoc==='co',bl:'Nếu có: trụ nước ở đâu'}),
   R('truNuocKc','Trụ nước cách nhà khoảng (mét)',{type:'int',show:x=>x.truNuoc==='co',bl:'Cách nhà khoảng (mét)'}),
@@ -451,7 +448,7 @@ function toCS(){
   cs.nguonNhiet=`ngọn lửa trần (${lua.join(', ')}…), sự cố hệ thống điện, thiết bị điện${x.xeDien?', sạc xe điện, pin lithium':''}, vi phạm quy định về PCCC khi sử dụng điện`;
   /* vị trí, giáp ranh */
   cs.huong=H;set('duong',duongTen(x.duong));if(num(x.rongDuong)>0)cs.rongDuong=vn(num(x.rongDuong));set('duongChinh',(x.duongChinh||'').trim());
-  const g={Bac:'',Dong:'',Nam:'',Tay:''};g[H]=has(x.duong)?cap1(duongDayDu(x.duong)):'';g[LEFT[H]]=(x.giapTrai||'').trim();g[OPP[LEFT[H]]]=(x.giapPhai||'').trim();g[OPP[H]]=(x.giapSau||'').trim();cs.giap=g;
+  const g={Bac:'',Dong:'',Nam:'',Tay:''};g[H]=has(x.duong)?cap1(duongDayDu(x.duong)):'';g[LEFT[H]]=g[OPP[LEFT[H]]]=g[OPP[H]]='Nhà dân';cs.giap=g;/* phiếu không hỏi giáp ranh: ba phía còn lại tạm ghi nhà dân, như sơ đồ của phần mềm */
   if(x.xeVao==='khong')cs.giaoThong=`${cap1(has(x.duong)?duongDayDu(x.duong):'đường trước cơ sở')}${num(x.rongDuong)>0?' rộng khoảng '+vn(num(x.rongDuong))+'m':''}, xe chữa cháy không vào được tới trước cơ sở, phải dừng ở tuyến đường lớn gần nhất và triển khai đường vòi vào.`;
   /* nguồn nước */
   const bon=has(x.bonNuoc)||has(x.bonNuocViTri);
@@ -479,8 +476,7 @@ function toCS(){
 }
 function ghiChu(nPt){
   const x=d,g=[],A=(l,v)=>{if(has(v))g.push(l+': '+String(v).trim())};
-  if(!x.huong)g.push('Hướng mặt tiền: cơ sở không rõ – tạm để hướng Nam, các phía giáp đã xếp theo trái / phải / sau; cần xác định lại hướng.');
-  A('Giáp bên trái (nhìn từ đường vào)',x.giapTrai);A('Giáp bên phải',x.giapPhai);A('Giáp phía sau',x.giapSau);
+  if(!x.huong)g.push('Hướng mặt tiền: cơ sở không rõ – tạm để hướng Nam; cần xác định lại hướng.');
   if(x.xeVao==='khongro')g.push('Xe chữa cháy vào tới trước nhà: cơ sở không rõ.');
   if(x.truNuoc==='khong')g.push('Trụ nước chữa cháy gần nhà: cơ sở khai không có.');else if(x.truNuoc!=='co')g.push('Trụ nước chữa cháy gần nhà: cơ sở không rõ – cần xác định.');
   A('Giờ mở cửa',x.gioMo);if(x.cnO)A('Số người ngủ lại ban đêm',x.soNguoiDem);
@@ -528,7 +524,6 @@ function toText(){
   A('Người đứng đầu',c.chuCoSo);A('Điện thoại',c.sdt);A('Năm hoạt động',c.namHD);
   if(c.rong||c.dai)A('Kích thước',`${(c.rong||'?').replace('.',',')} x ${(c.dai||'?').replace('.',',')} m`);A('Số tầng',c.soTang);if(x.coLung)A('Tầng lửng','Có');A('Kết cấu',c.ketCau);
   if(x.huong)A('Hướng',TEN_H[x.huong]);A('Đường',c.duong);A('Đường chính',c.duongChinh);
-  if(x.huong)['Bac','Dong','Nam','Tay'].forEach(k=>{if(has(c.giap[k]))A('Phía '+TEN_H[k]+' giáp',c.giap[k])});
   A('Chất cháy chủ yếu',c.chatChay);
   if(x.truNuoc==='co')A('Trụ nước',(x.truNuocViTri||'').trim()+(has(x.truNuocKc)?', cách '+Math.round(num(x.truNuocKc))+'m':''));
   (c.doi||[]).forEach((r,i)=>A(i?'Đội viên':'Đội trưởng',r.hoTen));
