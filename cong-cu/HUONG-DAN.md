@@ -207,6 +207,10 @@ Danh mục loại hình (`LOAI`) của phần mềm và `LOAI` trong khối dùn
 
 Người dùng xin thêm một phiếu Word đơn giản (cơ sở gõ trong Word hoặc in ra điền tay rồi chụp lại). Tạo lại bằng `node cong-cu/tao-phieu-word.js`.
 
+Phần mềm có nút **📨 Gửi phiếu cho cơ sở** trên thanh trên cùng. Nút mở hộp có hai cách:
+1. Chép tin nhắn kèm đường link phiếu trên trang web (hoặc gửi bằng bảng Chia sẻ của điện thoại) để dán vào Zalo cho chủ cơ sở. Mở phần mềm từ trang web thì link lấy cùng thư mục; mở từ tệp trong máy thì dùng link cố định `https://trantan260591.github.io/Khupho/phieu-thong-tin.html` (`LINK_PHIEU`).
+2. Tải phiếu Word. Tệp Word được nhúng sẵn trong phần mềm (`PHIEU_WORD`, base64, giữa `<<PHIEU-WORD` và `PHIEU-WORD>>`) nên tải được cả khi không có mạng. Sửa phiếu Word xong phải chạy `node cong-cu/kiem-tra-dong-bo.js --chep` để chép bản mới vào phần mềm. Chạy không có `--chep` thì báo lệch nếu hai bản khác nhau.
+
 - Cùng các câu hỏi với phiếu trên trang web, viết dạng bảng hai cột: tên mục ở bên trái, cơ sở ghi vào bên phải. Câu có/không thì ghi "Có" hoặc "Không". Thêm bảng công năng từng tầng, bảng phương tiện (số lượng, để ở đâu), bảng người tham gia chữa cháy, ô ghi chú và chỗ ký.
 - Cán bộ chép phiếu đã điền trong Word (Ctrl+A, Ctrl+C) rồi dán vào ô "Dán nhanh" của phần mềm. Mỗi dòng bảng thành "Tên mục:<Tab>nội dung", nên phần mềm tự điền 17 mục chính: tên, ngành nghề, địa chỉ, phường xã, tỉnh thành, năm hoạt động, chủ cơ sở, điện thoại, ngang, dài, số tầng, lửng, kết cấu, hàng hóa dễ cháy, hướng, đường, đường chính. Khi sửa tên mục phải giữ đúng điều này. Xem chú thích đầu `tao-phieu-word.js`: các chữ ALIAS bắt nhầm, không dùng dấu hai chấm trong lời dặn.
 - Người dùng gửi Claude phiếu Word đã điền (hoặc ảnh phiếu điền tay): đọc bằng `pandoc -t plain` (ảnh thì đọc bằng mắt), rồi viết phiếu cho `tao-file-nhap.js` như thường. Dữ liệu thật để trong thư mục tạm, không đưa vào kho mã.
