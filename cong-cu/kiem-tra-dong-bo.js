@@ -57,4 +57,14 @@ for(const [ten,L] of Object.entries(P.LOAI)){
 }
 for(const ten of Object.keys(ngoai))if(!P.LOAI[ten]){loi++;console.log('LỆCH: loại hình "'+ten+'" có trong phần mềm nhưng phiếu không có')}
 if(!loi)console.log('Danh mục loại hình: khớp ('+Object.keys(P.LOAI).length+' loại).');
+/* nhãn phiếu Word (tao-phieu-word.js) so với bảng đọc phiếu Word của phần mềm (WORD_MUC, WORD_TANG) và tên phương tiện (PHIEU.PTL) */
+{const W=require('./tao-phieu-word.js');let l0=loi;
+  const a=app.indexOf('const WORD_MUC={'),b=app.indexOf('\n};',a);if(a<0||b<0){loi++;console.log('LỆCH: không thấy WORD_MUC trong phần mềm')}
+  else{const coMuc=new Set([...app.slice(a,b).matchAll(/^ '([^']+)':/gm)].map(m=>m[1])),nhan=W.MUC.flatMap(m=>[...m.r,...(m.r2||[])].map(r=>r[0]));
+    for(const t of nhan)if(!coMuc.has(t)){loi++;console.log('LỆCH: mục "'+t+'" của phiếu Word chưa có trong WORD_MUC của phần mềm')}
+    for(const t of coMuc)if(!nhan.includes(t)){loi++;console.log('LỆCH: WORD_MUC có mục "'+t+'" nhưng phiếu Word không có')}}
+  const mt=app.match(/const WORD_TANG=\{([^}]*)\}/),tg=mt?[...mt[1].matchAll(/'([^']+)':/g)].map(m=>m[1]):[];
+  for(const t of W.TANG)if(!tg.includes(t)){loi++;console.log('LỆCH: tầng "'+t+'" của phiếu Word chưa có trong WORD_TANG')}
+  const ptl=P.PTL.map(r=>r[3]);for(const t of W.PT.filter(Boolean))if(!ptl.includes(t)){loi++;console.log('LỆCH: phương tiện "'+t+'" của phiếu Word không có trong PHIEU.PTL')}
+  if(loi===l0)console.log('Phiếu Word và phần đọc phiếu Word của phần mềm: khớp ('+W.MUC.flatMap(m=>[...m.r,...(m.r2||[])]).length+' mục, '+W.TANG.length+' tầng, '+W.PT.filter(Boolean).length+' phương tiện).');}
 process.exit(loi?1:0);

@@ -8,7 +8,9 @@
    "Dán nhanh" của phần mềm, các dòng "Tên mục:<Tab>nội dung" tự vào đúng chỗ. Vì vậy:
    - mục nào phần mềm đọc được thì tên mục phải khớp ALIAS trong phuong-an-pccc.html (xem DOC bên dưới);
    - mục còn lại tránh các chữ mà ALIAS bắt nhầm (đường, mặt tiền, điện thoại, trụ nước, hướng/thường…);
-   - lời dặn, tiêu đề không dùng dấu hai chấm. */
+   - lời dặn, tiêu đề không dùng dấu hai chấm.
+   Nút "Nhập file" của phần mềm đọc thẳng tệp Word đã điền (WORD_MUC, WORD_PT, WORD_TANG trong phuong-an-pccc.html):
+   đổi, thêm nhãn ở đây thì sửa cả bảng đó; kiem-tra-dong-bo.js báo nếu lệch. */
 'use strict';
 const fs=require('fs'),path=require('path');
 const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ShadingType,
@@ -153,6 +155,7 @@ const doc=new Document({
       new TextRun({children:['Trang ',PageNumber.CURRENT,'/',PageNumber.TOTAL_PAGES],font:FONT,size:20,color:'666666'})]})]})},
     children:body}]
 });
-Packer.toBuffer(doc).then(b=>{fs.writeFileSync(OUT,b);console.log('Đã tạo',OUT,Math.round(b.length/1024)+' KB')});
-/* danh sách nhãn cho kiểm thử "Dán nhanh" */
-module.exports={MUC};
+if(require.main===module)Packer.toBuffer(doc).then(b=>{fs.writeFileSync(OUT,b);console.log('Đã tạo',OUT,Math.round(b.length/1024)+' KB');
+  console.log('Nhớ chạy: node cong-cu/kiem-tra-dong-bo.js --chep  (chép phiếu Word mới vào phần mềm, kiểm tra nút Nhập file còn đọc đủ các mục)')});
+/* danh sách nhãn: cho kiểm thử "Dán nhanh" và cho kiem-tra-dong-bo.js so với bảng đọc phiếu Word (WORD_MUC) của phần mềm */
+module.exports={MUC,PT,TANG};

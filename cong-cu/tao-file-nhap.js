@@ -28,7 +28,20 @@ const readImg=p=>{if(!p)return null;const f=path.resolve(BASE,p);if(!fs.existsSy
   const ext=path.extname(f).toLowerCase();if(!MIME[ext])throw new Error('Không đọc được loại ảnh này (dùng jpg, png, webp): '+f);
   return{b64:fs.readFileSync(f).toString('base64'),type:MIME[ext]}};
 /* tepCoSo: cái cơ sở tự gửi qua "Phiếu thông tin cơ sở" (phieu-thong-tin.html) – dùng làm nền, giữ nguyên mã hồ sơ và ảnh.
-   Nhận cả tệp .json lẫn tệp chữ (.txt) chứa tin nhắn Zalo có mã PCCC1Z[…] / PCCC1J[…]. */
+   Nhận tệp .json, tệp chữ (.txt) chứa tin nhắn Zalo có mã PCCC1Z[…] / PCCC1J[…], và phiếu Word đã điền (.docx, đọc bằng
+   docWord của phần mềm, giống nút "Nhập file"). */
+function xmlWord(f){/* lấy word/document.xml trong tệp .docx */
+  const zlib=require('zlib'),b=fs.readFileSync(path.resolve(BASE,f));let e=-1;
+  for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--)if(b.readUInt32LE(i)===0x06054b50){e=i;break}
+  if(e<0)throw new Error(f+' không phải tệp Word .docx');
+  let q=b.readUInt32LE(e+16);
+  for(let k=0,n=b.readUInt16LE(e+10);k<n;k++){
+    const met=b.readUInt16LE(q+10),csz=b.readUInt32LE(q+20),nl=b.readUInt16LE(q+28),xl=b.readUInt16LE(q+30),cl=b.readUInt16LE(q+32),off=b.readUInt32LE(q+42);
+    if(b.toString('utf8',q+46,q+46+nl)==='word/document.xml'){const a=off+30+b.readUInt16LE(off+26)+b.readUInt16LE(off+28),d=b.subarray(a,a+csz);return (met===8?zlib.inflateRawSync(d):d).toString('utf8')}
+    q+=46+nl+xl+cl;
+  }
+  throw new Error(f+' không có phần nội dung Word');
+}
 async function docCoSo(f){
   const txt=fs.readFileSync(path.resolve(BASE,f),'utf8');
   if(/PCCC1[ZJ]\s*\[/.test(txt)){
@@ -42,12 +55,13 @@ async function docCoSo(f){
   }
   const j=JSON.parse(txt);return (Array.isArray(j)?j:(j.data||[j]))[0];
 }
-let GOC=null;
+let GOC=null,GOC_XML=null;
 const A=phieu.anh||{};
 const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).map(k=>typeof k==='string'?{img:readImg(k),cap:''}:{img:readImg(k.src),cap:k.cap||k.ghi||''})};
 
 (async()=>{
-  if(phieu.tepCoSo){GOC=await docCoSo(phieu.tepCoSo);if(!(GOC&&GOC.id))throw new Error('Tệp cơ sở gửi không đúng dạng: '+phieu.tepCoSo)}
+  if(phieu.tepCoSo&&/\.docx$/i.test(phieu.tepCoSo))GOC_XML=xmlWord(phieu.tepCoSo);/* đọc trong trang, bằng docWord của phần mềm */
+  else if(phieu.tepCoSo){GOC=await docCoSo(phieu.tepCoSo);if(!(GOC&&GOC.id))throw new Error('Tệp cơ sở gửi không đúng dạng: '+phieu.tepCoSo)}
   const b=await chromium.launch();
   const errs=[];
   const open=async()=>{const p=await b.newPage({viewport:{width:1500,height:1000},acceptDownloads:true});
@@ -57,8 +71,9 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
 
   /* ---------- 1. dựng hồ sơ trong phần mềm ---------- */
   const p=await open();
-  const res=await p.evaluate(async({phieu,anh,goc})=>{
+  const res=await p.evaluate(async({phieu,anh,goc,gocXml})=>{
     const warn=[];
+    if(gocXml){const r=docWord(gocXml);if(!r.daDoc)throw new Error('Phiếu Word chưa điền mục nào');goc=PHIEU.toCS(r.x)}
     const c=goc?upgrade(goc):blankCS();ALL.push(c);cur=c;
     if(phieu.thongTin){const n=parsePaste(phieu.thongTin);if(!n)warn.push('Phần "thongTin" không nhận ra mục nào.')}
     /* ghi đè các mục: đối tượng (giap, cd, nv…) thì gộp từng khóa, mảng và giá trị thường thì thay hẳn */
@@ -102,7 +117,7 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
     const out={app:'hoso_pccc',v:2,data:[c]};
     const name=`saoluu_PCCC_${(c.ten||'co_so').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'_')}_${new Date().toISOString().slice(0,10)}.json`;
     return{json:JSON.stringify(out),name,warn};
-  },{phieu,anh,goc:GOC});
+  },{phieu,anh,goc:GOC,gocXml:GOC_XML});
   await p.close();
   const file=path.join(OUT,res.name);fs.writeFileSync(file,res.json);
   /* giữ cố định mã hồ sơ trong phiếu: lần sau sửa phiếu và tạo lại thì "Nhập file" sẽ THAY cơ sở cũ, không sinh bản trùng */
