@@ -1,0 +1,17 @@
+{
+  "name": "Hồ sơ PCCC & CNCH cơ sở",
+  "short_name": "Hồ sơ PCCC",
+  "description": "Lập hồ sơ quản lý PCCC và phương án chữa cháy, cứu nạn, cứu hộ của cơ sở theo NĐ 105/2025 (sửa đổi bởi NĐ 347/2026); chạy không cần mạng.",
+  "lang": "vi",
+  "id": "phuong-an-pccc.html",
+  "start_url": "phuong-an-pccc.html",
+  "scope": "phuong-an-pccc.html",
+  "display": "standalone",
+  "background_color": "#eef1f5",
+  "theme_color": "#b71c1c",
+  "icons": [
+    {"src": "pccc-icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "pccc-icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "pccc-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

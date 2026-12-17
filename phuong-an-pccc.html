@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#b71c1c">
 <meta name="robots" content="noindex, nofollow">
 <title>Hồ sơ PCCC cơ sở – NĐ 105/2025</title>
 <style>
@@ -150,7 +151,12 @@ table.ed td{padding:2px}
   .layout{flex-direction:column}
   aside{width:100%;border-right:0;border-bottom:1px solid var(--line)}
   .palette{width:100%;flex-direction:row;flex-wrap:wrap}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+  .tools select{width:100%!important;max-width:100%!important}
+  input,select,textarea{font-size:16px}
 }
+#shareBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:100;max-width:94vw;font-size:14px}
+#shareBar[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -221,18 +227,19 @@ const num=x=>parseFloat(String(x??'').replace(',','.'))||0;
 const two=n=>String(n).padStart(2,'0');
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
-const setP=(o,p,val)=>{const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if(a[k]==null)a[k]={};a=a[k]});a[ks.at(-1)]=val};
+const setP=(o,p,val)=>{const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if(a[k]==null)a[k]={};a=a[k]});a[ks[ks.length-1]]=val};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400)}
 const DIRN={Bac:'Bắc',Dong:'Đông',Nam:'Nam',Tay:'Tây'},ANG={Bac:0,Dong:90,Nam:180,Tay:270};
 const trunc=(s,n)=>{s=String(s);return s.length>n?s.slice(0,n-1)+'…':s};
 
 /* ================= LƯU TRỮ ================= */
 const DB={db:null,
- open(){return new Promise(res=>{try{const r=indexedDB.open('hoso_pccc',1);r.onupgradeneeded=()=>r.result.createObjectStore('cs',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
+ async open(){try{if(indexedDB.databases)await Promise.race([indexedDB.databases(),new Promise(r=>setTimeout(r,800))])}catch(_){}
+  return new Promise(res=>{try{const r=indexedDB.open('hoso_pccc',1);r.onupgradeneeded=()=>r.result.createObjectStore('cs',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
  tx(m){return this.db.transaction('cs',m).objectStore('cs')},
- all(){if(!this.db)return Promise.resolve(JSON.parse(localStorage.getItem('hoso_pccc')||'[]'));return new Promise(res=>{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])})},
- put(o){if(!this.db){const a=JSON.parse(localStorage.getItem('hoso_pccc')||'[]').filter(x=>x.id!==o.id);a.push(o);try{localStorage.setItem('hoso_pccc',JSON.stringify(a))}catch(e){toast('Bộ nhớ trình duyệt đầy!')}return Promise.resolve()}return new Promise(res=>{const r=this.tx('readwrite').put(JSON.parse(JSON.stringify(o)));r.onsuccess=res;r.onerror=()=>{toast('Lỗi lưu dữ liệu');res()}})},
- del(id){if(!this.db){localStorage.setItem('hoso_pccc',JSON.stringify(JSON.parse(localStorage.getItem('hoso_pccc')||'[]').filter(x=>x.id!==id)));return Promise.resolve()}return new Promise(res=>{const r=this.tx('readwrite').delete(id);r.onsuccess=res;r.onerror=res})}
+ all(){if(!this.db){try{return Promise.resolve(JSON.parse(localStorage.getItem('hoso_pccc')||'[]'))}catch(e){this.mem=true;return Promise.resolve([])}}return new Promise(res=>{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])})},
+ put(o){if(!this.db){try{const a=JSON.parse(localStorage.getItem('hoso_pccc')||'[]').filter(x=>x.id!==o.id);a.push(o);localStorage.setItem('hoso_pccc',JSON.stringify(a))}catch(e){toast(this.mem?'Trình duyệt này không cho lưu dữ liệu – nhớ Xuất file sao lưu':'Bộ nhớ trình duyệt đầy!')}return Promise.resolve()}return new Promise(res=>{const r=this.tx('readwrite').put(JSON.parse(JSON.stringify(o)));r.onsuccess=res;r.onerror=()=>{toast('Lỗi lưu dữ liệu');res()}})},
+ del(id){if(!this.db){try{localStorage.setItem('hoso_pccc',JSON.stringify(JSON.parse(localStorage.getItem('hoso_pccc')||'[]').filter(x=>x.id!==id)))}catch(e){}return Promise.resolve()}return new Promise(res=>{const r=this.tx('readwrite').delete(id);r.onsuccess=res;r.onerror=res})}
 };
 
 /* ================= GỢI Ý THEO LOẠI HÌNH ================= */
@@ -1129,7 +1136,7 @@ function renderDraw(){
   $('#bResetD').onclick=()=>{if(!confirm(d.mode==='tt'?'Xóa toàn bộ mặt bằng, phương tiện của tầng này và vẽ lại mặc định?':'Xóa các ký hiệu riêng của sơ đồ này và vẽ lại mặc định?'))return;const LS=d.mode==='tt'?['b','p']:[lay],def=defObj(cur).filter(o=>o.f===d.f&&LS.includes(o.L));cur.obj=cur.obj.filter(o=>!(o.f===d.f&&LS.includes(o.L))).concat(def);sel=null;save();renderDraw()};
   const svg=$('#edSvg');
   svg.onpointerdown=e=>{const gi=e.target.closest('[data-i]');if(!gi){sel=null;drawEd();return}
-    sel=+gi.dataset.i;const o=cur.obj[sel],g=geo(cur),pt=svgPt(svg,e),[ox,oy]=posOf(g,o);drag={dx:pt.x-ox,dy:pt.y-oy};svg.setPointerCapture(e.pointerId);e.preventDefault();drawEd()};
+    sel=+gi.dataset.i;const o=cur.obj[sel],g=geo(cur),pt=svgPt(svg,e),[ox,oy]=posOf(g,o);drag={dx:pt.x-ox,dy:pt.y-oy};try{svg.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();drawEd()};
   svg.onpointermove=e=>{if(!drag||sel==null)return;const p=svgPt(svg,e),g=geo(cur),o=cur.obj[sel];o.x=Math.max((20-g.bx)/g.bw,Math.min((W-20-g.bx)/g.bw,+(((p.x-drag.dx)-g.bx)/g.bw).toFixed(4)));o.y=Math.max((170-g.by)/g.bh,Math.min((H-16-g.by)/g.bh,+(((p.y-drag.dy)-g.by)/g.bh).toFixed(4)));drawEd(true)};
   svg.onpointerup=svg.onpointercancel=()=>{if(drag){drag=null;save()}};
 }
@@ -1230,7 +1237,7 @@ function lintCS(cs){
 }
 /* rà lỗi trình bày trong văn bản: lặp từ, dấu câu lặp, dấu cách trước dấu câu, ký tự lạ */
 function lintText(){
-  const R=[[/(^|[\s(“"])([\p{L}]{2,}(?: [\p{L}]{2,})?) \2(?=[\s,.;:)”"]|$)/gu,'lặp từ'],[/;;|,,|::|(?<![.…])\.\.(?![.…])/g,'dấu câu lặp'],[/[\p{L}\d)] +[,.;:](?![.…\d])/gu,'dấu cách trước dấu câu'],[/\\/g,'ký tự “\\” thừa']];
+  const R=[[/(^|[\s(“"])([\p{L}]{2,}(?: [\p{L}]{2,})?) \2(?=[\s,.;:)”"]|$)/gu,'lặp từ'],[/;;|,,|::|(?:^|[^.…])\.\.(?![.…])/g,'dấu câu lặp'],[/[\p{L}\d)] +[,.;:](?![.…\d])/gu,'dấu cách trước dấu câu'],[/\\/g,'ký tự “\\” thừa']];
   const OK=/^(từ từ|người người|ngày ngày|nhà nhà|xa xa)$/i,out=[];let last='';
   $$('#doc .page').forEach(p=>{if(p.classList.contains('diagram'))return;const h=p.querySelector('h2')||p.querySelector('.cover .title');if(h)last=h.innerText.replace(/\s+/g,' ').trim().slice(0,50);
     const t=p.innerText.replace(/ /g,' ');
@@ -1332,7 +1339,7 @@ const kinhGui=cs=>`<p style="margin-left:22%">Kính gửi: - UBND ${esc(PX(cs))}
 function dz(cs,h){if(coDoi(cs))return h;const PC='người được phân công phụ trách công tác phòng cháy, chữa cháy và cứu nạn, cứu hộ';
   return h.replace(/Đội trưởng Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ (cơ sở \(hoặc chuyên ngành\)|cơ sở hoặc chuyên ngành|cơ sở|của)/g,(m,g)=>g==='của'?PC+' của':PC)
    .replace(/Đội PCCC cơ sở/g,'Người được phân công nhiệm vụ PCCC')
-   .replace(/(?<!lập |\d\. |Tổ chức |của |Nhiệm vụ của |Quyền hạn của )Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở(?![/(]| \()/g,'những người được phân công nhiệm vụ phòng cháy, chữa cháy và cứu nạn, cứu hộ')
+   .replace(/(lập |\d\. |Tổ chức |của |Nhiệm vụ của |Quyền hạn của )?Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở(?![/(]| \()/g,(m,g)=>g?m:'những người được phân công nhiệm vụ phòng cháy, chữa cháy và cứu nạn, cứu hộ')
    .replace(/Đội Phòng cháy chữa cháy và cứu nạn, cứu hộ (<b>)/g,'Chủ cơ sở $1').replace(/>Đội trưởng</g,'>Người phụ trách PCCC<').replace(/>Đội viên</g,'>Thành viên<').replace(/chức vụ: Đội (trưởng|viên)/g,'chức vụ: Người được phân công nhiệm vụ PCCC');}
 function buildHS(cs){return dz(cs,buildHS0(cs))}
 function buildHS0(cs){
@@ -2025,7 +2032,15 @@ $('#bWord').onclick=async()=>{
   }catch(e){console.error(e);toast('Lỗi tạo file Word: '+e.message)}finally{btn.disabled=false}
 };
 $('#bDxf').onclick=()=>{if(!cur)return;dxfSave(diagList(cur).filter(d=>docOn[d.k]!==false),`So_do_PCCC_${slug(cur.ten)}.dxf`)};
-function dl(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const isIOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function shareBar(f){let b=$('#shareBar');if(!b){b=document.createElement('div');b.id='shareBar';b.className='noprint';document.body.appendChild(b)}
+  b.innerHTML=`<span>Đã tạo xong <b>${esc(f.name)}</b></span><button id="bShare">Lưu / chia sẻ file</button><button id="bShareX" class="sm">Đóng</button>`;b.hidden=false;
+  $('#bShare').onclick=()=>navigator.share({files:[f],title:f.name}).then(()=>{b.hidden=true}).catch(()=>{});$('#bShareX').onclick=()=>{b.hidden=true}}
+function dl(blob,name){
+  if(isIOS&&navigator.canShare){try{const f=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare({files:[f]})){
+    /* Safari chỉ cho mở bảng Chia sẻ ngay sau một lần chạm: nếu tạo file lâu quá thì hiện nút để bấm lại */
+    navigator.share({files:[f],title:name}).catch(e=>{if(e&&e.name==='NotAllowedError')shareBar(f)});return}}catch(_){}}
+  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 
 /* ================= SAO LƯU ================= */
 $('#bExport').onclick=()=>{if(!ALL.length)return toast('Chưa có dữ liệu');const which=cur&&confirm('OK = xuất CHỈ cơ sở đang chọn.\nHủy = xuất TẤT CẢ cơ sở.')?[cur]:ALL;dl(new Blob([JSON.stringify({app:'hoso_pccc',v:2,data:which})],{type:'application/json'}),`saoluu_PCCC_${which.length===1?(which[0].ten||'co_so').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_'):'tat_ca'}_${new Date().toISOString().slice(0,10)}.json`)};
@@ -2040,7 +2055,18 @@ function upgrade(c){const b=blankCS();const m=Object.assign(b,c);for(const k of[
   ALL=(await DB.all()).map(upgrade);
   if(ALL.length)cur=ALL.slice().sort((a,b)=>b.updated-a.updated)[0];
   refreshList();renderAll();
+  if(DB.mem)toast('Trình duyệt này không cho lưu dữ liệu – hãy mở bằng Safari hoặc Chrome');
 })();
+/* Ứng dụng web: khi mở bằng đường link (https) thì cho cài lên màn hình chính và chạy không cần mạng.
+   Mở file .html trực tiếp trên máy tính thì phần này tự bỏ qua. */
+if(/^https?:$/.test(location.protocol)){
+  const H=document.head,add=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);H.appendChild(e)};
+  add('link',{rel:'manifest',href:'pccc.webmanifest'});add('link',{rel:'apple-touch-icon',href:'pccc-icon-180.png'});
+  add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});
+  add('meta',{name:'apple-mobile-web-app-title',content:'Hồ sơ PCCC'});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw-pccc.js',{scope:'phuong-an-pccc.html'}).catch(()=>{});
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+}
 </script>
 </body>
 </html>
