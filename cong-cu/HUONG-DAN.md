@@ -40,10 +40,10 @@ Mẫu đầy đủ, chạy được ngay: `cong-cu/vi-du/phieu-mau.json`. Đây 
 
 ### Khi người dùng gửi tệp cơ sở tự điền
 
-Cơ sở có thể tự điền **Phiếu thông tin cơ sở** (`phieu-thong-tin.html`, xem mục cuối) rồi gửi tệp `phieu-PCCC_….json`. Tệp này đã có sẵn thông tin, ảnh, phương tiện, người tham gia chữa cháy và các ghi chú bố trí (`phieuCS.ghiChu`). Khi người dùng chuyển tệp đó cho Claude:
+Cơ sở có thể tự điền **Phiếu thông tin cơ sở** (`phieu-thong-tin.html`, xem mục cuối) rồi gửi tệp `phieu-PCCC_….json`. Tệp này chỉ có **thông tin** (không có ảnh, không có sơ đồ): thông tin chung, phương tiện, người tham gia chữa cháy và các ghi chú (`phieuCS.ghiChu`). Khi người dùng chuyển tệp đó cho Claude:
 
-1. Đọc `data[0].phieuCS.ghiChu` (bố trí từng tầng, tủ điện, bếp, lối ra…) và xem ảnh trong `data[0].anh`.
-2. Viết phiếu với `"tepCoSo": "<đường dẫn tệp cơ sở gửi>"`. Công cụ lấy tệp đó làm nền, **giữ mã hồ sơ và ảnh**, rồi mới áp `thongTin`, `cs`, `soDo`. Ảnh ghi thêm trong `anh.khac` được nối vào sau.
+1. Đọc `data[0].phieuCS.ghiChu` (giáp ranh, tủ điện, bếp, lối ra…). Ảnh và bố trí bên trong do người dùng gửi riêng; ghi ảnh vào `anh` của phiếu như thường.
+2. Viết phiếu với `"tepCoSo": "<đường dẫn tệp cơ sở gửi>"`. Công cụ lấy tệp đó làm nền, **giữ mã hồ sơ** (và ảnh nếu tệp có), rồi mới áp `thongTin`, `cs`, `soDo`. Ảnh ghi thêm trong `anh.khac` được nối vào sau.
 3. Chạy công cụ như thường. Tệp kết quả có cùng mã với tệp cơ sở gửi. Nếu người dùng đã nhập tệp của cơ sở, phần mềm sẽ hỏi trước khi thay.
 
 **Dữ liệu thật của người dùng không đưa vào kho mã.** Gồm tên, địa chỉ, số điện thoại, ảnh, phiếu. Làm trong thư mục tạm (scratchpad). Kho mã chỉ chứa công cụ và phiếu mẫu giả.
@@ -162,11 +162,11 @@ Hướng tấn công chính trên sơ đồ tình huống cháy do phần mềm 
 
 Một trang riêng, gọn, cho **chủ cơ sở** tự điền trên điện thoại, không cần cài gì.
 
-- Hỏi những gì chủ cơ sở biết: thông tin chung, kích thước, số tầng, công năng từng tầng, cầu thang, lối ra, hoạt động (người, xe, bếp, bàn thờ, chất dễ cháy, tủ điện), xung quanh (hướng, đường, giáp trái / phải / sau, trụ nước, bồn nước), phương tiện PCCC đang có, người tham gia chữa cháy, tả bố trí từng tầng, ảnh.
+- Hỏi những gì chủ cơ sở biết: thông tin chung, kích thước, số tầng, công năng từng tầng, cầu thang, lối ra, hoạt động (người, xe, bếp, bàn thờ, chất dễ cháy, tủ điện), xung quanh (hướng, đường, giáp trái / phải / sau, trụ nước, bồn nước), phương tiện PCCC đang có, người tham gia chữa cháy, ghi chú thêm. **Không có phần ảnh và sơ đồ** (người dùng yêu cầu bỏ để phiếu chỉ điền thông tin).
 - Tự lưu nháp trên máy (IndexedDB), điền dần được.
 - **Gửi cho cán bộ**: tạo một tệp `phieu-PCCC_<tên>_<ngày>.json` đúng dạng sao lưu của phần mềm (`{app:'hoso_pccc', v:2, data:[cs]}`), gửi qua Zalo bằng nút chia sẻ của máy, hoặc lưu về máy rồi đính kèm.
 - **Chép nội dung chữ**: tin nhắn đọc được ngay; phần đầu dán được vào ô "Dán nhanh" của phần mềm.
-- **In phiếu đã điền / In phiếu trống**: khổ A4, phiếu trống có trang ô lưới để vẽ tay mặt bằng.
+- **In phiếu đã điền / In phiếu trống**: khổ A4 (phiếu trống 4 trang).
 
 Cách chuyển sang hồ sơ (hàm `toCS()` trong trang):
 

@@ -54,16 +54,6 @@ button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
 .drow{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
 .drow .t{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14.5px;color:var(--mut)}
 .drow input,.drow select{margin-top:7px}
-.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
-.ph{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fafbfc}
-.ph img{width:100%;height:120px;object-fit:cover;border-radius:6px;display:block;background:#e5e7eb}
-.ph input{margin-top:6px;font-size:14px;padding:7px 8px}
-.ph button{margin-top:6px;width:100%}
-.slot{display:flex;gap:12px;align-items:center;margin-top:12px;border:1px dashed var(--in);border-radius:10px;padding:10px}
-.slot img{width:110px;height:82px;object-fit:cover;border-radius:6px;flex:none;background:#e5e7eb}
-.slot .x{flex:1;min-width:0}
-.slot .x b{display:block;font-size:15px}
-.slot .x div{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .acts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .acts button{width:100%;text-align:left}
 .note{background:#fff8e1;border:1px solid #f1d48a;border-radius:10px;padding:10px 12px;font-size:14.5px;margin-top:10px}
@@ -122,8 +112,8 @@ button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
   </div>
   <div id="form"></div>
   <div class="card" id="secGui">
-    <h2>10. Gửi phiếu</h2>
-    <p class="hint">Điền xong, bấm “Gửi cho cán bộ”. Phiếu được gửi thành <b>một tệp</b> (kèm cả ảnh) để cán bộ nạp thẳng vào phần mềm lập hồ sơ.</p>
+    <h2>8. Gửi phiếu</h2>
+    <p class="hint">Điền xong, bấm “Gửi cho cán bộ”. Phiếu được gửi thành <b>một tệp</b> để cán bộ nạp thẳng vào phần mềm lập hồ sơ.</p>
     <div class="acts">
       <button class="pri" data-act="gui">📤 Gửi cho cán bộ</button>
       <button data-act="chep">📋 Chép nội dung thành tin nhắn chữ</button>
@@ -153,13 +143,11 @@ button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
   <h3>Nội dung phiếu dạng chữ</h3>
   <p class="hint" id="chepMsg"></p>
   <textarea id="chepTxt" readonly></textarea>
-  <p class="hint">Ảnh không đi kèm trong tin nhắn chữ, anh/chị gửi ảnh riêng qua Zalo.</p>
   <div style="margin-top:10px;display:flex;gap:10px;justify-content:flex-end"><button data-act="chepLai">Chép lại</button><button data-act="dong">Đóng</button></div>
 </div></div>
 
 <div class="toast" id="toast" hidden></div>
 <div id="print"></div>
-<input type="file" id="fPick" accept="image/*" hidden>
 
 <script>
 'use strict';
@@ -202,7 +190,6 @@ const PTL=[
  ['denpin','Đèn pin','Cái','Đèn pin']
 ];
 const KC=[['tường gạch, sàn bê tông cốt thép','Nhà xây: tường gạch, sàn bê tông'],['tường gạch, mái tôn','Tường gạch, mái tôn'],['khung thép, mái tôn','Khung thép, mái tôn'],['khac','Khác']];
-const ANH_GOIY=['Bên trong tầng trệt (từ cửa nhìn vào)','Bên trong tầng trệt (từ trong nhìn ra)','Tầng lửng','Tầng lầu','Cầu thang','Bếp, phía sau nhà','Tủ điện, CB tổng','Bình chữa cháy đang có','Đường, hẻm trước nhà','Bản vẽ tay có ghi kích thước'];
 
 /* ===== Tiện ích ===== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -229,11 +216,11 @@ const KV={
   db:null,
   open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('phieu_tt_pccc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
   get(){return new Promise(res=>{if(!this.db){try{res(JSON.parse(localStorage.getItem('phieu_tt_pccc')||'null'))}catch(e){res(null)}return}const q=this.db.transaction('p').objectStore('p').get('cur');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})},
-  put(v){return new Promise(res=>{if(!this.db){try{localStorage.setItem('phieu_tt_pccc',JSON.stringify({...v,anh:{matTien:null,banDo:null,khac:[]}}))}catch(e){}res();return}const tx=this.db.transaction('p','readwrite');tx.objectStore('p').put(v,'cur');tx.oncomplete=()=>res();tx.onerror=()=>res()})}
+  put(v){return new Promise(res=>{if(!this.db){try{localStorage.setItem('phieu_tt_pccc',JSON.stringify(v))}catch(e){}res();return}const tx=this.db.transaction('p','readwrite');tx.objectStore('p').put(v,'cur');tx.oncomplete=()=>res();tx.onerror=()=>res()})}
 };
 let d=null,saveT=null;
 function save(now){clearTimeout(saveT);d.updated=Date.now();if(now)return KV.put(d);saveT=setTimeout(()=>KV.put(d),350)}
-function blank(){return{id:uid(),created:Date.now(),updated:Date.now(),tinhTp:'Thành phố Hồ Chí Minh',pccc:'khong',ketCau:KC[0][0],cnKd:true,cnO:true,soCauThang:'1',cauThangLoai:'bằng bê tông cốt thép',cuaChinh:'cửa cuốn',cuaSau:'',bep:'',banGas:'khong',huong:'',xeVao:'',truNuoc:'',pt:{},pt2:[],doi:[{hoTen:'',sdt:'',qh:'Chủ cơ sở'},{hoTen:'',sdt:'',qh:'Người nhà'},{hoTen:'',sdt:'',qh:'Nhân viên'}],anh:{matTien:null,banDo:null,khac:[]},ngayKhai:today()}}
+function blank(){return{id:uid(),created:Date.now(),updated:Date.now(),tinhTp:'Thành phố Hồ Chí Minh',pccc:'khong',ketCau:KC[0][0],cnKd:true,cnO:true,soCauThang:'1',cauThangLoai:'bằng bê tông cốt thép',cuaChinh:'cửa cuốn',cuaSau:'',bep:'',banGas:'khong',huong:'',xeVao:'',truNuoc:'',pt:{},pt2:[],doi:[{hoTen:'',sdt:'',qh:'Chủ cơ sở'},{hoTen:'',sdt:'',qh:'Người nhà'},{hoTen:'',sdt:'',qh:'Nhân viên'}],ngayKhai:today()}}
 
 /* ===== Các tầng ===== */
 function tangs(x){
@@ -314,9 +301,8 @@ const S=[
  ]},
  {t:'5. Phương tiện phòng cháy, chữa cháy đang có',hint:'Ghi số lượng đang có trong nhà. Loại nào chưa có thì để trống. Có số lượng thì ghi thêm vị trí đặt, VD: “cạnh cửa ra vào, tầng trệt”.',f:[{blk:'pt'}]},
  {t:'6. Người tham gia chữa cháy tại chỗ',hint:'Ghi những người thường xuyên có mặt (chủ cơ sở, người nhà, nhân viên). Người đầu tiên là người chỉ huy chữa cháy tại chỗ, thường là chủ cơ sở.',f:[{blk:'doi'}]},
- {t:'7. Bố trí bên trong (để vẽ sơ đồ)',hint:'Tả từ cửa đi vào trong, từng tầng: chỗ để xe, kệ hàng, quầy, bếp, nhà vệ sinh, cầu thang, phòng ngủ… Ghi khoảng cách bằng mét nếu biết. Trái, phải tính khi đứng ngoài đường nhìn vào.',f:[{blk:'bt'},R('ghiChu','Ghi chú thêm (nếu có)',{type:'ta'})]},
- {t:'8. Hình ảnh',hint:'Chụp rõ, đủ sáng. Ảnh được thu nhỏ tự động để gửi nhẹ hơn. Nên chụp: mặt tiền; bên trong từng tầng (từ cửa nhìn vào và từ trong nhìn ra); cầu thang; phía sau nhà, bếp; tủ điện; bình chữa cháy đang có; đường, hẻm trước nhà. Nếu vẽ tay được mặt bằng có ghi kích thước thì chụp gửi kèm.',f:[{blk:'anh'}]},
- {t:'9. Xác nhận',f:[
+ {t:'7. Ghi chú và xác nhận',f:[
+  R('ghiChu','Ghi chú thêm (nếu có)',{type:'ta',ph:'Những điều cần lưu ý khác về cơ sở'}),
   R('nguoiKhai','Người khai phiếu (họ tên)',{ph:'Để trống = chủ cơ sở'}),
   R('ngayKhai','Ngày khai',{type:'date'}),
   R('camKet','Tôi xác nhận các thông tin trên là đúng.',{type:'chk'})
@@ -349,16 +335,12 @@ function render(){
     flush();
     return `<section class="card" id="sec${i+1}"><h2>${esc(s.t)}</h2>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:''}${body}</section>`;
   }).join('');
-  renderCN();renderPT();renderDoi();renderBT();renderAnh();applyShow();status();
+  renderCN();renderPT();renderDoi();applyShow();status();
 }
 function applyShow(){$$('[data-sh]').forEach(el=>{el.hidden=!SHOW[+el.dataset.sh](d)})}
 function renderCN(){
   const T=tangsIn(d);
   $('#blk_cn').innerHTML=`<div class="f"><span class="l">Từng tầng dùng để làm gì</span>${T.map((t,i)=>`<label class="f" style="margin-top:8px"><span class="hint" style="margin:0 0 3px;display:block">${esc(t.t)}</span><input type="text" data-k="cn_${t.k}" value="${esc(d['cn_'+t.k])}" placeholder="${esc(t.k==='tret'?'VD: bán hàng, để xe máy':t.k==='st'?'VD: phơi đồ, đặt bồn nước':'VD: phòng ngủ, sinh hoạt gia đình')}"></label>`).join('')}</div>`;
-}
-function renderBT(){
-  const T=tangsIn(d);
-  $('#blk_bt').innerHTML=T.map(t=>`<label class="f"><span class="l">${esc(t.t)}</span><textarea data-k="bt_${t.k}" placeholder="${esc(t.k==='tret'?'VD: Từ cửa vào 0–4m để xe máy; 4–12m kệ hàng hai bên, quầy thu ngân bên trái; cuối nhà: bếp, nhà vệ sinh; cầu thang bên phải, giữa nhà.':'VD: 2 phòng ngủ, phòng thờ phía trước; nhà vệ sinh phía sau.')}">${esc(d['bt_'+t.k])}</textarea></label>`).join('');
 }
 function renderPT(){
   const P=d.pt||{};
@@ -369,18 +351,12 @@ function renderDoi(){
   $('#blk_doi').innerHTML=(d.doi||[]).map((r,i)=>`<div class="drow"><div class="t">${i===0?'Người 1 – chỉ huy chữa cháy tại chỗ':'Người '+(i+1)}${i>0?`<button class="sm del" data-act="xoaDoi" data-i="${i}">Xóa</button>`:''}</div><input type="text" data-doi="${i}" data-c="hoTen" value="${esc(r.hoTen)}" placeholder="Họ và tên"><div class="row2"><input type="tel" inputmode="tel" data-doi="${i}" data-c="sdt" value="${esc(r.sdt)}" placeholder="Số điện thoại"><select data-doi="${i}" data-c="qh">${['Chủ cơ sở','Người nhà','Nhân viên','Người quản lý'].map(x=>`<option ${r.qh===x?'selected':''}>${x}</option>`).join('')}</select></div></div>`).join('')
    +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="sm" data-act="themDoi">＋ Thêm người</button><button class="sm" data-act="chuVaoDoi">Điền chủ cơ sở vào người 1</button></div>`;
 }
-function renderAnh(){
-  const A=d.anh,slot=(k,t,s)=>`<div class="slot">${A[k]?`<img src="${A[k]}" alt="">`:`<img alt="" style="opacity:.35">`}<div class="x"><b>${t}</b><span class="hint">${s}</span><div><button class="sm" data-act="chonAnh" data-k="${k}">${A[k]?'Đổi ảnh':'📷 Chọn / chụp ảnh'}</button>${A[k]?`<button class="sm del" data-act="xoaAnh" data-k="${k}">Xóa</button>`:''}</div></div></div>`;
-  $('#blk_anh').innerHTML=slot('matTien','Ảnh mặt tiền','Đứng bên kia đường chụp thấy cả nhà.')+slot('banDo','Ảnh vị trí trên bản đồ (nếu có)','Chụp màn hình Google Maps có đánh dấu nhà.')
-   +`<div class="f"><span class="l">Ảnh bên trong và các ảnh khác (${A.khac.length})</span><div class="photos">${A.khac.map((p,i)=>`<div class="ph"><img src="${p.src}" alt=""><input type="text" list="dlAnh" data-cap="${i}" value="${esc(p.cap)}" placeholder="Ảnh này chụp gì?"><button class="sm del" data-act="xoaKhac" data-i="${i}">Xóa ảnh</button></div>`).join('')}</div><button data-act="chonAnh" data-k="khac" style="margin-top:10px">📷 Thêm ảnh (chọn được nhiều ảnh)</button><datalist id="dlAnh">${ANH_GOIY.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>`;
-}
 function missing(){
   const m=REQ.filter(([k,,n])=>n?!(num(d[k])>0):!has(d[k])).map(([,l])=>l);
-  if(!d.anh.matTien)m.push('Ảnh mặt tiền');
   return m;
 }
 function status(){
-  const m=missing(),tot=REQ.length+1,ok=tot-m.length;
+  const m=missing(),tot=REQ.length,ok=tot-m.length;
   $('#st').innerHTML=m.length?`Đã điền <b>${ok}/${tot}</b> mục chính.<br>Còn thiếu: ${esc(m.slice(0,3).join(', '))}${m.length>3?'…':''}`:`<b>Đã điền đủ các mục chính.</b><br>Tự lưu trên máy này.`;
 }
 
@@ -390,13 +366,12 @@ main.addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.k&&el.type!=='checkbox'&&el.type!=='radio'&&el.tagName!=='SELECT'){
     d[el.dataset.k]=el.value;save();status();
-    if(el.dataset.k==='soTang'){renderCN();renderBT();applyShow()}
+    if(el.dataset.k==='soTang'){renderCN();applyShow()}
     return;
   }
   if(el.dataset.pt){const r=d.pt[el.dataset.pt]=d.pt[el.dataset.pt]||{sl:'',viTri:''};r[el.dataset.c]=el.value;if(el.dataset.c==='sl')el.closest('.ptr').querySelector('.b').hidden=!(num(el.value)>0);save();return}
   if(el.dataset.pt2){d.pt2[+el.dataset.pt2][el.dataset.c]=el.value;save();return}
   if(el.dataset.doi&&el.tagName!=='SELECT'){d.doi[+el.dataset.doi][el.dataset.c]=el.value;save();return}
-  if(el.dataset.cap){d.anh.khac[+el.dataset.cap].cap=el.value;save();return}
 });
 main.addEventListener('change',e=>{
   const el=e.target,k=el.dataset.k;
@@ -411,7 +386,7 @@ main.addEventListener('change',e=>{
       if(!has(d.chatChay)||d.chatChay===a.chat){d.chatChay=b.chat||'';const x=$('[data-k=chatChay]');if(x)x.value=d.chatChay}}
   }
   else d[k]=el.value;
-  if(['coLung','sanThuong','soTang'].includes(k)){renderCN();renderBT()}
+  if(['coLung','sanThuong','soTang'].includes(k))renderCN();
   applyShow();status();save();
 });
 main.addEventListener('click',e=>{
@@ -421,10 +396,7 @@ main.addEventListener('click',e=>{
   if(a==='themDoi'){d.doi.push({hoTen:'',sdt:'',qh:'Nhân viên'});renderDoi();save()}
   if(a==='xoaDoi'){d.doi.splice(i,1);renderDoi();save()}
   if(a==='chuVaoDoi'){if(!has(d.chuCoSo)){toast('Chưa điền họ tên chủ cơ sở ở mục 1');return}d.doi[0]={hoTen:d.chuCoSo.trim(),sdt:(d.sdt||'').trim(),qh:'Chủ cơ sở'};renderDoi();save()}
-  if(a==='chonAnh'){pickFor=b.dataset.k;const f=$('#fPick');f.multiple=pickFor==='khac';f.value='';save(1);f.click()}
-  if(a==='xoaAnh'){d.anh[b.dataset.k]=null;renderAnh();save();status()}
-  if(a==='xoaKhac'){d.anh.khac.splice(i,1);renderAnh();save()}
-  if(a==='moi'){if(!confirm('Xóa toàn bộ phiếu đang điền (kể cả ảnh) để làm phiếu mới?'))return;d=blank();save(1);render();scrollTo(0,0);toast('Đã tạo phiếu mới')}
+  if(a==='moi'){if(!confirm('Xóa toàn bộ phiếu đang điền để làm phiếu mới?'))return;d=blank();save(1);render();scrollTo(0,0);toast('Đã tạo phiếu mới')}
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -439,15 +411,6 @@ document.addEventListener('click',e=>{
   if(a==='diToi'){e.preventDefault();$$('.modal').forEach(m=>m.hidden=true);const t=document.getElementById(b.dataset.to);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
 });
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.hidden=true}));
-
-/* ===== Ảnh ===== */
-let pickFor=null;
-function compress(file,max=1400,q=.82){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
-$('#fPick').addEventListener('change',async e=>{
-  const fs=[...e.target.files];if(!fs.length)return;toast('Đang xử lý ảnh…',60000);let loi=0;
-  for(const f of fs){try{const src=await compress(f);if(pickFor==='khac')d.anh.khac.push({src,cap:''});else d.anh[pickFor]=src}catch(err){loi++}}
-  renderAnh();status();await save(1);toast(loi?`Có ${loi} ảnh không đọc được, anh/chị chụp lại hoặc chọn ảnh khác`:'Đã thêm ảnh');
-});
 
 /* ===== Chuyển thành hồ sơ của phần mềm ===== */
 const TH_MAU=[
@@ -511,8 +474,6 @@ function toCS(){
   /* tình huống giả định: không vượt số tầng */
   cs.th=TH_MAU.map(t=>({...t,tang:Math.min(t.tang,T.length)}));cs.th[2].tang=T.length;/* tình huống 3 ở tầng trên cùng */
   if(!x.cnO)cs.th[2].viTri=T.length>1?'khu vực tầng trên':'khu vực phía sau nhà';
-  /* ảnh */
-  cs.anh={matTien:x.anh.matTien||null,banDo:x.anh.banDo||null,khac:x.anh.khac.map(p=>({src:p.src,cap:(p.cap||'').trim()}))};
   cs.phieuCS={ngayKhai:x.ngayKhai||today(),nguoiKhai:TEN(x.nguoiKhai||x.chuCoSo),xacNhan:!!x.camKet,ghiChu:ghiChu(pt.length)};
   return cs;
 }
@@ -531,10 +492,8 @@ function ghiChu(nPt){
   if(x.longSat)g.push('Ban công, cửa sổ có lồng sắt bịt kín.');if(x.sanThuong)g.push('Có sân thượng'+(has(x.cn_st)?' – '+x.cn_st.trim():'')+'.');
   if(x.ketCau!==KC[0][0])g.push('Kết cấu: '+(x.ketCau==='khac'?(x.ketCauKhac||'khác'):x.ketCau)+' – cần xác định lại bậc chịu lửa.');
   if(x.pccc==='co')A('Văn bản thẩm duyệt / nghiệm thu PCCC (kiểm tra lại)',x.pcccSo||'có');
-  tangsIn(x).forEach(t=>A('Bố trí '+t.t.toLowerCase(),x['bt_'+t.k]));
   if(!nPt)g.push('Phương tiện PCCC: cơ sở khai CHƯA CÓ – danh sách phương tiện đang để mức tối thiểu mặc định, cần hướng dẫn cơ sở trang bị.');
   A('Ghi chú của cơ sở',x.ghiChu);
-  g.push('Ảnh gửi kèm: '+((x.anh.matTien?1:0)+(x.anh.banDo?1:0)+x.anh.khac.length)+' ảnh.');
   if(!x.camKet)g.push('Người khai chưa đánh dấu ô xác nhận thông tin.');
   return g;
 }
@@ -544,9 +503,9 @@ function makeFile(){const j={app:'hoso_pccc',v:2,nguon:'phieu-co-so',data:[toCS(
 /* ===== Gửi ===== */
 function moGui(){
   const m=missing();
-  $('#guiMiss').innerHTML=m.length?`<div class="note miss"><b>Phiếu còn thiếu:</b> ${m.map(x=>esc(x)).join(', ')}. <a href="#" data-act="diToi" data-to="${/Ảnh/.test(m[0])?'sec8':/Chiều|Số tầng/.test(m[0])?'sec2':'sec1'}">Điền tiếp</a> hoặc vẫn gửi nếu chưa có thông tin.</div>`:`<div class="note ok">Phiếu đã điền đủ các mục chính.</div>`;
-  const n=(d.anh.matTien?1:0)+(d.anh.banDo?1:0)+d.anh.khac.length,{blob}=makeFile();
-  $('#guiInfo').textContent=`Tệp gửi đi: ${fileName()} – khoảng ${(blob.size/1048576).toFixed(1).replace('.',',')} MB, kèm ${n} ảnh.`;
+  $('#guiMiss').innerHTML=m.length?`<div class="note miss"><b>Phiếu còn thiếu:</b> ${m.map(x=>esc(x)).join(', ')}. <a href="#" data-act="diToi" data-to="${/Chiều|Số tầng/.test(m[0])?'sec2':'sec1'}">Điền tiếp</a> hoặc vẫn gửi nếu chưa có thông tin.</div>`:`<div class="note ok">Phiếu đã điền đủ các mục chính.</div>`;
+  const {blob}=makeFile();
+  $('#guiInfo').textContent=`Tệp gửi đi: ${fileName()} – khoảng ${Math.max(1,Math.round(blob.size/1024))} KB.`;
   let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],fileName(),{type:'application/json'})]}))}catch(e){}
   $('#bShare').hidden=!ok;$('#guiCach').hidden=!ok;$('#guiOk').innerHTML='';$('#mGui').hidden=false;
 }
@@ -621,23 +580,13 @@ function printHTML(trong){
   /* 6. người */
   const ng=trong?Array(5).fill({}):(x.doi||[]).filter(r=>has(r.hoTen));
   h+=`<div class="sec"><h3>6. Người tham gia chữa cháy tại chỗ</h3><p style="margin:0 0 2px;font-style:italic">(Người thứ nhất là người chỉ huy chữa cháy tại chỗ)</p>${ng.length?`<table class="g"><tr><th style="width:8%">STT</th><th>Họ và tên</th><th style="width:22%">Chủ / người nhà / nhân viên</th><th style="width:24%">Số điện thoại</th></tr>${ng.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(TEN(r.hoTen||''))}&nbsp;</td><td>${esc(r.hoTen?r.qh:'')}</td><td>${esc(r.sdt||'')}</td></tr>`).join('')}</table>`:'<p>Chưa ghi.</p>'}</div>`;
-  /* 7. bố trí */
-  let s7='',s8='';
-  if(trong){
-    const g=(t)=>{let s='';for(let i=0;i<=36;i++)s+=`<line x1="${i*5}" y1="0" x2="${i*5}" y2="100" stroke="#bbb" stroke-width=".25"/>`;for(let j=0;j<=20;j++)s+=`<line x1="0" y1="${j*5}" x2="180" y2="${j*5}" stroke="#bbb" stroke-width=".25"/>`;return `<div class="box"><p style="margin:6px 0 2px"><b>${t}</b> <i>(vẽ phác mặt bằng, ghi kích thước bằng mét; mặt tiền ở phía dưới)</i></p><svg viewBox="-1 -1 182 110" xmlns="http://www.w3.org/2000/svg">${s}<rect x="0" y="0" width="180" height="100" fill="none" stroke="#000" stroke-width=".4"/><text x="90" y="107" text-anchor="middle" font-size="4" font-family="Times New Roman">↑ MẶT TIỀN – ĐƯỜNG / HẺM ↑</text></svg></div>`};
-    s7=`<div class="sec pb"><h3>7. Bố trí bên trong (để vẽ sơ đồ)</h3><p style="margin:0">Vẽ phác hoặc tả từ cửa đi vào trong: chỗ để xe, kệ hàng, quầy, bếp, nhà vệ sinh, cầu thang, phòng ngủ… Trái, phải tính khi đứng ngoài đường nhìn vào.</p>${g('Tầng trệt')}${g('Các tầng trên (ghi rõ tầng)')}</div>`;
-  }else{
-    const bt=tangsIn(x).filter(t=>has(x['bt_'+t.k]));
-    s7=`<div class="sec"><h3>7. Bố trí bên trong</h3><table class="kv">${bt.map(t=>row(esc(t.t)+':',V(x['bt_'+t.k]))).join('')}${row('Ghi chú thêm:',V(x.ghiChu))}</table></div>`;
-  }
-  /* 8. ảnh */
-  if(trong)s8=`<div class="sec"><h3>8. Hình ảnh gửi kèm</h3>${['Mặt tiền','Bên trong từng tầng','Cầu thang','Phía sau nhà, bếp','Tủ điện, CB tổng','Bình chữa cháy đang có','Đường, hẻm trước nhà','Vị trí trên bản đồ'].map(l=>box(false,l)).join(' ')}</div>`;
-  else{const ds=[x.anh.matTien?'Mặt tiền':'',x.anh.banDo?'Vị trí trên bản đồ':'',...x.anh.khac.map((p,i)=>p.cap||'Ảnh '+(i+1))].filter(Boolean);s8=`<div class="sec"><h3>8. Hình ảnh gửi kèm (${ds.length} ảnh)</h3><p style="margin:0">${ds.length?esc(ds.join('; '))+'.':'Không có.'}</p></div>`}
+  /* 7. ghi chú */
+  const gc=trong||has(x.ghiChu)?`<div class="sec"><h3>7. Ghi chú thêm</h3>${V(x.ghiChu,3)}</div>`:'';
   /* ký */
   const nk=x.ngayKhai&&!trong?x.ngayKhai.split('-'):null;
   let ky=`<div class="ky"><div><i>${esc(!trong&&has(x.phuongXa)?x.phuongXa.trim():'……………')}, ngày ${nk?nk[2]:'……'} tháng ${nk?nk[1]:'……'} năm ${nk?nk[0]:'20……'}</i><br><b>NGƯỜI KHAI</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br><br><b>${esc(trong?'':UP(x.nguoiKhai||x.chuCoSo||''))}</b></div></div>`;
   ky+=`<p class="pn" style="margin-top:14px">Phiếu dùng để thu thập thông tin phục vụ lập hồ sơ, không thay thế các biểu mẫu theo quy định.</p>`;
-  return h+(trong?s8+ky+s7:s7+s8+ky);
+  return h+gc+ky;
 }
 
 /* ===== Khởi động ===== */
@@ -645,7 +594,7 @@ function printHTML(trong){
   try{await KV.open()}catch(e){KV.db=null}
   d=await KV.get();
   if(!d||!d.id)d=blank();
-  d={...blank(),...d,id:d.id,anh:{matTien:null,banDo:null,khac:[],...(d.anh||{})}};if(!Array.isArray(d.doi)||!d.doi.length)d.doi=blank().doi;
+  d={...blank(),...d,id:d.id};delete d.anh;if(!Array.isArray(d.doi)||!d.doi.length)d.doi=blank().doi;
   render();
 })();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&d)save(1)});
