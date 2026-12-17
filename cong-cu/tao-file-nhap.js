@@ -27,6 +27,9 @@ const MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':
 const readImg=p=>{if(!p)return null;const f=path.resolve(BASE,p);if(!fs.existsSync(f))throw new Error('Không thấy ảnh: '+f);
   const ext=path.extname(f).toLowerCase();if(!MIME[ext])throw new Error('Không đọc được loại ảnh này (dùng jpg, png, webp): '+f);
   return{b64:fs.readFileSync(f).toString('base64'),type:MIME[ext]}};
+/* tepCoSo: tệp .json cơ sở tự gửi qua "Phiếu thông tin cơ sở" (phieu-thong-tin.html) – dùng làm nền, giữ nguyên mã hồ sơ và ảnh */
+const GOC=phieu.tepCoSo?(j=>(Array.isArray(j)?j:(j.data||[j]))[0])(JSON.parse(fs.readFileSync(path.resolve(BASE,phieu.tepCoSo),'utf8'))):null;
+if(phieu.tepCoSo&&!(GOC&&GOC.id))throw new Error('Tệp cơ sở gửi không đúng dạng: '+phieu.tepCoSo);
 const A=phieu.anh||{};
 const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).map(k=>typeof k==='string'?{img:readImg(k),cap:''}:{img:readImg(k.src),cap:k.cap||k.ghi||''})};
 
@@ -34,15 +37,15 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
   const b=await chromium.launch();
   const errs=[];
   const open=async()=>{const p=await b.newPage({viewport:{width:1500,height:1000},acceptDownloads:true});
-    p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+    p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());/* nhập trùng: thay bản cũ */p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
     await p.goto('file://'+APP);await p.waitForFunction(()=>typeof blankCS==='function'&&document.readyState==='complete');
     await p.waitForTimeout(1200);/* chờ phần mềm mở xong kho dữ liệu */return p};
 
   /* ---------- 1. dựng hồ sơ trong phần mềm ---------- */
   const p=await open();
-  const res=await p.evaluate(async({phieu,anh})=>{
+  const res=await p.evaluate(async({phieu,anh,goc})=>{
     const warn=[];
-    const c=blankCS();ALL.push(c);cur=c;
+    const c=goc?upgrade(goc):blankCS();ALL.push(c);cur=c;
     if(phieu.thongTin){const n=parsePaste(phieu.thongTin);if(!n)warn.push('Phần "thongTin" không nhận ra mục nào.')}
     /* ghi đè các mục: đối tượng (giap, cd, nv…) thì gộp từng khóa, mảng và giá trị thường thì thay hẳn */
     for(const[k,v]of Object.entries(phieu.cs||{})){
@@ -53,8 +56,8 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
     if(!has(c.chatChay))c.chatChay=(LOAI[c.loaiHinh]||{}).chat||'';
     /* ảnh */
     const toUrl=async im=>{if(!im)return null;const bin=atob(im.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return compress(new Blob([u],{type:im.type}))};
-    c.anh.matTien=await toUrl(anh.matTien);c.anh.banDo=await toUrl(anh.banDo);
-    c.anh.khac=[];for(const k of anh.khac)c.anh.khac.push({src:await toUrl(k.img),cap:k.cap});
+    if(anh.matTien||!goc)c.anh.matTien=await toUrl(anh.matTien);if(anh.banDo||!goc)c.anh.banDo=await toUrl(anh.banDo);
+    if(!goc)c.anh.khac=[];for(const k of anh.khac)c.anh.khac.push({src:await toUrl(k.img),cap:k.cap});/* có tệp cơ sở gửi: ảnh mới thêm vào sau */
     /* sơ đồ: bắt đầu từ cách tự xếp của phần mềm, bỏ những gì phiếu yêu cầu bỏ, rồi thêm ký hiệu đặt theo vị trí thật */
     const sd=phieu.soDo||{},n=nFloors(c),R=num(c.rong)||4,D=num(c.dai)||16;
     c.obj=sd.tuDong===false?[]:defObj(c);c.objV=2;
@@ -85,7 +88,7 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
     const out={app:'hoso_pccc',v:2,data:[c]};
     const name=`saoluu_PCCC_${(c.ten||'co_so').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'_')}_${new Date().toISOString().slice(0,10)}.json`;
     return{json:JSON.stringify(out),name,warn};
-  },{phieu,anh});
+  },{phieu,anh,goc:GOC});
   await p.close();
   const file=path.join(OUT,res.name);fs.writeFileSync(file,res.json);
   /* giữ cố định mã hồ sơ trong phiếu: lần sau sửa phiếu và tạo lại thì "Nhập file" sẽ THAY cơ sở cũ, không sinh bản trùng */

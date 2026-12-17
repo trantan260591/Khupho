@@ -616,7 +616,7 @@ function diagSVG(cs,d,sel){
   const RT=BY0-38,rx2=RDX+RDW;
   s+=`<g data-ly="DUONG_GIAO_THONG"><path d="M${RDX-12},${RT} H${RDX+30} L${RDX+38},${RT-13} L${RDX+48},${RT+13} L${RDX+56},${RT} H${rx2+12}" fill="none" stroke="#000" stroke-width="1.5"/><line x1="${RDX}" x2="${RDX}" y1="${RT}" y2="${H-10}" stroke="#000" stroke-width="2"/><line x1="${rx2}" x2="${rx2}" y1="${RT}" y2="${H-10}" stroke="#000" stroke-width="2"/>`;
   const hyd=(cs.nuoc||[]).filter(w=>w.loai==='ngoai'&&has(w.ten)).slice(0,1);
-  const rn=('ĐƯỜNG '+(cs.duong||'……………')).toUpperCase()+(has(cs.rongDuong)?` (RỘNG ${String(cs.rongDuong).toUpperCase()}M)`:'');
+  const rn=(has(cs.duong)?dgTen(cs.duong):'ĐƯỜNG ……………').toUpperCase()+(has(cs.rongDuong)?` (RỘNG ${String(cs.rongDuong).toUpperCase()}M)`:'');
   const rLen=(H-10-RT)-(hyd.length?250:30);let rfs=26;while(rfs>14&&tw(rn,rfs,1)>rLen-20)rfs--;
   const ry=RT+20+(rLen-20)/2;
   s+=`<text transform="translate(${RDX+RDW/2+rfs*.36} ${ry.toFixed(1)}) rotate(-90)" font-size="${rfs}" font-weight="bold" text-anchor="middle" font-family="${FT}">${esc(rn)}</text></g>`;
@@ -1026,8 +1026,13 @@ function thHTML(){
    <div class="grid" style="margin-top:6px">${[['viTri','Vị trí phát sinh cháy'],['thoiDiem','Thời điểm'],['nguyenNhan','Nguyên nhân'],['chatChay','Chất cháy chủ yếu'],['dienTich','Diện tích đám cháy (m²)'],['soNguoi','Số người có mặt']].map(([k,l])=>`<label class="f">${l}<input data-k="th.${j}.${k}" value="${esc(t[k]||'')}"></label>`).join('')}
    <label class="f">Tầng xảy ra cháy (để vẽ sơ đồ)<select data-k="th.${j}.tang" data-num="1">${FL.map((n,i)=>`<option value="${i+1}" ${(t.tang||1)===i+1?'selected':''}>${n}</option>`).join('')}</select></label></div></div>`).join('');
 }
+function phieuCard(cs){
+  const p=cs.phieuCS;if(!p||!Array.isArray(p.ghiChu))return '';
+  const ng=String(p.ngayKhai||'').split('-').reverse().join('/');
+  return `<details class="card" open style="border-color:#f3b3ad"><summary style="cursor:pointer;font-weight:bold;color:var(--pri)">📋 Thông tin cơ sở tự khai${ng?' ngày '+esc(ng):''}${p.nguoiKhai?' – '+esc(p.nguoiKhai):''}</summary><p class="hint">Cơ sở tự điền qua Phiếu thông tin. Các mục chính đã tự đưa vào hồ sơ bên dưới; những ý sau đây cần cán bộ xem để vẽ sơ đồ và hoàn thiện.</p><ul style="margin:6px 0 0;padding-left:20px">${p.ghiChu.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+}
 function renderInfo(){
-  $('#pInfo').innerHTML=FORM.map(s=>{
+  $('#pInfo').innerHTML=phieuCard(cur)+FORM.map(s=>{
     if(s.paste)return `<div class="card"><h3>⚡ Dán nhanh thông tin <span class="hint" style="font-weight:normal">(mỗi dòng "Tên mục: nội dung")</span></h3><textarea id="pasteBox" placeholder="Tên cơ sở: HỘ KINH DOANH CAM SÀNH MIỀN TÂY\nĐịa chỉ: 113/2B Lê Đức Thọ\nPhường: Phường Gò Vấp\nNgười đứng đầu: NGUYỄN VĂN TIẾN\nĐiện thoại: 0909...\nNgành nghề: Bán lẻ trái cây\nKích thước: 4x16\nSố tầng: 2\nHướng: Đông\nĐường: Lê Đức Thọ\nPhía Bắc giáp: Khu dân cư..."></textarea><div style="margin-top:6px"><button class="pri sm" data-act="paste">Điền tự động</button></div></div>`;
     return `<div class="card"><h3>${s.t}${s.tools?`<span class="tools">${s.tools}</span>`:''}</h3>${s.hint?`<p class="hint">${s.hint}</p>`:''}${s.th?thHTML():''}${s.f?`<div class="grid">${s.f.map(f=>`<label class="f ${f.w||f.ta?'wide':''} ${f.chk?'chk':''}">${f.chk?inputHTML(f)+f.l:f.l+inputHTML(f)}</label>`).join('')}</div>`:''}${s.tb?`<div style="margin-top:10px">${tableHTML(s.tb)}</div>`:''}${s.dg?`<div id="dgBox" style="margin-top:10px">${dgHTML(cur)}</div>`:''}</div>`;
   }).join('')+`<div class="card"><button data-act="delCS" style="color:#b71c1c">🗑 Xóa cơ sở này</button></div>`;
@@ -1080,7 +1085,7 @@ function parsePaste(txt){
     if(p==='coLung'){cur.coLung=!/khong/.test(norm(val));n++;continue}
     if(p==='nuoc'){const d=val.match(/(\d+)\s*m/);cur.nuoc.push({...TB.nuoc.blank,viTri:val,kc:d?d[1]:''});n++;continue}
     if(p==='doiTruong'){cur.doi[0]={...cur.doi[0],hoTen:val};n++;continue}
-    if(p==='doiVien'){cur.doi.push({...TB.doi.blank,hoTen:val});n++;continue}
+    if(p==='doiVien'){const e=cur.doi.find((r,i)=>i>0&&!has(r.hoTen));if(e)e.hoTen=val;else cur.doi.push({...TB.doi.blank,hoTen:val});n++;continue}
     if(p==='loaiHinh'){const nv=norm(val);const k=Object.keys(LOAI).find(x=>norm(x).split(/[ ,]+/).filter(w=>w.length>3).some(w=>nv.includes(w)));cur.loaiHinh=k||val;n++;continue}
     cur[p]=val;n++;
     if(p==='chuCoSo'&&!has(cur.doi[0].hoTen))cur.doi[0].hoTen=val;
@@ -1327,6 +1332,8 @@ const dtXD=cs=>has(cs.dtXD)?esc(cs.dtXD):(area(cs)||D);
 const dtSan=cs=>has(cs.dtSan)?esc(cs.dtSan):(area(cs)?Math.round(area(cs)*nFloors(cs)*10)/10:D);
 const dtSD=cs=>has(cs.dtSuDung)?esc(cs.dtSuDung):dtSan(cs);
 const cap1=s=>s.charAt(0)+s.slice(1).toLowerCase();
+/* tên đường kèm chữ "đường", trừ khi đã ghi hẻm, ngõ, quốc lộ… */
+const dgTen=s=>{s=String(s||'').trim();return /^(đường|hẻm|ngõ|ngách|kiệt|phố|quốc lộ|tỉnh lộ|hương lộ|đại lộ|xa lộ)\s/i.test(s)?s:'đường '+s};
 function congNangLines(cs){const L=lines(cs.congNang);if(L.length)return L;const F=floors(cs),kd=(LOAI[cs.loaiHinh]||{}).kd||'kinh doanh';return F.map((n,i)=>i===0?`01 ${n.toLowerCase()} dùng làm nơi trông giữ xe, ${kd}`:`${cap1(n)} dùng làm nơi sinh hoạt, nghỉ ngơi${i===F.length-1?', không kinh doanh':''}`)}
 const dtName=(cs,t)=>String(t||'').replace(/\{PX\}/g,PX(cs)).replace(/\{DV\}/g,has(cs.donViCC)?cs.donViCC:'Đội PCCC & CNCH khu vực');
 const ptTable=cs=>`<table class="t"><tr><th style="width:40px">STT</th><th>Loại phương tiện chữa cháy, cứu nạn, cứu hộ</th><th>Đơn vị tính</th><th>Số lượng</th><th>Vị trí bố trí<sup>(2)</sup></th><th>Ghi chú</th></tr>${(cs.pt||[]).filter(r=>has(r.ten)).map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.dvt)}</td><td class="c">${esc(n2(r.sl))}</td><td>${esc(r.viTri)}</td><td>${esc(r.ghiChu)}</td></tr>`).join('')}${blankRows(2,6)}</table>`;
@@ -1371,9 +1378,9 @@ function buildHS0(cs){
     <p><b>2. Quy mô, tính chất đặc điểm nguy hiểm cháy, nổ của cơ sở:</b></p>
     <p>- Quy mô <i>(tổng diện tích sử dụng, diện tích xây dựng)</i>: tổng diện tích sử dụng ${dtSD(cs)} m²; diện tích xây dựng ${dtXD(cs)} m².</p>
     <p>- Các khối nhà trong cơ sở <i>(tên khối nhà, diện tích xây dựng; số tầng; bậc chịu lửa; công năng sử dụng; số lối thoát nạn)</i>:</p>
-    ${OV('pc01_khoi',`<p>01 khối nhà ${two(nFloors(cs))} tầng (${floors(cs).map(x=>x.toLowerCase()).join(', ')}), diện tích xây dựng ${dtXD(cs)} m², bậc chịu lửa ${v(cs.bacChiuLua)}; ${congNangLines(cs).map(esc).join('; ')}; 01 lối thoát nạn chính ra ${has(cs.duong)?'đường '+esc(cs.duong):'đường phía trước'}.</p>`)}
+    ${OV('pc01_khoi',`<p>01 khối nhà ${two(nFloors(cs))} tầng (${floors(cs).map(x=>x.toLowerCase()).join(', ')}), diện tích xây dựng ${dtXD(cs)} m², bậc chịu lửa ${v(cs.bacChiuLua)}; ${congNangLines(cs).map(esc).join('; ')}; 01 lối thoát nạn chính ra ${has(cs.duong)?esc(dgTen(cs.duong)):'đường phía trước'}.</p>`)}
     <p>- Các khu vực khác ngoài nhà <i>(tên khu vực có bố trí dây chuyền công nghệ, chứa nguyên liệu, nhiên liệu, vật tư, hàng hóa, phế liệu dễ cháy, nổ; diện tích sử dụng)</i>: Không</p>
-    <p><b>3. Giao thông phục vụ chữa cháy, cứu nạn, cứu hộ</b> <i>(kích thước chiều rộng, chiều cao thông thủy của đường giao thông, vị trí của bãi đỗ xe chữa cháy bên trong và bên ngoài cơ sở phục vụ công tác chữa cháy, cứu nạn, cứu hộ)</i>:</p>${OV('pc01_gt',`<p>${has(cs.giaoThong)?br(cs.giaoThong):(has(cs.duong)?`Cơ sở nằm trên đường ${esc(cs.duong)}${has(cs.rongDuong)?' rộng khoảng '+esc(cs.rongDuong)+'m':''}, xe chữa cháy có thể tiếp cận và đỗ trên đường trước cơ sở.`:D)}</p>`)}
+    <p><b>3. Giao thông phục vụ chữa cháy, cứu nạn, cứu hộ</b> <i>(kích thước chiều rộng, chiều cao thông thủy của đường giao thông, vị trí của bãi đỗ xe chữa cháy bên trong và bên ngoài cơ sở phục vụ công tác chữa cháy, cứu nạn, cứu hộ)</i>:</p>${OV('pc01_gt',`<p>${has(cs.giaoThong)?br(cs.giaoThong):(has(cs.duong)?`Cơ sở nằm trên ${esc(dgTen(cs.duong))}${has(cs.rongDuong)?' rộng khoảng '+esc(cs.rongDuong)+'m':''}, xe chữa cháy có thể tiếp cận và đỗ trên đường trước cơ sở.`:D)}</p>`)}
     <p><b>4. Nguồn nước phục vụ chữa cháy:</b></p>
     <p>- Bồn, bể chứa nước <i>(số lượng, vị trí, khối tích, khả năng lấy nước bằng các phương tiện chữa cháy: xe chữa cháy, máy bơm chữa cháy)</i>: ${tr.map(w=>esc(w.ten)+(has(w.luuLuong)?' '+esc(w.luuLuong):'')+(has(w.viTri)?', '+esc(w.viTri):'')).join('; ')||esc(cs.nuocBe)}</p>
     <p>- Ao, hồ, sông, suối,… <i>(số lượng, vị trí, khả năng lấy nước bằng các phương tiện chữa cháy: xe chữa cháy, máy bơm chữa cháy)</i>: ${v(cs.aoHo)}</p>
@@ -1529,7 +1536,7 @@ function buildPA0(cs){
     <p><b>7. Danh sách số điện thoại:</b></p><p><i>7.1. Số điện thoại báo cháy, báo tình huống cứu nạn, cứu hộ: <b>114</b></i></p><p><i>7.2. Số điện thoại các cơ quan, đơn vị liên quan cần liên hệ:</i></p>
     <table class="t"><tr><th style="width:40px">STT</th><th>Tên cơ quan, đơn vị</th><th>Số điện thoại</th><th>Ghi chú</th></tr>${(cs.dt||[]).filter(r=>has(r.ten)).map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(dtName(cs,r.ten))}</td><td class="c">${v(r.sdt,'................')}</td><td></td></tr>`).join('')}</table>
     <h4>III. TÍNH CHẤT, ĐẶC ĐIỂM NGUY HIỂM VỀ CHÁY, TAI NẠN, SỰ CỐ TRONG CƠ SỞ</h4><p><b>Vị trí địa lý:</b></p>
-    ${OV('pa_vt',`<p>- <b>${T}</b> (sau đây gọi tắt là cơ sở) tọa lạc tại ${v(fullAddr(cs))}${has(cs.donViCC)?`, cách <b>${esc(cs.donViCC)}</b> khoảng ${v(cs.kcDoiCC,'……')} km`:''}.</p>${has(cs.kcCongAn)?`<p>- Cơ sở nằm về hướng ${v(cs.huongCongAn,'……')} cách Công an ${esc(PX(cs))} khoảng ${esc(cs.kcCongAn)} km;</p>`:''}<p>- Cơ sở có tuyến đường chính: ${v(cs.duongChinh||cs.duong)} - xe chữa cháy có thể lưu thông được thuộc địa bàn ${esc(PX(cs))}, ${esc(cs.tinhTp)}. ${has(cs.rongDuong)?`Đường ${esc(cs.duong||'')} trước cơ sở rộng khoảng ${esc(cs.rongDuong)}m, thuận lợi cho công tác chữa cháy.`:'Các tuyến đường chính rộng nên thuận lợi cho công tác chữa cháy.'}</p>${['Dong','Tay','Nam','Bac'].map(d=>`<p>- Phía ${DIRN[d]} giáp: ${v(cs.giap?.[d])}</p>`).join('')}`)}
+    ${OV('pa_vt',`<p>- <b>${T}</b> (sau đây gọi tắt là cơ sở) tọa lạc tại ${v(fullAddr(cs))}${has(cs.donViCC)?`, cách <b>${esc(cs.donViCC)}</b> khoảng ${v(cs.kcDoiCC,'……')} km`:''}.</p>${has(cs.kcCongAn)?`<p>- Cơ sở nằm về hướng ${v(cs.huongCongAn,'……')} cách Công an ${esc(PX(cs))} khoảng ${esc(cs.kcCongAn)} km;</p>`:''}<p>- Cơ sở có tuyến đường chính: ${v(cs.duongChinh||cs.duong)} - xe chữa cháy có thể lưu thông được thuộc địa bàn ${esc(PX(cs))}, ${esc(cs.tinhTp)}. ${has(cs.rongDuong)?`${has(cs.duong)?esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(dgTen(cs.duong))):'Đường'} trước cơ sở rộng khoảng ${esc(cs.rongDuong)}m, thuận lợi cho công tác chữa cháy.`:'Các tuyến đường chính rộng nên thuận lợi cho công tác chữa cháy.'}</p>${['Dong','Tay','Nam','Bac'].map(d=>`<p>- Phía ${DIRN[d]} giáp: ${v(cs.giap?.[d])}</p>`).join('')}`)}
     <p><b>1. Đánh giá tính chất, đặc điểm có liên quan đến cháy, tai nạn, sự cố của công trình, hạng mục công trình theo công năng sử dụng</b></p>
     ${congNangBlock('pa_a','a) Công năng sử dụng để sản xuất, kinh doanh',cs.cn.kd,quyMo+`<p>+ Các khối nhà trong cơ sở: 01 khối nhà ${two(nFloors(cs))} tầng, bậc chịu lửa ${v(cs.bacChiuLua)}, 01 lối thoát nạn chính.</p><p>- Đặc điểm nguy hiểm cháy, nổ của các nguyên liệu, nhiên liệu, vật tư, hàng hoá dễ cháy chủ yếu: ${v(cs.chatChay,L.chat)}.</p><p>- Cơ sở có kết cấu xây dựng ${v(cs.ketCau)}, bậc ${v(cs.bacChiuLua)} chịu lửa.</p>`+nguyHiem)}
     ${congNangBlock('pa_b','b) Công năng sử dụng để ở',cs.cn.o,`<p>- Quy mô, đặc điểm kiến trúc, xây dựng: nằm trong khối nhà ${two(nFloors(cs))} tầng nêu trên.</p>${congNangLines(cs).map(x=>`<p>- ${esc(x)}</p>`).join('')}`+oText)}
@@ -2045,7 +2052,9 @@ function dl(blob,name){
 /* ================= SAO LƯU ================= */
 $('#bExport').onclick=()=>{if(!ALL.length)return toast('Chưa có dữ liệu');const which=cur&&confirm('OK = xuất CHỈ cơ sở đang chọn.\nHủy = xuất TẤT CẢ cơ sở.')?[cur]:ALL;dl(new Blob([JSON.stringify({app:'hoso_pccc',v:2,data:which})],{type:'application/json'}),`saoluu_PCCC_${which.length===1?(which[0].ten||'co_so').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_'):'tat_ca'}_${new Date().toISOString().slice(0,10)}.json`)};
 $('#bImport').onclick=()=>$('#fImport').click();
-$('#fImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:(j.data||[j]);let n=0;for(const c of arr){if(!c||!c.id)continue;const m=upgrade(c);ALL=ALL.filter(x=>x.id!==m.id);ALL.push(m);await DB.put(m);n++}toast('Đã nhập '+n+' cơ sở');refreshList()}catch(err){toast('File không hợp lệ')}e.target.value=''};
+$('#fImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const arr=(Array.isArray(j)?j:(j.data||[j])).filter(c=>c&&c.id);const trung=arr.filter(c=>ALL.some(x=>x.id===c.id));let thay=true;
+  if(trung.length)thay=confirm(`Trong máy đã có ${trung.length} cơ sở trùng với tệp: ${trung.slice(0,3).map(c=>'"'+(c.ten||'không tên')+'"').join(', ')}${trung.length>3?'…':''}.\n\nBấm OK: thay bằng bản trong tệp (bản đang có sẽ mất các chỉnh sửa).\nBấm Hủy: giữ bản đang có, thêm bản trong tệp thành cơ sở mới.`);
+  let n=0;for(const c of arr){const m=upgrade(c);if(!thay&&ALL.some(x=>x.id===m.id)){m.id=uid();m.ten=(m.ten||'')+' (bản mới nhập)'}ALL=ALL.filter(x=>x.id!==m.id);ALL.push(m);await DB.put(m);n++}toast('Đã nhập '+n+' cơ sở');refreshList()}catch(err){toast('File không hợp lệ')}e.target.value=''};
 function upgrade(c){const b=blankCS();const m=Object.assign(b,c);for(const k of['cn','giap','luuY','nv','cnch','cd','anh','tt','kt'])m[k]=Object.assign(blankCS()[k],c[k]||{});if(!m.anh.khac)m.anh.khac=[];if(String(m.cd.canCu||'').trim()===CANCU_CU.trim())m.cd.canCu=CANCU;if(!Array.isArray(m.th)||m.th.length<3||!m.th[0].thoiDiem)m.th=blankCS().th;for(const k of['pt','doi','dt'])if(!Array.isArray(m[k])||(m[k][0]&&!('sl' in m[k][0])&&k==='pt'))m[k]=blankCS()[k];if(c.icons||(m.obj&&!Array.isArray(m.obj)))m.obj=null;if(Array.isArray(m.nuoc))m.nuoc=m.nuoc.map(w=>({loai:w.loai||(w.phia==='trong'?'trong':'ngoai'),ten:w.ten||'',luuLuong:w.luuLuong||'',viTri:w.viTri||'',kc:w.kc??w.khoangCach??'',luuY:w.luuY||''}));delete m.icons;delete m.site;delete m.lucLuong;delete m.phuongTien;objV2(m,c);return m}
 
 /* ================= KHỞI ĐỘNG ================= */

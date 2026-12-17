@@ -38,12 +38,21 @@ Mẫu đầy đủ, chạy được ngay: `cong-cu/vi-du/phieu-mau.json`. Đây 
    - Nhờ đó tệp mới **thay** cơ sở cũ khi nhập, không sinh bản trùng.
    - Nhắc người dùng: những gì họ tự sửa trong phần mềm sau lần nhập trước sẽ bị thay.
 
+### Khi người dùng gửi tệp cơ sở tự điền
+
+Cơ sở có thể tự điền **Phiếu thông tin cơ sở** (`phieu-thong-tin.html`, xem mục cuối) rồi gửi tệp `phieu-PCCC_….json`. Tệp này đã có sẵn thông tin, ảnh, phương tiện, người tham gia chữa cháy và các ghi chú bố trí (`phieuCS.ghiChu`). Khi người dùng chuyển tệp đó cho Claude:
+
+1. Đọc `data[0].phieuCS.ghiChu` (bố trí từng tầng, tủ điện, bếp, lối ra…) và xem ảnh trong `data[0].anh`.
+2. Viết phiếu với `"tepCoSo": "<đường dẫn tệp cơ sở gửi>"`. Công cụ lấy tệp đó làm nền, **giữ mã hồ sơ và ảnh**, rồi mới áp `thongTin`, `cs`, `soDo`. Ảnh ghi thêm trong `anh.khac` được nối vào sau.
+3. Chạy công cụ như thường. Tệp kết quả có cùng mã với tệp cơ sở gửi. Nếu người dùng đã nhập tệp của cơ sở, phần mềm sẽ hỏi trước khi thay.
+
 **Dữ liệu thật của người dùng không đưa vào kho mã.** Gồm tên, địa chỉ, số điện thoại, ảnh, phiếu. Làm trong thư mục tạm (scratchpad). Kho mã chỉ chứa công cụ và phiếu mẫu giả.
 
 ## Cấu trúc phiếu
 
 ```json
 {
+  "tepCoSo": "phieu-PCCC_….json  (không bắt buộc)",
   "thongTin": "Tên cơ sở: …\nĐịa chỉ: …\nKích thước: 4,5 x 18\nSố tầng: 2\nHướng: Đông",
   "cs":   { "id": "…", "rongDuong": "8", "giap": {"Bac": "…"}, "pt": [ … ], "doi": [ … ] },
   "anh":  { "matTien": "anh/mt.jpg", "banDo": "anh/bd.png",
@@ -52,6 +61,7 @@ Mẫu đầy đủ, chạy được ngay: `cong-cu/vi-du/phieu-mau.json`. Đây 
 }
 ```
 
+- **`tepCoSo`** (không bắt buộc): tệp `.json` cơ sở tự gửi qua Phiếu thông tin. Dùng làm nền thay cho hồ sơ trống.
 - **`thongTin`**: các dòng "Tên mục: nội dung", giống ô "Dán nhanh" của phần mềm. Phần mềm tự hiểu tên, địa chỉ, phường, người đứng đầu, điện thoại, loại hình, kích thước, số tầng, lửng, hướng, đường, giáp ranh, đội trưởng, đội viên…
 - **`cs`**: ghi thẳng vào hồ sơ. Tên mục xem `blankCS()` trong `phuong-an-pccc.html`.
   - Mục là đối tượng (`giap`, `cd`, `nv`, `cnch`, `luuY`…) thì **gộp** từng khóa.
@@ -147,3 +157,24 @@ Hướng tấn công chính trên sơ đồ tình huống cháy do phần mềm 
   - Tầng trệt thêm: tủ điện, đèn EXIT trên cửa, nội quy.
 - Số bình vẽ trên sơ đồ nên khớp số trong bảng phương tiện `pt`. Phần mềm sẽ báo nếu lệch.
 - Tình huống cháy (`th` trong `cs`) phải khớp vị trí vẽ: cùng tầng, cùng khu vực.
+
+## Phiếu cho cơ sở tự điền (`phieu-thong-tin.html`)
+
+Một trang riêng, gọn, cho **chủ cơ sở** tự điền trên điện thoại, không cần cài gì.
+
+- Hỏi những gì chủ cơ sở biết: thông tin chung, kích thước, số tầng, công năng từng tầng, cầu thang, lối ra, hoạt động (người, xe, bếp, bàn thờ, chất dễ cháy, tủ điện), xung quanh (hướng, đường, giáp trái / phải / sau, trụ nước, bồn nước), phương tiện PCCC đang có, người tham gia chữa cháy, tả bố trí từng tầng, ảnh.
+- Tự lưu nháp trên máy (IndexedDB), điền dần được.
+- **Gửi cho cán bộ**: tạo một tệp `phieu-PCCC_<tên>_<ngày>.json` đúng dạng sao lưu của phần mềm (`{app:'hoso_pccc', v:2, data:[cs]}`), gửi qua Zalo bằng nút chia sẻ của máy, hoặc lưu về máy rồi đính kèm.
+- **Chép nội dung chữ**: tin nhắn đọc được ngay; phần đầu dán được vào ô "Dán nhanh" của phần mềm.
+- **In phiếu đã điền / In phiếu trống**: khổ A4, phiếu trống có trang ô lưới để vẽ tay mặt bằng.
+
+Cách chuyển sang hồ sơ (hàm `toCS()` trong trang):
+
+- `giapTrai / giapPhai / giapSau` đổi ra `giap.Bac/Nam/Dong/Tay` theo hướng mặt tiền (không rõ hướng thì tạm để Nam và ghi chú lại).
+- Tên cơ sở, tên chủ cơ sở viết hoa; tên người trong đội viết hoa chữ đầu.
+- Công năng từng tầng → `congNang`; cầu thang, cửa chính, lối ra sau → `cauThang`; bếp gas, xe, chất dễ cháy → `luuY.no`; lồng sắt, xe không vào được → `luuY.khoTiepCan`.
+- Phương tiện có số lượng → `pt` (tên khớp cách phần mềm đếm bình). Không khai gì thì giữ danh sách tối thiểu mặc định và ghi chú để cán bộ hướng dẫn trang bị.
+- Tình huống giả định lấy mẫu của phần mềm, tình huống 3 đặt ở tầng trên cùng, không vượt số tầng.
+- Những ý không có chỗ trong hồ sơ để ở `phieuCS.ghiChu`; phần mềm hiện thành thẻ **"Thông tin cơ sở tự khai"** ở đầu thẻ "1. Thông tin cơ sở".
+
+Danh mục loại hình (`LOAI`) và tên phương tiện chép từ `phuong-an-pccc.html`: sửa bên đó thì sửa cả bên này.
