@@ -177,6 +177,7 @@ Một trang riêng, gọn, cho **chủ cơ sở** tự điền trên điện tho
   - Chép bằng `execCommand('copy')` ngay lúc bấm nút (chạy được trong trình xem của Zalo), thêm `navigator.clipboard` nếu có. Không chép được thì hiện ô chữ để người dùng tự chọn và sao chép.
   - Máy có nút Chia sẻ (Safari, Chrome) thì thêm nút gửi tin nhắn qua phần chia sẻ.
   - Mở trong Zalo qua đường link thì hiện lời nhắc "Mở bằng trình duyệt" để lưu nháp chắc chắn.
+- **In phiếu đã điền / lưu PDF**: cuối bản in có khối nhỏ "Dành cho cán bộ" chứa cùng mã `PCCC1Z[…]` (`MA_IN`, tính lại sau mỗi lần lưu). Cơ sở gửi tệp PDF thì cán bộ mở trên máy tính, chép hết chữ (Ctrl+A, Ctrl+C) rồi dán vào ô "Dán nhanh" là nạp đủ phiếu (mã có xuống dòng vẫn đọc được).
 - **Cách khác** (gấp lại): gửi hoặc lưu tệp `phieu-PCCC_<tên>_<ngày>.json` (`{app:'hoso_pccc', v:2, data:[cs]}`), chép bản chữ dễ đọc (phần đầu dán được vào ô "Dán nhanh" như các dòng "Tên mục: nội dung").
 - **In phiếu đã điền / In phiếu trống**: khổ A4 (phiếu trống 4 trang).
 

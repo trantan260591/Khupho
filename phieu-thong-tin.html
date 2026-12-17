@@ -106,6 +106,8 @@ details.khac summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:1
   .box{break-inside:avoid;page-break-inside:avoid;margin-top:4px}
   .box svg{width:100%;height:auto;display:block}
   .ky{display:flex;justify-content:flex-end;margin-top:14px;break-inside:avoid;page-break-inside:avoid}
+  .mai{margin-top:12px;font-size:8.5pt;color:#333;break-inside:avoid;page-break-inside:avoid;border-top:1px solid #999;padding-top:4px}
+  .mac{font-family:"Courier New",Courier,monospace;font-size:7pt;line-height:1.25;word-break:break-all;margin-top:2px}
   .ky div{text-align:center;width:58%}
   .sec{break-inside:auto}
   .pb{break-before:page;page-break-before:always}
@@ -387,7 +389,10 @@ const KV={
   put(v){return new Promise(res=>{if(!this.db){this.ls(v);res();return}try{const tx=this.db.transaction('p','readwrite');tx.objectStore('p').put(v,'cur');tx.oncomplete=()=>res();tx.onerror=()=>{this.ls(v);res()}}catch(e){this.ls(v);res()}})}
 };
 let d=null,saveT=null;
-function save(now){clearTimeout(saveT);d.updated=Date.now();if(now)return KV.put(d);saveT=setTimeout(()=>KV.put(d),350)}
+function save(now){clearTimeout(saveT);d.updated=Date.now();lamMaIn();if(now)return KV.put(d);saveT=setTimeout(()=>KV.put(d),350)}
+/* mã phiếu in ở cuối bản in: cán bộ chép cả tệp PDF dán vào ô "Dán nhanh" là nạp đủ phiếu */
+let MA_IN='',maT=null;
+function lamMaIn(){clearTimeout(maT);maT=setTimeout(()=>{PHIEU.maHoa(d).then(m=>{MA_IN=m}).catch(()=>{})},400)}
 
 /* ===== Nội dung phiếu ===== */
 const R=(k,l,o={})=>({k,l,...o});
@@ -703,7 +708,8 @@ function printHTML(trong){
   const nk=x.ngayKhai&&!trong?x.ngayKhai.split('-'):null;
   let ky=`<div class="ky"><div><i>${esc(!trong&&has(x.phuongXa)?x.phuongXa.trim():'……………')}, ngày ${nk?nk[2]:'……'} tháng ${nk?nk[1]:'……'} năm ${nk?nk[0]:'20……'}</i><br><b>NGƯỜI KHAI</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br><br><b>${esc(trong?'':UP(x.nguoiKhai||x.chuCoSo||''))}</b></div></div>`;
   ky+=`<p class="pn" style="margin-top:14px">Phiếu dùng để thu thập thông tin phục vụ lập hồ sơ, không thay thế các biểu mẫu theo quy định.</p>`;
-  return h+gc+ky;
+  const ma=!trong&&MA_IN?`<div class="mai"><b>Dành cho cán bộ</b> – mã nạp vào phần mềm hồ sơ (chép cả phiếu này, dán vào ô “Dán nhanh” rồi bấm “Điền tự động”)<div class="mac">${MA_IN}</div></div>`:'';
+  return h+gc+ky+ma;
 }
 
 /* ===== Khởi động ===== */
@@ -715,6 +721,7 @@ if(TRONG_APP&&/^https?:/.test(location.protocol)){const t=$('#trongApp');t.inner
   d={...blank(),...d,id:d.id};delete d.anh;if(!Array.isArray(d.doi)||!d.doi.length)d.doi=blank().doi;
   render();
   document.documentElement.classList.remove('chuaChay');
+  lamMaIn();
 })();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&d)save(1)});
 window.addEventListener('pagehide',()=>{if(d)save(1)});
