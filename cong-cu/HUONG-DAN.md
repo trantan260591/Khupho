@@ -162,7 +162,7 @@ Hướng tấn công chính trên sơ đồ tình huống cháy do phần mềm 
 
 Một trang riêng, gọn, cho **chủ cơ sở** tự điền trên điện thoại, không cần cài gì.
 
-- Hỏi những gì chủ cơ sở biết: thông tin chung, thông tin chủ cơ sở (họ tên, năm sinh, điện thoại, số căn cước, nơi ở, người quản lý trực tiếp; năm sinh, căn cước, nơi ở không có chỗ trong hồ sơ nên vào `phieuCS.ghiChu`), kích thước, số tầng, công năng từng tầng, cầu thang, lối ra, hoạt động (người, xe, bếp, bàn thờ, chất dễ cháy, tủ điện), xung quanh (hướng, đường, trụ nước, bồn nước), phương tiện PCCC đang có, người tham gia chữa cháy, ghi chú thêm. **Không có phần ảnh và sơ đồ** (người dùng yêu cầu bỏ để phiếu chỉ điền thông tin).
+- Hỏi những gì chủ cơ sở biết: thông tin chung, thông tin chủ cơ sở (họ tên, năm sinh, điện thoại, nơi ở, người quản lý trực tiếp; không hỏi số căn cước; năm sinh, nơi ở không có chỗ trong hồ sơ nên vào `phieuCS.ghiChu`), kích thước, số tầng, công năng từng tầng, cầu thang, lối ra, hoạt động (người, xe, bếp, bàn thờ, chất dễ cháy, tủ điện), xung quanh (hướng, đường, trụ nước, bồn nước), phương tiện PCCC đang có, người tham gia chữa cháy, ghi chú thêm. **Không có phần ảnh và sơ đồ** (người dùng yêu cầu bỏ để phiếu chỉ điền thông tin).
 - Tự lưu nháp trên máy (IndexedDB), điền dần được.
 - **Gửi cho cán bộ**: tạo một tệp `phieu-PCCC_<tên>_<ngày>.json` đúng dạng sao lưu của phần mềm (`{app:'hoso_pccc', v:2, data:[cs]}`), gửi qua Zalo bằng nút chia sẻ của máy, hoặc lưu về máy rồi đính kèm.
 - **Chép nội dung chữ**: tin nhắn đọc được ngay; phần đầu dán được vào ô "Dán nhanh" của phần mềm.

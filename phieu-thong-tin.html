@@ -250,7 +250,6 @@ const S=[
   R('chuCoSo','Họ và tên chủ cơ sở',{req:1,ph:'VD: NGUYỄN VĂN AN'}),
   R('namSinh','Năm sinh',{type:'int',half:1,ph:'VD: 1980'}),
   R('sdt','Số điện thoại',{req:1,type:'tel',half:1,ph:'VD: 0909 123 456'}),
-  R('cccd','Số căn cước công dân',{type:'int',ph:'12 số (không bắt buộc)'}),
   R('noiO','Nơi ở hiện nay',{ph:'VD: tại cơ sở / 45 Lê Lợi, Phường …'}),
   R('quanLy','Người trực tiếp quản lý cơ sở (nếu khác chủ cơ sở)',{ph:'Họ và tên'})
  ]},
@@ -482,7 +481,7 @@ function toCS(){
 }
 function ghiChu(nPt){
   const x=d,g=[],A=(l,v)=>{if(has(v))g.push(l+': '+String(v).trim())};
-  if(has(x.namSinh)||has(x.cccd)||has(x.noiO))g.push('Chủ cơ sở: '+[has(x.namSinh)?'năm sinh '+x.namSinh.trim():'',has(x.cccd)?'CCCD số '+x.cccd.trim():'',has(x.noiO)?'nơi ở: '+x.noiO.trim():''].filter(Boolean).join('; ')+'.');
+  if(has(x.namSinh)||has(x.noiO))g.push('Chủ cơ sở: '+[has(x.namSinh)?'năm sinh '+x.namSinh.trim():'',has(x.noiO)?'nơi ở: '+x.noiO.trim():''].filter(Boolean).join('; ')+'.');
   if(!x.huong)g.push('Hướng mặt tiền: cơ sở không rõ – tạm để hướng Nam; cần xác định lại hướng.');
   if(x.xeVao==='khongro')g.push('Xe chữa cháy vào tới trước nhà: cơ sở không rõ.');
   if(x.truNuoc==='khong')g.push('Trụ nước chữa cháy gần nhà: cơ sở khai không có.');else if(x.truNuoc!=='co')g.push('Trụ nước chữa cháy gần nhà: cơ sở không rõ – cần xác định.');
