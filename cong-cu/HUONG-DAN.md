@@ -248,3 +248,9 @@ Phần mềm có nút **📨 Gửi phiếu cho cơ sở** trên thanh trên cùn
 3. Bảng tự dãn cột: nếu tổng độ rộng tối thiểu các cột (`cotToiThieu`, cộng `CHUA_WORD` = 1 mm mỗi cột) vượt khổ chữ thì nới dần: trả các ô thường về như cũ, rồi ô tiêu đề chỉ giữ hai chữ cuối, rồi cho "TT ⏎ 36/2025/TT-BCA", rồi bỏ `span.nw`, cuối cùng trả ô tiêu đề về như cũ. Ô nào đòi rộng nhất thì nới trước.
 
 `prepPrint()` cố định độ rộng cột theo bố cục vừa tính, và bảo đảm mỗi cột rộng hơn chữ dài nhất không ngắt được ít nhất `CHUA_WORD`, lấy bớt từ cột còn dư. Lý do: cột vừa khít thì Word cắt đôi chữ ("nă ⏎ m"), vì Word làm tròn lề ô và độ rộng cột. Khi thêm bảng mới mà một cột cần rộng cố định (như cột "Căn cứ" của bảng theo dõi các việc PCCC định kỳ), ghi `style="width:…mm"` ở ô tiêu đề.
+
+## Ảnh cơ sở trong hồ sơ (`vuaAnh` trong `phuong-an-pccc.html`)
+
+- Ảnh mặt tiền ở bìa (`.cover img.photo`) và ảnh ở trang "HÌNH ẢNH CƠ SỞ" (`.photos img`) hiện trọn, không cắt. CSS chỉ định khung tối đa (bìa: rộng cả khung, cao theo chỗ còn lại; trang ảnh: 1/2 khổ × 62 mm). Khi ảnh tải xong, `vuaAnh` thu ảnh vừa khung theo đúng tỉ lệ và đặt `object-fit:fill`, nên viền đen ôm sát ảnh. Bản Word lấy đúng kích thước này, không cắt ảnh.
+- Ảnh chụp dọc vì thế không còn mất bảng hiệu phía trên. Nên dặn cơ sở chụp mặt tiền theo chiều ngang để ảnh trên bìa to hơn.
+- Trang ảnh: ảnh thấp hơn khung được đệm đều trên dưới, để chú thích các ảnh cùng hàng thẳng nhau. Số ảnh lẻ thì ảnh cuối nằm giữa trang (`.photos figure:last-child:nth-child(odd)`).
