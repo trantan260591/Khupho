@@ -236,3 +236,15 @@ Phần mềm có nút **📨 Gửi phiếu cho cơ sở** trên thanh trên cùn
 
 - `ngayKy(cs)` nối phần "ngày … tháng … năm …" và từng đoạn tên địa danh (giữa các dấu phẩy) bằng dấu cách không ngắt (U+00A0), qua `ddKy(cs)`. Nhờ vậy dòng chỉ xuống dòng sau dấu phẩy, không để "năm 2026" hay nửa tên phường rơi xuống dòng riêng. Bản Word giữ nguyên dấu cách không ngắt.
 - Khối chữ ký có "Nơi nhận" (`ky()` thêm lớp `cnn`): cột ký nới rộng theo độ dài dòng ngày tháng (48–62%), cộng 5 mm lề phải. Lề này nằm trong ô khi xuất Word, vì chữ trong Word thường rộng hơn trình duyệt vài phần trăm. Đừng thay lề phải bằng `padding`: bản Word đổi `padding` thành lề trong ô nên không được thêm chỗ.
+
+## Chỗ xuống dòng trong văn bản và bảng (`giuDong`, `prepPrint` trong `phuong-an-pccc.html`)
+
+`renderDoc()` gọi `giuDong($('#doc'))` sau khi dựng trang, trước `prepPrint()`. Hàm này chỉ đổi dấu cách thường thành dấu cách không ngắt (U+00A0) và bọc mã văn bản trong `<span class="nw">`, không đổi chữ. Bản Word giữ U+00A0; chữ trong `span.nw` được xuất thành dấu cách không ngắt và gạch nối không ngắt (`<w:noBreakHyphen/>`).
+
+1. Trong từng nút chữ (`GD_RE`, `GD_MA`): số đi liền đơn vị ("4 kg", "01 lần/năm"); "Điều 14", "NĐ 105/2025", "Mẫu PC04", "Phụ lục II", "năm 2026" đi liền; dấu "/" đi liền chữ trước ("Thời hạn / tần suất"); mã như "36/2025/TT-BCA", "NĐ-CP" không bị tách ở dấu "-".
+2. Theo từng khối chữ (đoạn, ô bảng, dòng chữ đậm đặt riêng như tên cơ sở đầu trang), tách ở `<br>` và khối con:
+   - Ô bảng ngắn (2–5 chữ) mà ô đủ rộng: cả ô liền một dòng ("Số lượng", "Ghi chú"). Bảng tự dãn cột thì được nối cả khi chưa vừa, với ô ≤ 3 chữ, ≤ 16 ký tự và cột không định sẵn độ rộng.
+   - Đoạn từ 4 chữ trở lên (ô bảng từ 3 chữ): chữ cuối đi liền chữ trước để dòng cuối không lẻ một chữ. Chữ cuối dài hơn 7 ký tự chỉ được nối khi ngắn hơn 1/4 dòng hoặc dòng canh giữa (tên cơ sở dài ở đầu trang).
+3. Bảng tự dãn cột: nếu tổng độ rộng tối thiểu các cột (`cotToiThieu`, cộng `CHUA_WORD` = 1 mm mỗi cột) vượt khổ chữ thì nới dần: trả các ô thường về như cũ, rồi ô tiêu đề chỉ giữ hai chữ cuối, rồi cho "TT ⏎ 36/2025/TT-BCA", rồi bỏ `span.nw`, cuối cùng trả ô tiêu đề về như cũ. Ô nào đòi rộng nhất thì nới trước.
+
+`prepPrint()` cố định độ rộng cột theo bố cục vừa tính, và bảo đảm mỗi cột rộng hơn chữ dài nhất không ngắt được ít nhất `CHUA_WORD`, lấy bớt từ cột còn dư. Lý do: cột vừa khít thì Word cắt đôi chữ ("nă ⏎ m"), vì Word làm tròn lề ô và độ rộng cột. Khi thêm bảng mới mà một cột cần rộng cố định (như cột "Căn cứ" của bảng theo dõi các việc PCCC định kỳ), ghi `style="width:…mm"` ở ô tiêu đề.
