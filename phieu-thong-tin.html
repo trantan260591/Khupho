@@ -307,6 +307,10 @@ function toCS(x){
   /* đội, phương tiện */
   let ds=(x.doi||[]).filter(r=>has(r.hoTen));if(!ds.length&&has(x.chuCoSo))ds=[{hoTen:x.chuCoSo,sdt:x.sdt}];
   if(ds.length)cs.doi=ds.map((r,i)=>({hoTen:TEN(r.hoTen),chucDanh:i===0?'Đội trưởng':'Đội viên',sdt:(r.sdt||'').trim(),noiCT:''}));
+  /* lực lượng có thể huy động: trong giờ = số người làm việc (không khai thì số người kê tên), ngoài giờ = số người ngủ lại ban đêm; thực tập dự kiến đủ số người làm việc */
+  const nLV=Math.round(num(x.soNguoiLV))||ds.length;
+  if(nLV>0){cs.trongGio=pad2(nLV);cs.tt={soNguoi:pad2(nLV)}}
+  if(x.cnO&&num(x.soNguoiDem)>0)cs.ngoaiGio=pad2(Math.round(num(x.soNguoiDem)));
   const pt=[],P=x.pt||{};
   PTL.forEach(([k,ten,dvt])=>{const r=P[k];if(r&&num(r.sl)>0)pt.push({ten,dvt,sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
   (x.pt2||[]).forEach(r=>{if(has(r.ten)&&num(r.sl)>0)pt.push({ten:r.ten.trim(),dvt:'Cái',sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});

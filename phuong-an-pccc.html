@@ -132,6 +132,13 @@ table.ed.canDien{outline:2px solid #d99a00;outline-offset:2px}
 .chipTrong:hover{background:#ffe680}
 #doc mark.trong{background:transparent;color:inherit;padding:0}
 #doc.toMau mark.trong{background:#ffe066;outline:1px dashed #c98a00;cursor:pointer}
+#doc.toMau mark.trong.tay{background:#dce9f9;outline:1px dashed #6f93c4}
+.ghiTay{background:#eef4fc!important;border-color:#8eaedb!important}
+.chipTrong.tay{background:#e4eefb;border-color:#7b9cc8;color:#24456e}
+.chipTrong.tay:hover{background:#cfe0f6}
+.mauVang{background:#ffe066;outline:1px dashed #c98a00;padding:0 3px}
+.mauXanh{background:#dce9f9;outline:1px dashed #6f93c4;padding:0 3px}
+#trongBar.du{background:#eef7ee;border-color:#9bc79b;border-left-color:#2e7d32}
 @media print{#doc mark.trong,#doc.toMau mark.trong{background:transparent!important;outline:none!important;color:inherit!important}}#chk li{margin:2px 0}#chk.ok{border-left:4px solid #2e7d32}#chk.warn{border-left:4px solid #f9a825}
 
 @page{size:A4;margin:20mm 15mm 20mm 30mm}
@@ -1298,28 +1305,39 @@ function lintText(){
   return out;
 }
 /* kiểm tra trước khi in: thông tin còn thiếu, số chỗ còn để trống */
-const MISS=[['ten','tên cơ sở'],['diaChi','địa chỉ'],['phuongXa','phường/xã'],['chuCoSo','người đứng đầu'],['sdt','số điện thoại'],['nganhNghe','ngành nghề'],['soNguoiLV','số người làm việc'],['cd.ngay','ngày ký, ban hành (mục 13)']];
+const MISS=[['ten','tên cơ sở'],['diaChi','địa chỉ'],['phuongXa','phường/xã'],['chuCoSo','người đứng đầu'],['sdt','số điện thoại'],['nganhNghe','ngành nghề'],['soNguoiLV','số người làm việc']];
+/* Chỗ để trống theo mẫu (bộ hồ sơ mẫu cũng để chấm, phiếu cơ sở không hỏi): số và ngày ký quyết định; ngày tự kiểm tra, thực tập và kết quả;
+   xe chữa cháy (nếu có); số người di chuyển tài sản; vị trí tình huống cứu nạn. Tô xanh nhạt, không tính là thiếu thông tin. */
+const GHI_TAY=new Set(['cd.ngay','cd.kh','cd.soHS','cd.soLL','cd.soNQ','kt.ngay','tt.ngay','tt.gio','tt.soNguoi','tt.tonTai','xe1','xe2','nv.ts','cnch.viTri']);
 function checkDoc(){
   const box=$('#chk');if(!box)return;if(!cur){box.hidden=true;return}
   const cs=cur,miss=MISS.filter(([k])=>!has(getP(cs,k)));
-  /* chỗ trống = các chỗ đã tô vàng trên trang (danhDauTrong): đếm theo văn bản và theo mục còn để trống */
-  const docs=[],theoMuc=new Map();let tot=0,khac=0,last='';
+  /* chỗ trống = các chỗ đã tô trên trang (danhDauTrong): vàng = thiếu thông tin cơ sở, xanh nhạt (.tay) = để trống theo mẫu */
+  const docs=[],muc=new Map(),tay=new Map();let tot=0,totTay=0,khac=0,last='';
   $$('#doc .page').forEach(p=>{
     const h=p.querySelector('h2')||p.querySelector('.cover .title');let t=h?h.innerText.replace(/\s+/g,' ').trim().slice(0,70):'';
     if(p.classList.contains('diagram'))t='Các sơ đồ';else if(t)last=t;else t=last?last+' (tiếp)':'(trang không tiêu đề)';
-    const ms=p.querySelectorAll('mark.trong');if(!ms.length)return;tot+=ms.length;
-    const o=docs.find(d=>d.t===t);if(o)o.n+=ms.length;else docs.push({t,n:ms.length});
-    ms.forEach(m=>{const k=m.dataset.k;if(k&&nhanTrong(k))theoMuc.set(k,(theoMuc.get(k)||0)+1);else khac++})});
-  const ds=[...theoMuc].filter(([k])=>!miss.some(m=>m[0]===k)).map(([k,n])=>({k,n,l:nhanTrong(k)})).sort((a,b)=>b.n-a.n);
-  const LC=lintCS(cs),LT=lintText(),anh=!cs.anh.matTien;
-  const chip=(k,l,n)=>`<span class="chipTrong" data-trong="${esc(k)}" title="Bấm để tới ô cần điền${n>1?' – '+n+' chỗ trống trong hồ sơ':''}">${esc(l)}${n>1?' ×'+n:''}</span>`;
-  box.hidden=false;box.className='card noprint '+(miss.length||anh||tot||LC.length||LT.length?'warn':'ok');
-  box.innerHTML=!miss.length&&!anh&&!tot&&!LC.length&&!LT.length?'<b>✅ Kiểm tra trước khi in:</b> đã đủ các thông tin chính, số liệu giữa các văn bản và sơ đồ khớp nhau, không còn chỗ trống do thiếu dữ liệu.'
-   :`<b>⚠ Kiểm tra trước khi in</b>${LC.length?`<div style="margin-top:4px"><b>Số liệu chưa khớp (${LC.length}):</b></div><ul>${LC.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${LT.length?`<div><b>Lỗi trình bày trong văn bản (${LT.length}):</b></div><ul>${LT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${miss.length||anh?`<div style="margin-top:4px"><b>Còn thiếu</b> (bấm vào tên mục để điền): ${miss.map(([k,l])=>chip(k,l,theoMuc.get(k)||0)).join('')}${anh?`<span class="chipTrong" data-tab-den="img" title="Bấm để thêm ảnh">ảnh mặt tiền (bìa sẽ để trống)</span>`:''}</div>`:''}${tot?`<div style="margin-top:6px">Có <b>${tot}</b> chỗ trống in thành dấu chấm “……”, đang <span style="background:#ffe066;outline:1px dashed #c98a00;padding:0 3px">tô vàng</span> trên các trang bên dưới (chỉ hiện trên màn hình, khi in và khi tải Word không có màu).${ds.length?` Các mục còn để trống, bấm vào tên mục (hoặc bấm thẳng vào chỗ tô vàng) để tới ô cần điền:</div><div>${ds.map(d=>chip(d.k,d.l,d.n)).join('')}`:''}</div>${ds.length||miss.length?`<div style="margin-top:6px"><button class="sm pri" data-trong-het="1">🖍 Bổ sung các mục còn trống</button></div>`:''}${khac?`<div class="hint" style="margin-top:4px">${khac} chỗ trống không có ô nhập (số văn bản kế hoạch/báo cáo, giờ kiểm tra, chỗ ghi thêm…): ghi tay sau khi in, hoặc bật “✏️ Sửa trực tiếp” rồi ghi thẳng lên trang.</div>`:''}<details style="margin-top:4px"><summary style="cursor:pointer">Số chỗ trống theo từng văn bản</summary><ul>${docs.sort((a,b)=>b.n-a.n).map(d=>`<li>${esc(d.t)}: ${d.n} chỗ</li>`).join('')}</ul></details>`:''}`;
+    const ms=p.querySelectorAll('mark.trong');if(!ms.length)return;let a=0,b=0;
+    ms.forEach(m=>{const k=m.dataset.k;if(m.classList.contains('tay')){b++;if(k)tay.set(k,(tay.get(k)||0)+1);else khac++}else{a++;muc.set(k,(muc.get(k)||0)+1)}});
+    tot+=a;totTay+=b;const o=docs.find(d=>d.t===t);if(o){o.a+=a;o.b+=b}else docs.push({t,a,b})});
+  const ds=[...muc].filter(([k])=>!miss.some(m=>m[0]===k)).map(([k,n])=>({k,n,l:nhanTrong(k)})).sort((x,y)=>y.n-x.n);
+  const dt=[...tay].map(([k,n])=>({k,n,l:nhanTrong(k)})).sort((x,y)=>y.n-x.n);
+  const LC=lintCS(cs),LT=lintText(),anh=!cs.anh.matTien,loi=miss.length||anh||tot||LC.length||LT.length;
+  const chip=(k,l,n,c='')=>`<span class="chipTrong${c}" data-trong="${esc(k)}" title="Bấm để tới ô ${c?'(nếu muốn điền sẵn)':'cần điền'}${n>1?' – '+n+' chỗ trong hồ sơ':''}">${esc(l)}${n>1?' ×'+n:''}</span>`;
+  box.hidden=false;box.className='card noprint '+(loi?'warn':'ok');
+  let h=loi?'<b>⚠ Kiểm tra trước khi in</b>':'<b>✅ Kiểm tra trước khi in:</b> đã đủ thông tin cơ sở, số liệu giữa các văn bản và sơ đồ khớp nhau.';
+  if(LC.length)h+=`<div style="margin-top:4px"><b>Số liệu chưa khớp (${LC.length}):</b></div><ul>${LC.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  if(LT.length)h+=`<div><b>Lỗi trình bày trong văn bản (${LT.length}):</b></div><ul>${LT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  if(miss.length||anh)h+=`<div style="margin-top:4px"><b>Còn thiếu</b> (bấm vào tên mục để điền): ${miss.map(([k,l])=>chip(k,l,muc.get(k)||0)).join('')}${anh?`<span class="chipTrong" data-tab-den="img" title="Bấm để thêm ảnh">ảnh mặt tiền (bìa sẽ để trống)</span>`:''}</div>`;
+  if(tot)h+=`<div style="margin-top:6px">Có <b>${tot}</b> chỗ trống do <b>thiếu thông tin cơ sở</b>, đang <span class="mauVang">tô vàng</span> trên các trang bên dưới.${ds.length?` Bấm vào tên mục (hoặc bấm thẳng chỗ tô vàng) để tới ô cần điền:</div><div>${ds.map(d=>chip(d.k,d.l,d.n)).join('')}`:''}</div>`;
+  if(miss.length||ds.length)h+=`<div style="margin-top:6px"><button class="sm pri" data-trong-het="1">🖍 Bổ sung các mục còn thiếu</button></div>`;
+  if(totTay)h+=`<div style="margin-top:8px">Có <b>${totTay}</b> chỗ <b>để trống theo mẫu</b> (<span class="mauXanh">tô xanh nhạt</span>): số, ngày ký quyết định; ngày, giờ tự kiểm tra và thực tập; xe chữa cháy (nếu có)… Bộ hồ sơ mẫu cũng để chấm ở các chỗ này và phiếu cơ sở không hỏi, nên <b>không phải thiếu sót</b>: ghi tay sau khi in, hoặc điền sẵn nếu muốn${dt.length?':</div><div>'+dt.map(d=>chip(d.k,d.l,d.n,' tay')).join(''):'.'}</div>${khac?`<div class="hint" style="margin-top:4px">${khac} chỗ không có ô nhập (số kế hoạch, báo cáo; giờ kiểm tra…): ghi tay sau khi in, hoặc bật “✏️ Sửa trực tiếp” rồi ghi thẳng lên trang.</div>`:''}`;
+  if(tot||totTay)h+=`<details style="margin-top:4px"><summary style="cursor:pointer">Số chỗ trống theo từng văn bản</summary><ul>${docs.sort((x,y)=>y.a-x.a||y.b-x.b).map(d=>`<li>${esc(d.t)}: ${[d.a?d.a+' chỗ thiếu thông tin':'',d.b?d.b+' chỗ để trống theo mẫu':''].filter(Boolean).join(', ')}</li>`).join('')}</ul></details>`;
+  box.innerHTML=h;
 }
 /* ===== Chỗ còn trống: biết chỗ chấm “……” nào trên hồ sơ do mục nào để trống, tô màu để dễ thấy và bổ sung =====
    Dựng lại văn bản trên một bản sao hồ sơ bọc Proxy: mỗi lần đọc một mục trống thì nhớ đường dẫn mục đó;
-   v()/V()/tr() in ra chỗ chấm thì gói chỗ chấm giữa hai ký tự riêng kèm số thứ tự của mục (DO). */
+   v()/V()/chamMuc() in ra chỗ chấm thì gói chỗ chấm giữa hai ký tự riêng kèm số thứ tự của mục (DO). */
 const S0='\uE000',S1='\uE001',S2='\uE002';
 function timTrong(cs,build=buildAll){
   const keys=[],rong=x=>x===undefined||x===null||(typeof x==='string'&&(!x.trim()||laCham(x.trim())));let last=null;
@@ -1349,29 +1367,35 @@ function oTrong(k){
 }
 const toiO=el=>{if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});try{if(el.matches('input,select,textarea'))el.focus({preventScroll:true})}catch(e){}el.classList.remove('nhayDien');void el.offsetWidth;el.classList.add('nhayDien')};
 let trongT=0,denO=null,trongI=-1;
-/* tab Thông tin cơ sở: tô vàng các ô còn trống làm trọn bộ hồ sơ in ra chỗ chấm */
+/* tab Thông tin cơ sở: ô vàng = thiếu thông tin làm hồ sơ in ra chỗ chấm; ô xanh nhạt = để trống theo mẫu (GHI_TAY) */
 function toMauTrong(cho=60){clearTimeout(trongT);trongT=setTimeout(()=>{
   if(!cur||tab!=='info'||!$('#trongBar'))return;
-  $$('#pInfo .canDien').forEach(el=>{el.classList.remove('canDien');el.removeAttribute('title')});
-  const {dem}=timTrong(cur);let tong=0;
-  for(const[k,n]of dem){const el=k==='?'?null:oTrong(k);if(el){tong+=n;if(!el.classList.contains('canDien')){el.classList.add('canDien');el.title=`Còn trống: khi in, hồ sơ có ${n} chỗ “……” ở mục này`}}}
-  for(const[k]of MISS)if(!has(getP(cur,k))){const el=oTrong(k);if(el&&!el.classList.contains('canDien')){el.classList.add('canDien');el.title='Còn trống: mục chính của hồ sơ'}}
-  trongI=-1;demTrong(tong);
-  if(denO){const k=denO;denO=null;toiO(k==='*'?$('#pInfo .canDien'):oTrong(k))}
+  $$('#pInfo .canDien,#pInfo .ghiTay').forEach(el=>{el.classList.remove('canDien','ghiTay');el.removeAttribute('title')});
+  const {dem}=timTrong(cur);let tong=0,tongTay=0;
+  for(const[k,n]of dem){const el=k==='?'?null:oTrong(k);if(!el)continue;
+    if(GHI_TAY.has(k)){tongTay+=n;if(!el.classList.contains('canDien')){el.classList.add('ghiTay');el.title=`Để trống theo mẫu: khi in có ${n} chỗ “……” ở mục này – ghi tay sau khi in, hoặc điền sẵn nếu muốn`}}
+    else{tong+=n;el.classList.remove('ghiTay');el.classList.add('canDien');el.title=`Còn thiếu: khi in, hồ sơ có ${n} chỗ “……” ở mục này`}}
+  for(const[k]of MISS)if(!has(getP(cur,k))){const el=oTrong(k);if(el&&!el.classList.contains('canDien')){el.classList.remove('ghiTay');el.classList.add('canDien');el.title='Còn thiếu: mục chính của hồ sơ'}}
+  trongI=-1;demTrong(tong,tongTay);
+  if(denO){const k=denO;denO=null;toiO(k==='*'?($('#pInfo .canDien')||$('#pInfo .ghiTay')):oTrong(k))}
 },cho)}
-function demTrong(tong){
-  const bar=$('#trongBar');if(!bar)return;const n=$$('#pInfo .canDien').length;
-  if(!n){bar.hidden=true;return}
-  if(tong===undefined)tong=+bar.dataset.tong||0;bar.dataset.tong=tong;
-  bar.hidden=false;bar.innerHTML=`<b>🖍 Còn ${n} mục để trống</b> <span class="dai">(ô tô vàng)${tong?`: khi in, trọn bộ hồ sơ có khoảng ${tong} chỗ chấm “……” phải ghi tay`:''}. Điền vào ô nào thì ô đó hết vàng.</span> <button class="sm pri" id="trongKe">➜ Đến mục còn trống</button>`;
-  $('#trongKe').onclick=()=>{const L=$$('#pInfo .canDien');if(!L.length)return;trongI=(trongI+1)%L.length;toiO(L[trongI])};
+function demTrong(tong,tongTay){
+  const bar=$('#trongBar');if(!bar)return;const n=$$('#pInfo .canDien').length,m=$$('#pInfo .ghiTay').length;
+  if(tong===undefined){tong=+bar.dataset.tong||0;tongTay=+bar.dataset.tay||0}bar.dataset.tong=tong;bar.dataset.tay=tongTay;
+  if(!n&&!m){bar.hidden=true;return}
+  bar.hidden=false;bar.classList.toggle('du',!n);
+  bar.innerHTML=(n?`<b>🖍 Còn ${n} mục thiếu thông tin</b> <span class="dai">(ô <span class="mauVang">vàng</span>)${tong?`: khi in, hồ sơ có khoảng ${tong} chỗ chấm “……” do thiếu các mục này`:''}. Điền vào ô nào thì ô đó hết vàng.</span>`:'<b>✅ Đã đủ thông tin cơ sở.</b>')
+    +(m?`${n?' · ':' '}${m} ô <span class="mauXanh">xanh nhạt</span> để trống theo mẫu<span class="dai"> (số, ngày ký quyết định; ngày tự kiểm tra, thực tập…) – không phải thiếu sót: ghi tay sau khi in, hoặc điền sẵn nếu muốn</span>.`:'')
+    +` <button class="sm pri" id="trongKe">${n?'➜ Đến mục còn thiếu':'➜ Xem các ô để trống theo mẫu'}</button>`;
+  $('#trongKe').onclick=()=>{const L=$$(n?'#pInfo .canDien':'#pInfo .ghiTay');if(!L.length)return;trongI=(trongI+1)%L.length;toiO(L[trongI])};
 }
 function diDenO(k){denO=k||'*';if(tab==='info')toMauTrong(0);else setTab('info')}
-$('#pInfo').addEventListener('input',e=>{const el=e.target;if(el.classList&&el.classList.contains('canDien')&&has(el.value)){el.classList.remove('canDien','nhayDien');el.removeAttribute('title');demTrong()}});
+$('#pInfo').addEventListener('input',e=>{const el=e.target;if(el.classList&&(el.classList.contains('canDien')||el.classList.contains('ghiTay'))&&has(el.value)){el.classList.remove('canDien','ghiTay','nhayDien');el.removeAttribute('title');demTrong()}});
 $('#pInfo').addEventListener('change',()=>toMauTrong(1200));
 $('#chk').addEventListener('click',e=>{const c=e.target.closest('[data-trong]');if(c)return diDenO(c.dataset.trong);if(e.target.closest('[data-trong-het]'))return diDenO(null);const t=e.target.closest('[data-tab-den]');if(t)setTab(t.dataset.tabDen)});
-/* trang xem hồ sơ: bọc các chỗ chấm trong <mark class="trong" data-k="mục"> để tô vàng trên màn hình (không in ra, không vào Word).
-   So chữ của bản dò (có ký tự riêng) với chữ trên trang để biết chỗ chấm nào của mục nào; chỗ chấm còn lại (ghi tay) tô nhưng không gắn mục. */
+/* trang xem hồ sơ: bọc các chỗ chấm trong <mark class="trong" data-k="mục"> để tô màu trên màn hình (không in ra, không vào Word).
+   So chữ của bản dò (có ký tự riêng) với chữ trên trang để biết chỗ chấm nào của mục nào; chỗ chấm còn lại (ghi tay) tô nhưng không gắn mục.
+   Vàng = thiếu thông tin cơ sở; xanh nhạt (lớp tay) = để trống theo mẫu (GHI_TAY) hoặc không có ô nhập. */
 const CHAM_RE=/[….]*…{2,}[….]*/g;
 function chuTrang(root){const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];let s='';
   while(W.nextNode()){const n=W.currentNode,p=n.parentElement;if(!p||p.closest('svg,.diagram,.khongTo,script,style'))continue;ns.push([n,s.length]);s+=n.nodeValue}return {ns,s}}
@@ -1392,8 +1416,8 @@ function danhDauTrong(build){
     const f=document.createDocumentFragment();let pos=off;
     for(let q=j;q<R.length&&R[q][0]<end;q++){const a=Math.max(R[q][0],off),b=Math.min(R[q][1],end);if(b<=a)continue;
       if(a>pos)f.appendChild(document.createTextNode(txt.slice(pos-off,a-off)));
-      const mk=document.createElement('mark'),k=R[q][2],l=k&&k!=='?'?nhanTrong(k):null;mk.className='trong';mk.textContent=txt.slice(a-off,b-off);
-      if(l){mk.dataset.k=k;mk.title='Còn trống: '+l+' – bấm để tới ô cần điền'}else mk.title='Chỗ để trống: ghi tay sau khi in, hoặc bật “✏️ Sửa trực tiếp” để ghi';
+      const mk=document.createElement('mark'),k=R[q][2],l=k&&k!=='?'?nhanTrong(k):null,tay=!l||GHI_TAY.has(k);mk.className='trong'+(tay?' tay':'');mk.textContent=txt.slice(a-off,b-off);
+      if(l){mk.dataset.k=k;mk.title=tay?'Để trống theo mẫu: '+l+' – ghi tay sau khi in, hoặc bấm để điền sẵn':'Còn thiếu: '+l+' – bấm để tới ô cần điền'}else mk.title='Để trống theo mẫu: ghi tay sau khi in, hoặc bật “✏️ Sửa trực tiếp” để ghi';
       f.appendChild(mk);pos=b}
     if(pos<end)f.appendChild(document.createTextNode(txt.slice(pos-off)));n.replaceWith(f)}
 }
@@ -2315,6 +2339,10 @@ function toCS(x){
   /* đội, phương tiện */
   let ds=(x.doi||[]).filter(r=>has(r.hoTen));if(!ds.length&&has(x.chuCoSo))ds=[{hoTen:x.chuCoSo,sdt:x.sdt}];
   if(ds.length)cs.doi=ds.map((r,i)=>({hoTen:TEN(r.hoTen),chucDanh:i===0?'Đội trưởng':'Đội viên',sdt:(r.sdt||'').trim(),noiCT:''}));
+  /* lực lượng có thể huy động: trong giờ = số người làm việc (không khai thì số người kê tên), ngoài giờ = số người ngủ lại ban đêm; thực tập dự kiến đủ số người làm việc */
+  const nLV=Math.round(num(x.soNguoiLV))||ds.length;
+  if(nLV>0){cs.trongGio=pad2(nLV);cs.tt={soNguoi:pad2(nLV)}}
+  if(x.cnO&&num(x.soNguoiDem)>0)cs.ngoaiGio=pad2(Math.round(num(x.soNguoiDem)));
   const pt=[],P=x.pt||{};
   PTL.forEach(([k,ten,dvt])=>{const r=P[k];if(r&&num(r.sl)>0)pt.push({ten,dvt,sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
   (x.pt2||[]).forEach(r=>{if(has(r.ten)&&num(r.sl)>0)pt.push({ten:r.ten.trim(),dvt:'Cái',sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
