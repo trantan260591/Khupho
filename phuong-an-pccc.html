@@ -101,7 +101,7 @@ table.ed td{padding:2px}
 .cover .title{font-size:22pt;font-weight:bold;text-align:center;color:#000;margin:22px 0 8px;line-height:1.25}
 .cover .photo{margin:14px auto;width:100%;max-height:110mm;object-fit:cover;border:1px solid #000;flex:0 1 auto;min-height:25mm}
 .cover .photoph{margin:14px auto;width:100%;height:90mm;border:1px dashed #999;display:flex;align-items:center;justify-content:center;color:#999}
-.cover.pc06 .qh{font-size:13pt;line-height:1.35;margin-top:6px}.cover.pc06 .qh .ul{width:34%}.cover.pc06 .title{margin-top:70px}.cover .ttcs{margin:34px auto 0;font-size:14pt;border-collapse:collapse;max-width:100%}.cover .ttcs td{padding:4px 8px;vertical-align:top}.cover .ttcs td:first-child{white-space:nowrap}
+.cover>.qh{font-size:13pt;line-height:1.35;margin-top:6px}.cover>.qh .ul{width:34%}.cover.pc06 .qh{font-size:13pt;line-height:1.35;margin-top:6px}.cover.pc06 .qh .ul{width:34%}.cover.pc06 .title{margin-top:70px}.cover .ttcs{margin:34px auto 0;font-size:14pt;border-collapse:collapse;max-width:100%}.cover .ttcs td{padding:4px 8px;vertical-align:top}.cover .ttcs td:first-child{white-space:nowrap}
 .cover .foot{margin-top:auto;padding-top:10px;text-align:center;font-weight:bold}
 .page.diagram{width:297mm;min-height:210mm;padding:16mm 17mm 14mm 17mm}
 .page.cv{padding:16mm 16mm 16mm 29mm}
@@ -228,6 +228,7 @@ table.ed.canDien{outline:2px solid #d99a00;outline-offset:2px}
           <button data-b="all">📚 Trọn bộ để in, đóng tập</button>
         </div>
         <div class="opts" id="docOpts"></div>
+        <div class="opts" id="biaOpts" hidden></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="pri" id="bPrint">🖨 In / Lưu PDF</button>
           <button class="pri" id="bWord">⬇ Tải file Word (.docx)</button>
@@ -662,7 +663,10 @@ function diagSVG(cs,d,sel){
   s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
   /* --- tên sơ đồ: in đậm, gạch chân (như mẫu) --- */
   const T=(cs.ten||'TÊN CƠ SỞ').toUpperCase(),TX=625,TW=1150;
-  let fs=27,TL=[];for(;fs>=19;fs--){TL=[...wrapB(`${d.title} TẠI ${T}`,fs,1,TW),...wrapB('ĐỊA CHỈ: '+fullAddr(cs).toUpperCase(),fs,1,TW),d.fl];if(TL.length*fs*1.3+22<=176)break}
+  /* tên sơ đồ dài phải xuống dòng: ưu tiên ngắt trước chữ "TẠI" (tên sơ đồ một dòng, tên cơ sở một dòng); không bao giờ tách "SỰ / CỐ" */
+  const tachTD=(s,fs)=>{const L=wrapB(s.replace(/SỰ CỐ/g,'SỰ_CỐ'),fs,1,TW).map(t=>t.replace(/SỰ_CỐ/g,'SỰ CỐ'));if(L.length<2)return L;
+    const i=s.indexOf(' TẠI ');if(i>0){const a=s.slice(0,i),b=s.slice(i+1);if(tw(a,fs,1)<=TW&&tw(b,fs,1)<=TW)return[a,b]}return L};
+  let fs=27,TL=[];for(;fs>=19;fs--){TL=[...tachTD(`${d.title} TẠI ${T}`,fs),...wrapB('ĐỊA CHỈ: '+fullAddr(cs).toUpperCase(),fs,1,TW),d.fl];if(TL.length*fs*1.3+22<=176)break}
   const mm=x=>String(Math.round(x*100)/100).replace('.',',');
   const dimT=`Kích thước nhà: rộng ${mm(g.rong)} m, dài ${mm(g.dai)} m – `+(g.tl?`tỷ lệ 1:${g.tl} (in khổ ${cs.khoSD==='A3'?'A3':'A4'})`:'sơ đồ không theo tỷ lệ');
   s+='<g data-ly="TIEU_DE">';s+=`<text x="${TX}" y="${(12+fs*1.05+(TL.length-1)*fs*1.3+fs*.9+6).toFixed(1)}" font-size="16" font-style="italic" text-anchor="middle" font-family="${FT}">${esc(dimT)}</text>`;TL.forEach((t,i)=>{const yb=12+fs*1.05+i*fs*1.3,w=Math.min(TW,tw(t,fs,1));s+=`<text x="${TX}" y="${yb.toFixed(1)}" font-size="${fs}" font-weight="bold" text-anchor="middle" font-family="${FT}">${esc(t)}</text><line x1="${(TX-w/2).toFixed(1)}" x2="${(TX+w/2).toFixed(1)}" y1="${(yb+4).toFixed(1)}" y2="${(yb+4).toFixed(1)}" stroke="#000" stroke-width="1.6"/>`});s+='</g>';
@@ -1247,6 +1251,8 @@ let docOn=JSON.parse(localStorage.getItem('pccc_docOn2')||'{}');
 let ONLY=null;
 /* các phần mặc định không in (người dùng vẫn bật được) */
 const DEF_OFF={ml2:1,bcDinhKy:1,sdXen:1};
+/* các dòng thông tin trên trang bìa: bỏ tích thì không in (áp dụng cho mọi cơ sở). Số 1, 2: dòng đó có trên bìa Tập 1, bìa phương án PC06 (Tập 2) */
+const BIA=[['b_goc','Tên, địa chỉ ở góc trên bên trái','1'],['b_dc','Địa chỉ','12'],['b_nn','Ngành nghề','1'],['b_dd','Người đứng đầu','1'],['b_dt','Điện thoại','12'],['b_anh','Ảnh mặt tiền','12'],['b_cc','Dòng “Lập theo Luật…, Lưu tại cơ sở…”','1']];
 const wanted=k=>k in docOn?docOn[k]!==false:!DEF_OFF[k];
 const isOn=k=>ONLY?k===ONLY:wanted(k);
 $('#bundles').onclick=e=>{const b=e.target.closest('button');if(!b)return;bundle=b.dataset.b;$$('#bundles button').forEach(x=>x.classList.toggle('on',x===b));renderDoc()};
@@ -1384,6 +1390,8 @@ function vuaAnh(root){
 function renderDoc(){
   const parts=bundle==='sd'?diagList(cur).map(d=>[d.k,d.name.replace('SƠ ĐỒ ','')]):PARTS[bundle];
   $('#docOpts').innerHTML=parts.map(([k,n])=>`<label><input type="checkbox" data-part="${k}" ${isOn(k)?'checked':''}>${n}</label>`).join('')+`<span style="margin-left:auto"><button class="sm" data-all="1">Chọn hết</button> <button class="sm" data-all="0">Bỏ hết</button></span>`;
+  const bo=bundle==='all'?BIA:bundle==='pa'?BIA.filter(b=>b[2].includes('2')&&b[0]!=='b_anh'):[];$('#biaOpts').hidden=!bo.length;
+  $('#biaOpts').innerHTML=bo.length?'<b style="font-size:13px">Thông tin trên trang bìa:</b>'+bo.map(([k,n])=>`<label><input type="checkbox" data-part="${k}" ${wanted(k)?'checked':''}>${n}</label>`).join(''):'';
   const build=bundle==='hs'?buildHS:bundle==='pa'?buildPA:bundle==='sd'?buildSD:buildAll;
   $('#doc').innerHTML=build(cur);
   danhDauTrong(build);
@@ -1566,6 +1574,7 @@ function danhDauTrong(build){
     if(pos<end)f.appendChild(document.createTextNode(txt.slice(pos-off)));n.replaceWith(f)}
 }
 $('#doc').addEventListener('click',e=>{if(editDoc)return;const m=e.target.closest('mark.trong');if(!m)return;if(m.dataset.k)diDenO(m.dataset.k);else $('#chk').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#biaOpts').onchange=e=>{const k=e.target.dataset.part;if(!k)return;docOn[k]=e.target.checked;localStorage.setItem('pccc_docOn2',JSON.stringify(docOn));renderDoc()};
 $('#docOpts').onchange=e=>{const k=e.target.dataset.part;if(!k)return;docOn[k]=e.target.checked;localStorage.setItem('pccc_docOn2',JSON.stringify(docOn));renderDoc()};
 $('#docOpts').onclick=e=>{const b=e.target.closest('[data-all]');if(!b)return;$$('#docOpts [data-part]').forEach(c=>docOn[c.dataset.part]=b.dataset.all==='1');localStorage.setItem('pccc_docOn2',JSON.stringify(docOn));renderDoc()};
 function setEditable(){$$('#doc .ov').forEach(el=>el.contentEditable=editDoc?'true':'false');$('#bEditDoc').textContent='✏️ Sửa trực tiếp: '+(editDoc?'BẬT':'TẮT')}
@@ -1813,7 +1822,7 @@ function buildPA0(cs){
   const oText=`<p>- Đặc điểm nguy hiểm cháy, nổ của thiết bị, đồ dùng sinh hoạt: giường, nệm, chăn màn, quần áo, các thiết bị tiêu thụ điện. Khi cháy có thể xảy ra nổ và tỏa ra nhiều khói, khí độc như: CO, SO2, CO2... ảnh hưởng tới sức khỏe và tính mạng con người, gây khó khăn cho công tác triển khai chữa cháy và thoát nạn.</p><p>- Nhiệt độ cao và khói từ đám cháy có thể gây bỏng, ngạt cho con người khi sự cố xảy ra. Do xây dựng khép kín, khi xảy ra cháy khói dễ dàng xâm nhập vào đường thoát nạn gây khó khăn cho người thoát nạn đến nơi an toàn. Ngoài ra, nhiệt độ cao còn có khả năng làm biến dạng cấu kiện công trình, sập đổ trần và toàn bộ công trình.</p><p>- Khi cháy, nổ xảy ra ở một vị trí nào đó bên trong cơ sở sẽ lan truyền theo chất cháy trên diện tích bề mặt khu vực, sau đó lan truyền từ khu vực này sang khu vực khác, sang các hạng mục công trình kế bên thông qua các khe hở, lối đi, các cấu kiện xây dựng bằng vật liệu dễ cháy, qua các đường dây dẫn điện và lan toàn bộ cơ sở gây cháy lớn.</p><p>- Nguồn nhiệt có khả năng phát sinh gây cháy: lửa trần, sự cố hệ thống điện, thiết bị điện, sạc pin, thiết bị điện đa dụng...</p>`;
   if(isOn('bia'))o+=page(`<div class="cover pc06">${mau(cs.cd.mauSo||'PC06')}<div class="c qh"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập – Tự do – Hạnh phúc</b><br><span class="ul"></span></div>
    <div class="title">PHƯƠNG ÁN CHỮA CHÁY,<br>CỨU NẠN, CỨU HỘ CỦA CƠ SỞ</div>
-   <table class="ttcs"><tr><td>Tên cơ sở:</td><td><b>${T}</b></td></tr><tr><td>Địa chỉ:</td><td>${addrNB(cs)}</td></tr><tr><td>Điện thoại liên hệ:</td><td>${v(cs.sdt)}</td></tr></table>
+   <table class="ttcs"><tr><td>Tên cơ sở:</td><td><b>${T}</b></td></tr>${wanted('b_dc')?`<tr><td>Địa chỉ:</td><td>${addrNB(cs)}</td></tr>`:''}${wanted('b_dt')?`<tr><td>Điện thoại liên hệ:</td><td>${v(cs.sdt)}</td></tr>`:''}</table>
    <!--ANH-->
    <div class="foot">${diaDanh(cs)}, năm ${namIn(cs)}</div></div>`);
   const DLs=diagList(cs);
@@ -1879,13 +1888,13 @@ const tagSec=(h,k)=>h.replace(/<div class="page/g,`<div data-sec="${k}" class="p
 const namIn=cs=>has(cs.cd.ngay)&&!isNaN(new Date(cs.cd.ngay))?new Date(cs.cd.ngay).getFullYear():new Date().getFullYear();
 /* bìa Tập 1 – Hồ sơ quản lý, theo dõi (Điều 4 NĐ 105/2025) */
 function coverHS(cs,ngoai){const T=TEN(cs);
-  return page(`<div class="cover"><div class="hd"><div><b>${T}</b><span class="ad">${nbA([cs.diaChi,cs.phuongXa])}</span><span class="ul"></span></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập – Tự do – Hạnh phúc</b><span class="ul"></span></div></div>
+  return page(`<div class="cover">${wanted('b_goc')?`<div class="hd"><div><b>${T}</b>${wanted('b_dc')?`<span class="ad">${nbA([cs.diaChi,cs.phuongXa])}</span>`:''}<span class="ul"></span></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập – Tự do – Hạnh phúc</b><span class="ul"></span></div></div>`:'<div class="c qh"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập – Tự do – Hạnh phúc</b><br><span class="ul"></span></div>'}
    ${ngoai?'<div class="c" style="font-size:16pt;font-weight:bold;margin-top:34px">TẬP 1</div>':''}<div class="title" style="margin-top:${ngoai?8:50}px;font-size:21pt">HỒ SƠ<br>QUẢN LÝ, THEO DÕI HOẠT ĐỘNG<br>PHÒNG CHÁY, CHỮA CHÁY<br>VÀ CỨU NẠN, CỨU HỘ</div>
    <div class="c" style="margin-top:26px;font-size:16pt;font-weight:bold">${T}</div>
-   <table style="margin:22px auto 0;font-size:13pt;border-collapse:collapse"><tr><td style="padding:3px 10px;vertical-align:top">Địa chỉ:</td><td>${addrNB(cs)}</td></tr><tr><td style="padding:3px 10px">Ngành nghề:</td><td>${v(cs.nganhNghe)}</td></tr><tr><td style="padding:3px 10px">Người đứng đầu:</td><td><b>${V(cs.chuCoSo)}</b></td></tr><tr><td style="padding:3px 10px">Điện thoại:</td><td>${v(cs.sdt)}</td></tr></table>
-   ${cs.anh.matTien?`<img class="photo" style="max-height:80mm" src="${cs.anh.matTien}">`:''}
-   <div class="c" style="margin-top:auto;font-style:italic">Lập theo Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ năm 2024;<br>Nghị định số 105/2025/NĐ-CP<br>(sửa đổi, bổ sung bởi Nghị định số 347/2026/NĐ-CP)<br><b>Lưu tại cơ sở – xuất trình khi cơ quan có thẩm quyền kiểm tra</b></div>
-   <div class="foot" style="margin-top:14px">${diaDanh(cs)} – ${namIn(cs)}</div></div>`)}
+   ${(r=>r?`<table style="margin:22px auto 0;font-size:13pt;border-collapse:collapse">${r}</table>`:'')((wanted('b_dc')?`<tr><td style="padding:3px 10px;vertical-align:top">Địa chỉ:</td><td>${addrNB(cs)}</td></tr>`:'')+(wanted('b_nn')?`<tr><td style="padding:3px 10px;vertical-align:top">Ngành nghề:</td><td>${v(cs.nganhNghe)}</td></tr>`:'')+(wanted('b_dd')?`<tr><td style="padding:3px 10px">Người đứng đầu:</td><td><b>${V(cs.chuCoSo)}</b></td></tr>`:'')+(wanted('b_dt')?`<tr><td style="padding:3px 10px">Điện thoại:</td><td>${v(cs.sdt)}</td></tr>`:''))}
+   ${cs.anh.matTien&&wanted('b_anh')?`<img class="photo" style="max-height:80mm" src="${cs.anh.matTien}">`:''}
+   ${wanted('b_cc')?`<div class="c" style="margin-top:auto;font-style:italic">Lập theo Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ năm 2024;<br>Nghị định số 105/2025/NĐ-CP<br>(sửa đổi, bổ sung bởi Nghị định số 347/2026/NĐ-CP)<br><b>Lưu tại cơ sở – xuất trình khi cơ quan có thẩm quyền kiểm tra</b></div>`:''}
+   <div class="foot" style="margin-top:${wanted('b_cc')?'14px':'auto'}">${diaDanh(cs)} – ${namIn(cs)}</div></div>`)}
 /* Trọn bộ để in, đóng tập: 2 tập, mỗi tập có bìa ngoài (giấy bìa màu) + bìa trong, mục lục và số trang riêng */
 function buildAll(cs){
   const T=TEN(cs),ML={1:[],2:[]},O={1:'',2:''};
@@ -1902,7 +1911,7 @@ function buildAll(cs){
     if(wanted('t2')){
       ONLY='bia';const bia=buildPA(cs);ONLY=null;
       if(/class="page/.test(bia)){
-        if(wanted('biaNgoai'))O[2]+=tagSec(bia.replace('<div class="title">','<div class="c" style="font-size:16pt;font-weight:bold;margin-top:40px">TẬP 2</div><div class="title" style="margin-top:6px">').replace('<!--ANH-->',cs.anh.matTien?`<img class="photo" style="max-height:95mm;margin-top:22px" src="${cs.anh.matTien}">`:''),'v2n');
+        if(wanted('biaNgoai'))O[2]+=tagSec(bia.replace('<div class="title">','<div class="c" style="font-size:16pt;font-weight:bold;margin-top:40px">TẬP 2</div><div class="title" style="margin-top:6px">').replace('<!--ANH-->',cs.anh.matTien&&wanted('b_anh')?`<img class="photo" style="max-height:95mm;margin-top:22px" src="${cs.anh.matTien}">`:''),'v2n');
         if(wanted('biaTrong'))O[2]+=tagSec(bia,'v2t');
       }
       if(wanted('ml2'))O[2]+=toc(2,'TẬP 2<br>PHƯƠNG ÁN CHỮA CHÁY, CỨU NẠN, CỨU HỘ CỦA CƠ SỞ');
