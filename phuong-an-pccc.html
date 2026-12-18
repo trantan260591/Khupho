@@ -123,6 +123,7 @@ table.ed td{padding:2px}
 .kh svg{width:44px;height:40px;flex-shrink:0}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .photos figure{margin:0;text-align:center;font-size:11.5pt;font-style:italic}
+.photos figure:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}   /* số ảnh lẻ: ảnh cuối nằm giữa trang, không lệch trái */
 .photos img{width:100%;height:62mm;object-fit:cover;border:1px solid #000}
 .ov[contenteditable="true"]{outline:1px dashed #1976d2;outline-offset:2px;background:#f6fbff}
 #chk ul{margin:4px 0 0 18px;padding:0}
@@ -1365,6 +1366,21 @@ function giuDong(root){
     for(const f of buoc){f();if(!vuot())break}
   }
 }
+/* Ảnh cơ sở (bìa và trang "HÌNH ẢNH CƠ SỞ"): hiện trọn ảnh, không cắt. Khung CSS (rộng × cao) là chỗ tối đa;
+   khi ảnh đã tải, thu ảnh vừa khung theo đúng tỉ lệ, viền đen ôm sát ảnh, ảnh nằm giữa. Ảnh chụp dọc không bị mất bảng hiệu. */
+function vuaAnh(root){
+  for(const im of root.querySelectorAll('.cover img.photo,.photos img')){
+    const lam=()=>{if(!im.naturalWidth||!im.isConnected)return;
+      im.style.width='';im.style.height='';im.style.objectFit='';im.style.display='';im.style.margin='';
+      const st=getComputedStyle(im),R=im.getBoundingClientRect();
+      const bx=parseFloat(st.borderLeftWidth)+parseFloat(st.borderRightWidth),by=parseFloat(st.borderTopWidth)+parseFloat(st.borderBottomWidth);
+      const W0=R.width-bx,H0=R.height-by;let w=W0,h=H0;if(!(w>0&&h>0))return;
+      const r=im.naturalWidth/im.naturalHeight;if(w/h>r)w=h*r;else h=w/r;
+      im.style.width=w.toFixed(2)+'px';im.style.height=h.toFixed(2)+'px';im.style.flex='none';im.style.objectFit='fill';
+      /* trang hình ảnh: ảnh thấp hơn khung thì đệm đều trên dưới, để chú thích các ảnh cùng hàng thẳng nhau */
+      if(im.closest('.photos')){im.style.display='block';im.style.margin=`${((H0-h)/2).toFixed(2)}px auto`}};
+    if(im.complete)lam();else im.addEventListener('load',lam,{once:true})}
+}
 function renderDoc(){
   const parts=bundle==='sd'?diagList(cur).map(d=>[d.k,d.name.replace('SƠ ĐỒ ','')]):PARTS[bundle];
   $('#docOpts').innerHTML=parts.map(([k,n])=>`<label><input type="checkbox" data-part="${k}" ${isOn(k)?'checked':''}>${n}</label>`).join('')+`<span style="margin-left:auto"><button class="sm" data-all="1">Chọn hết</button> <button class="sm" data-all="0">Bỏ hết</button></span>`;
@@ -1373,6 +1389,7 @@ function renderDoc(){
   danhDauTrong(build);
   giuDong($('#doc'));
   prepPrint();
+  vuaAnh($('#doc'));
   $('#pgnum').textContent=bundle==='all'&&wanted('allNum')?'@page{@top-center{content:counter(page);font:13pt "Times New Roman"}}@page:first{@top-center{content:none}}@page diag{@top-center{content:none}}@page cv{@top-center{content:none}}@page landcv{@top-center{content:none}}':'';
   {const m=diagM(cur);$('#pgdiag').textContent=`@page diag{${diagPg(cur)}}@media print{.page.diagram svg{max-height:${m.ph-m.t-m.b-2}mm;width:auto;max-width:100%;margin:0 auto}}`;}
   $('#allHint').hidden=bundle!=='all';
