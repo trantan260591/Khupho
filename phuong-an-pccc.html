@@ -88,6 +88,9 @@ table.ed td{padding:2px}
 .page .sig{display:flex;justify-content:space-between;margin-top:14px;page-break-inside:avoid;break-inside:avoid}
 .page .sig>div{width:48%}
 .page .sig>div:empty{width:36%}.page .sig>div:empty+div{width:62%}
+/* khối chữ ký có Nơi nhận: cột ký nới rộng (tới 62%, cộng 5mm lề phải để chữ trong Word – thường rộng hơn trình duyệt vài phần trăm – vẫn đủ chỗ) để dòng "Phường …, ngày … tháng … năm …" nằm trên một dòng; dài quá thì xuống dòng sau dấu phẩy (phần ngày tháng năm nối bằng dấu cách không ngắt) */
+.page .sig.cnn>div:first-child{width:auto;flex:1 1 0;min-width:34%}
+.page .sig.cnn>div.rt{width:auto;flex:0 0 auto;min-width:48%;max-width:62%;margin-right:5mm}
 .page .sig .rt{text-align:center}
 .page .sig .blank{height:75px}
 .page .nn{font-size:11.5pt;line-height:1.3}
@@ -1463,10 +1466,12 @@ const PX=cs=>has(cs.phuongXa)?cs.phuongXa.trim():'Phường '+chamMuc('phuongXa'
 const TINH=cs=>/h[oồ] ch[ií] minh/i.test(cs.tinhTp||'')?'TP.HCM':(cs.tinhTp||'');
 const TEN=cs=>V(cs.ten,'TÊN CƠ SỞ');
 const diaDanh=cs=>has(cs.cd.diaDanh)?esc(cs.cd.diaDanh):esc(PX(cs));
-function ngayKy(cs){if(has(cs.cd.ngay)){const d=new Date(cs.cd.ngay);if(!isNaN(d))return `${diaDanh(cs)}, ngày ${two(d.getDate())} tháng ${two(d.getMonth()+1)} năm ${d.getFullYear()}`}return `${diaDanh(cs)}, ${chamMuc('cd.ngay','ngày…...tháng…..năm 20…...')}`}
+/* dòng "Địa danh, ngày … tháng … năm …": nối bằng dấu cách không ngắt để chỉ xuống dòng sau dấu phẩy, không tách tên phường hay "năm 2026" ra dòng riêng (Word giữ nguyên) */
+const ddKy=cs=>diaDanh(cs).split(', ').map(x=>x.length<=40?x.replace(/ /g,'\u00a0'):x).join(', ');
+function ngayKy(cs){if(has(cs.cd.ngay)){const d=new Date(cs.cd.ngay);if(!isNaN(d))return `${ddKy(cs)}, ngày\u00a0${two(d.getDate())}\u00a0tháng\u00a0${two(d.getMonth()+1)}\u00a0năm\u00a0${d.getFullYear()}`}return `${ddKy(cs)}, ${chamMuc('cd.ngay','ngày…...tháng…..năm\u00a020…...')}`}
 function noiNhan(cs){const L=has(cs.cd.noiNhan)?lines(cs.cd.noiNhan):[`UBND ${PX(cs)}, ${TINH(cs)}`,`Công an ${PX(cs)}, ${TINH(cs)}`,'Lưu: Hồ sơ PCCC cơ sở.'];return `<div class="nn"><b><i>Nơi nhận:</i></b><br>${L.map(x=>'- '+esc(x)).join('<br>')}</div>`}
 let _hdD=false;/* true khi tiêu đề văn bản (hdr có số) đã in địa danh, ngày tháng dưới Quốc hiệu */
-function ky(cs,{left=true,title='ĐẠI DIỆN CƠ SỞ',sub='(Ký, ghi rõ họ tên)',date=true}={}){return `<div class="sig"><div>${left?noiNhan(cs):''}</div><div class="rt">${date&&!_hdD?`<i>${ngayKy(cs)}</i><br>`:''}<b>${title}</b><br><i>${sub}</i><div class="blank"></div><b>${V(cs.chuCoSo,'')}</b></div></div>`}
+function ky(cs,{left=true,title='ĐẠI DIỆN CƠ SỞ',sub='(Ký, ghi rõ họ tên)',date=true}={}){return `<div class="sig${left&&date&&!_hdD?' cnn':''}"><div>${left?noiNhan(cs):''}</div><div class="rt">${date&&!_hdD?`<i>${ngayKy(cs)}</i><br>`:''}<b>${title}</b><br><i>${sub}</i><div class="blank"></div><b>${V(cs.chuCoSo,'')}</b></div></div>`}
 /* số, ký hiệu văn bản: Số: 01/QĐ-HKD (ký hiệu viết tắt của cơ sở nhập ở mục 13); để trống thì in chỗ trống để ghi tay */
 const khVB=cs=>String(cs.cd.kh||'').trim().replace(/^[-–]+/,'')||chamMuc('cd.kh','……');
 const soQD=(cs,k)=>`${String(cs.cd['so'+k]||'').trim()||chamMuc('cd.so'+k,'……')}/QĐ-${khVB(cs)}`;
