@@ -89,6 +89,8 @@ table.ed td{padding:2px}
 .page .sig>div{width:48%}
 .page .sig>div:empty{width:36%}.page .sig>div:empty+div{width:62%}
 /* khối chữ ký có Nơi nhận: cột ký nới rộng (tới 62%, cộng 5mm lề phải để chữ trong Word – thường rộng hơn trình duyệt vài phần trăm – vẫn đủ chỗ) để dòng "Phường …, ngày … tháng … năm …" nằm trên một dòng; dài quá thì xuống dòng sau dấu phẩy (phần ngày tháng năm nối bằng dấu cách không ngắt) */
+.page .nw{white-space:nowrap}
+.page table.t th.cb{text-wrap:balance}
 .page .sig.cnn>div:first-child{width:auto;flex:1 1 0;min-width:34%}
 .page .sig.cnn>div.rt{width:auto;flex:0 0 auto;min-width:48%;max-width:62%;margin-right:5mm}
 .page .sig .rt{text-align:center}
@@ -1247,12 +1249,129 @@ const DEF_OFF={ml2:1,bcDinhKy:1,sdXen:1};
 const wanted=k=>k in docOn?docOn[k]!==false:!DEF_OFF[k];
 const isOn=k=>ONLY?k===ONLY:wanted(k);
 $('#bundles').onclick=e=>{const b=e.target.closest('button');if(!b)return;bundle=b.dataset.b;$$('#bundles button').forEach(x=>x.classList.toggle('on',x===b));renderDoc()};
+/* ===== Giữ chữ liền dòng: chạy sau khi dựng trang, trước khi chia trang =====
+   Tiếng Việt mỗi tiếng cách nhau một dấu cách, nên trình duyệt và Word có thể ngắt dòng giữa hai tiếng của một từ:
+   để lẻ một chữ ở dòng cuối ("cứu ⏎ hộ."), tách số khỏi đơn vị ("01 ⏎ lần/năm"), cắt mã văn bản ("TT- ⏎ BCA"),
+   tách đôi chữ trong ô tiêu đề bảng ("Số ⏎ lượng").
+   Cách làm: thay một số dấu cách bằng dấu cách không ngắt (U+00A0, bản Word giữ nguyên) và bọc mã văn bản
+   trong <span class="nw"> (không xuống dòng; khi xuất Word, dấu cách thành dấu cách không ngắt, dấu - thành gạch nối không ngắt).
+   1) Số đi liền đơn vị; "Điều 14", "NĐ 105/2025", "Mẫu PC04", "Phụ lục II", "số 114", "ngày 15/5/2025", "năm 2026" đi liền.
+   2) Đoạn từ 4 chữ trở lên: chữ cuối (ngắn) đi liền chữ trước, để dòng cuối không lẻ một chữ.
+   3) Ô bảng ngắn (2–5 chữ) mà ô đủ rộng: cả ô liền một dòng. */
+const GD_DV='m²|m2|m³|m3|m|cm|mm|km|kg|lít|người|tầng|%|giờ|phút|lần|bình|cái|bộ|chiếc|tờ|trang|ha|MW|kW|kVA';
+const GD_RE=[
+  [new RegExp(`(\\d) +(?=(?:${GD_DV})(?![\\p{L}\\d]))`,'gu'),'$1\u00a0'],
+  [/(\d) +(?=(?:năm|tháng|ngày)(?![\p{L}\d])(?![ \u00a0]*\d))/gu,'$1\u00a0'],
+  [/(^|[^\p{L}\d])(Điều|Khoản|khoản|Điểm|điểm|Chương|Phụ lục|Mẫu số|Mẫu|NĐ|TT|QĐ|ngày|tháng|năm|Tầng|tầng|lần thứ|loại) +(?=\d|[IVX]+(?![\p{L}\d])|PC\d)/gu,'$1$2\u00a0'],
+  [/(^|[^\p{L}\d])(số|Số) +(?=\d{1,4}(?![\d\/]))/gu,'$1$2\u00a0'],
+  [/(\S) +(?=\/ )/g,'$1\u00a0']
+];
+const GD_MA=/(?:\d{1,4}\/\d{4}\/)?[A-ZĐ]{2,}(?:-[A-ZĐ0-9]{2,})+/g;
+const GD_KHOI=/^(P|DIV|TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|UL|OL|LI|H1|H2|H3|H4|FIGURE|FIGCAPTION|IMG|SCRIPT|STYLE|svg)$/;
+/* đo (px) đoạn chữ dài nhất không được ngắt trong một ô: tính cả các chữ nối nhau bằng dấu cách không ngắt và chữ trong span.nw,
+   dù chúng nằm ở nhiều nút chữ khác nhau */
+const DO_CV=document.createElement('canvas').getContext('2d');
+function chuDaiNhat(o){let max=0,cur=0;const dong=()=>{if(cur>max)max=cur;cur=0};
+  const di=n=>{for(const c of n.childNodes){
+    if(c.nodeType===3){const cs=getComputedStyle(c.parentElement);DO_CV.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      if(cs.whiteSpace==='nowrap'||cs.whiteSpace==='pre'){cur+=DO_CV.measureText(c.data).width;continue}
+      c.data.split(/[ \t\n\r]+/).forEach((k,j)=>{if(j>0)dong();if(k)cur+=DO_CV.measureText(k).width})}
+    else if(c.nodeType===1){if(c.tagName==='BR'){dong();continue}const d=getComputedStyle(c).display;if(d==='none')continue;
+      if(c.tagName==='IMG'||c.tagName==='svg'){dong();cur=c.getBoundingClientRect().width;dong();continue}
+      const khoi=!d.startsWith('inline');if(khoi)dong();di(c);if(khoi)dong()}}};
+  di(o);dong();return max}
+/* độ rộng tối thiểu (px) của từng cột bảng = chữ dài nhất không ngắt được + lề trong ô + them (chừa cho Word) */
+const CHUA_WORD=3.8;   /* 1 mm: Word làm tròn lề ô và độ rộng cột, cột vừa khít thì Word cắt đôi chữ */
+function cotToiThieu(t,them){const nc=Math.max(0,...[...t.rows].map(x=>[...x.cells].reduce((a,c)=>a+c.colSpan,0)));const can=new Array(nc).fill(0);
+  for(const r of t.rows){if(r.cells.length!==nc)continue;[...r.cells].forEach((c,i)=>{const cc=getComputedStyle(c);
+    let w=chuDaiNhat(c)+parseFloat(cc.paddingLeft)+parseFloat(cc.paddingRight)+parseFloat(cc.borderLeftWidth)+parseFloat(cc.borderRightWidth)+them;
+    const sw=c.style.width;if(/px$/.test(sw))w=Math.max(w,parseFloat(sw));else if(/mm$/.test(sw))w=Math.max(w,parseFloat(sw)*96/25.4);
+    can[i]=Math.max(can[i],w)})}
+  return can}
+function giuDong(root){
+  const BO='svg,.diagram,script,style,.nw';
+  /* 1) trong từng nút chữ */
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];let n;
+  while(n=tw.nextNode())if(/\S/.test(n.data)&&!(n.parentElement&&n.parentElement.closest(BO)))nodes.push(n);
+  for(const t of nodes){
+    let s=t.data;for(const[re,to]of GD_RE)s=s.replace(re,to);if(s!==t.data)t.data=s;
+    GD_MA.lastIndex=0;if(!GD_MA.test(s))continue;
+    GD_MA.lastIndex=0;const f=document.createDocumentFragment();let i=0,m;
+    while(m=GD_MA.exec(s)){if(m.index>i)f.append(s.slice(i,m.index));const sp=document.createElement('span');sp.className='nw';sp.textContent=m[0];f.append(sp);i=m.index+m[0].length}
+    if(i<s.length)f.append(s.slice(i));t.replaceWith(f);
+  }
+  /* 2), 3) theo từng khối chữ, tách ở <br> và ở khối con */
+  const cv=document.createElement('canvas').getContext('2d');
+  const rong=(s,el)=>{const c=getComputedStyle(el);cv.font=`${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;return cv.measureText(s).width};
+  const goc=new Map(),bangDong=new Set();
+  const laKhoi=el=>GD_KHOI.test(el.tagName)||!getComputedStyle(el).display.startsWith('inline');
+  for(const B of root.querySelectorAll('p,td,th,li,h1,h2,h3,h4,figcaption,div,b,strong,span,i,em')){
+    if(B.closest('svg,.diagram'))continue;
+    if(/^(B|STRONG|SPAN|I|EM)$/.test(B.tagName)&&getComputedStyle(B).display!=='block')continue;   /* chữ đậm, nghiêng… đặt thành dòng riêng (display:block) như tên cơ sở ở đầu trang */
+    const bang=(B.tagName==='TD'||B.tagName==='TH')?B.closest('table'):null;
+    const tuDan=!!bang&&getComputedStyle(bang).tableLayout==='auto';
+    const segs=[[]];
+    const di=el=>{for(const c of el.childNodes){
+      if(c.nodeType===3){if(c.data)segs[segs.length-1].push(c);continue}
+      if(c.nodeType!==1)continue;
+      if(c.tagName==='BR'||laKhoi(c)){if(segs[segs.length-1].length)segs.push([]);continue}
+      di(c)}};
+    di(B);
+    const cs=getComputedStyle(B);const W=B.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(!(W>0))continue;
+    const laO=(B.tagName==='TD'||B.tagName==='TH')&&segs.filter(g=>g.length).length===1;
+    for(const g of segs){
+      if(!g.length)continue;
+      const S=g.map(x=>x.data).join('');const T=S.replace(/\s+$/,'');
+      const cach=[...T.matchAll(/[ \t\n\r]+/g)].filter(x=>x.index>0&&x.index>T.search(/\S/));
+      if(!cach.length)continue;
+      const chu=T.trim().split(/[ \t\n\r]+/);
+      const noi=list=>{/* thay các đoạn dấu cách (đếm theo chỗ trong chuỗi ghép) bằng một dấu cách không ngắt; làm từ cuối lên để chỗ phía trước không lệch */
+        if(tuDan){bangDong.add(bang);for(const nd of g)if(!goc.has(nd))goc.set(nd,[bang,nd.data,B])}
+        for(const x of [...list].sort((p,q)=>q.index-p.index)){const a=x.index,b=a+x[0].length;let o=0;const st=g.map(nd=>{const r=o;o+=nd.data.length;return r});let dau=true;
+          g.forEach((nd,k)=>{const s0=st[k],e0=s0+nd.data.length;if(e0<=a||s0>=b)return;const u=Math.max(a,s0)-s0,v=Math.min(b,e0)-s0;
+            nd.data=nd.data.slice(0,u)+(dau?'\u00a0':'')+nd.data.slice(v);dau=false})}};
+      const vua=s=>rong(s,g[g.length-1].parentElement)<=W-1;
+      if(laO&&chu.length>=2&&chu.length<=5&&T.trim().length<=32&&(vua(T.trim())||tuDan&&!B.style.width&&chu.length<=3&&T.trim().length<=16)){noi(cach);continue}
+      if(B.tagName==='TH'&&chu.length>=5)B.classList.add('cb');
+      if(chu.length<(laO?3:4))continue;
+      const cuoi=chu[chu.length-1],truoc=chu[chu.length-2];
+      if(/^[.…_\-–]+$/.test(cuoi)||!cuoi.replace(/[^\p{L}\d]/gu,''))continue;
+      if(cuoi.replace(/[^\p{L}\d]/gu,'').length>7&&cs.textAlign!=='center'&&rong(cuoi,g[g.length-1].parentElement)>W*0.25)continue;   /* chữ dài vẫn giữ liền nếu ngắn hơn 1/4 dòng, hoặc dòng canh giữa (tên cơ sở ở đầu trang) */
+      if(/\u00a0/.test(cuoi)&&rong(cuoi,g[g.length-1].parentElement)>W*0.3)continue;   /* chữ cuối đã nối sẵn (như "Mẫu PC02") và đủ dài thì không lẻ, khỏi nối thêm */
+      if(!tuDan&&!vua(truoc+' '+cuoi))continue;
+      noi([cach[cach.length-1]]);
+    }
+  }
+  /* 4) bảng tự dãn: nếu tổng độ rộng tối thiểu các cột (cộng phần chừa cho Word) vượt khổ chữ thì nới dần từng bậc,
+     để không cột nào bị ép hẹp hơn chữ của nó (bản in tràn ô, Word cắt đôi chữ) */
+  for(const bang of root.querySelectorAll('table')){
+    if(bang.closest('svg,.diagram')||getComputedStyle(bang).tableLayout!=='auto')continue;
+    const cha=bang.parentElement;if(!cha)continue;const cc=getComputedStyle(cha);
+    const kho=cha.clientWidth-parseFloat(cc.paddingLeft)-parseFloat(cc.paddingRight);
+    const vuot=()=>cotToiThieu(bang,CHUA_WORD).reduce((a,b)=>a+b,0)>kho;
+    if(!vuot())continue;
+    /* các ô đã nối trong bảng này, ô nào đang đòi rộng nhất thì nới trước */
+    const o2=new Map();for(const[nd,[b,d,o]]of goc)if(b===bang){if(!o2.has(o))o2.set(o,[]);o2.get(o).push([nd,d])}
+    const theo=loai=>[...o2.keys()].filter(o=>(o.tagName==='TH')===(loai==='TH')).sort((p,q)=>chuDaiNhat(q)-chuDaiNhat(p));
+    const traO=o=>{for(const[nd,d]of o2.get(o))nd.data=d};
+    const haiCuoi=o=>{const ns=[];const w=document.createTreeWalker(o,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode())if(/\S/.test(x.data))ns.push(x);
+      const l=ns[ns.length-1];if(!l)return;const t=l.data.replace(/\s+$/,'');const m=t.match(/[ \t\n\r]+(\S{1,10})$/);if(m)l.data=t.slice(0,m.index)+'\u00a0'+m[1]+l.data.slice(t.length)};
+    const buoc=[
+      ...theo('TD').map(o=>()=>traO(o)),                                   /* a) ô thường: trả lại như cũ */
+      ...theo('TH').map(o=>()=>{traO(o);haiCuoi(o)}),                      /* b) ô tiêu đề: chỉ giữ hai chữ cuối liền nhau */
+      ()=>{const w=document.createTreeWalker(bang,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){const t=x.data.replace(/(^|[^\p{L}\d])(NĐ|TT|QĐ)\u00a0(?=\d)/gu,'$1$2 ');if(t!==x.data)x.data=t}},   /* c) cho "TT ⏎ 36/2025/TT-BCA" */
+      ()=>{for(const sp of [...bang.querySelectorAll('span.nw')])sp.replaceWith(...sp.childNodes)},   /* d) mã văn bản được ngắt ở dấu - */
+      ...theo('TH').map(o=>()=>traO(o))];                                   /* e) ô tiêu đề: trả lại như cũ */
+    for(const f of buoc){f();if(!vuot())break}
+  }
+}
 function renderDoc(){
   const parts=bundle==='sd'?diagList(cur).map(d=>[d.k,d.name.replace('SƠ ĐỒ ','')]):PARTS[bundle];
   $('#docOpts').innerHTML=parts.map(([k,n])=>`<label><input type="checkbox" data-part="${k}" ${isOn(k)?'checked':''}>${n}</label>`).join('')+`<span style="margin-left:auto"><button class="sm" data-all="1">Chọn hết</button> <button class="sm" data-all="0">Bỏ hết</button></span>`;
   const build=bundle==='hs'?buildHS:bundle==='pa'?buildPA:bundle==='sd'?buildSD:buildAll;
   $('#doc').innerHTML=build(cur);
   danhDauTrong(build);
+  giuDong($('#doc'));
   prepPrint();
   $('#pgnum').textContent=bundle==='all'&&wanted('allNum')?'@page{@top-center{content:counter(page);font:13pt "Times New Roman"}}@page:first{@top-center{content:none}}@page diag{@top-center{content:none}}@page cv{@top-center{content:none}}@page landcv{@top-center{content:none}}':'';
   {const m=diagM(cur);$('#pgdiag').textContent=`@page diag{${diagPg(cur)}}@media print{.page.diagram svg{max-height:${m.ph-m.t-m.b-2}mm;width:auto;max-width:100%;margin:0 auto}}`;}
@@ -1268,7 +1387,12 @@ function prepPrint(){
   $$('#doc table.t').forEach(t=>{if(t.style.tableLayout==='fixed')return;const W=t.getBoundingClientRect().width;if(!W)return;
     const nc=Math.max(...[...t.rows].map(x=>[...x.cells].reduce((a,c)=>a+c.colSpan,0)));
     const row=[...t.rows].find(r=>r.cells.length===nc&&[...r.cells].every(c=>c.colSpan===1));if(!row)return;
-    const cg=document.createElement('colgroup');[...row.cells].forEach(c=>{const col=document.createElement('col');col.style.width=(c.getBoundingClientRect().width/W*100).toFixed(3)+'%';cg.appendChild(col)});
+    /* mỗi cột phải rộng hơn chữ dài nhất không ngắt được (kể cả các chữ đã nối bằng dấu cách không ngắt) ít nhất 1,5 mm:
+       chữ trong Word thường rộng hơn trình duyệt vài phần trăm, cột vừa khít thì Word cắt đôi chữ */
+    const ws=[...row.cells].map(c=>c.getBoundingClientRect().width),can=cotToiThieu(t,CHUA_WORD);
+    const thieu=ws.map((w,i)=>Math.max(0,can[i]-w)),du=ws.map((w,i)=>Math.max(0,w-can[i]));const T1=thieu.reduce((a,b)=>a+b,0),D1=du.reduce((a,b)=>a+b,0);
+    if(T1>0&&D1>0){const k=Math.min(1,D1/T1);ws.forEach((w,i)=>{ws[i]=w+thieu[i]*k-du[i]/D1*T1*k})}
+    const cg=document.createElement('colgroup');ws.forEach(w=>{const col=document.createElement('col');col.style.width=(w/W*100).toFixed(3)+'%';cg.appendChild(col)});
     t.insertBefore(cg,t.firstChild);t.style.tableLayout='fixed'});
 }
 /* đối chiếu số liệu giữa các văn bản và sơ đồ (các lỗi hay gặp trong hồ sơ làm tay) */
@@ -1431,7 +1555,7 @@ function setEditable(){$$('#doc .ov').forEach(el=>el.contentEditable=editDoc?'tr
 $('#bEditDoc').onclick=()=>{editDoc=!editDoc;setEditable()};
 $('#bResetDoc').onclick=()=>{if(!confirm('Bỏ hết các chỗ đã sửa tay, quay về văn bản tự động?'))return;cur.ovr={};save();renderDoc()};
 let reTOC=0;
-$('#doc').addEventListener('input',e=>{const el=e.target.closest('.ov');if(el){cur.ovr[el.dataset.ov]=el.innerHTML.replace(/<mark class="trong"[^>]*>([\s\S]*?)<\/mark>/g,'$1');save()}if(bundle==='all'){clearTimeout(reTOC);reTOC=setTimeout(numberAll,700)}});
+$('#doc').addEventListener('input',e=>{const el=e.target.closest('.ov');if(el){cur.ovr[el.dataset.ov]=el.innerHTML.replace(/<mark class="trong"[^>]*>([\s\S]*?)<\/mark>/g,'$1').replace(/<span class="nw">([^<]*)<\/span>/g,'$1');save()}if(bundle==='all'){clearTimeout(reTOC);reTOC=setTimeout(numberAll,700)}});
 /* trước khi in / xuất Word: tính lại co giãn trang và số tờ mục lục theo nội dung hiện tại (kể cả chỗ vừa sửa tay) */
 function refreshLayout(){if(!cur||$('#pDoc').hidden||!$('#doc .page'))return;fitPages();if(bundle==='all')numberAll()}
 window.addEventListener('beforeprint',refreshLayout);
@@ -1613,7 +1737,7 @@ function buildHS0(cs){
       if(/bao chay|dau bao|chuong|coi /.test(n))return 'Thử hoạt động tốt (còi, đèn báo), nguồn điện hoặc pin còn tốt; sẵn sàng hoạt động.';
       if(/voi|lang|hong nuoc|tru nuoc|bom/.test(n))return 'Đầy đủ, không rò rỉ, hư hỏng; đặt đúng vị trí, sẵn sàng hoạt động.';
       return 'Đầy đủ, không hư hỏng; để đúng vị trí quy định, sẵn sàng sử dụng.'};
-    const TH=`<tr><th style="width:12mm">STT</th><th style="width:56mm">Tên phương tiện</th><th style="width:19mm">Đơn vị tính</th><th style="width:18mm">Số lượng</th><th style="width:34mm">Ngày, tháng, năm kiểm tra, bảo quản, bảo dưỡng</th><th>Đánh giá tình trạng hoạt động</th><th style="width:44mm">Người được phân công quản lý <i style="font-weight:normal">(Ký, ghi rõ họ tên)</i></th></tr>`;
+    const TH=`<tr><th style="width:12mm">STT</th><th style="width:50mm">Tên phương tiện</th><th style="width:23.5mm">Đơn vị tính</th><th style="width:20mm">Số lượng</th><th style="width:34mm">Ngày, tháng, năm kiểm tra, bảo quản, bảo dưỡng</th><th>Đánh giá tình trạng hoạt động</th><th style="width:44mm">Người được phân công quản lý <i style="font-weight:normal">(Ký, ghi rõ họ tên)</i></th></tr>`;
     const row=(r,i)=>`<tr><td class="c">${i}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.dvt)}</td><td class="c">${esc(n2(r.sl))}</td><td class="c">${has(cs.cd.ngay)?fdate(cs.cd.ngay):chamMuc('cd.ngay','…/…/20…')}</td><td>${danhGia(r.ten)}</td><td class="ql">${qlH}</td></tr>`;
     const BL='<tr>'+'<td>&nbsp;</td>'.repeat(7)+'</tr>',CAP1=5,CAP=6;
     const sec=(title,list,extra)=>{const R=ghi?list.map((r,i)=>row(r,i+1)):[];let k=0,first=true;
@@ -1637,7 +1761,7 @@ function buildHS0(cs){
   <p>Buổi thực tập kết thúc hồi …… giờ …… cùng ngày. Biên bản lập thành 02 bản, lưu tại hồ sơ phòng cháy, chữa cháy của cơ sở.</p>
   <div class="sig"><div class="rt"><b>NGƯỜI GHI BIÊN BẢN</b><br><i>(Ký, ghi rõ họ tên)</i><div class="blank"></div></div><div class="rt"><b>NGƯỜI ĐỨNG ĐẦU CƠ SỞ</b><br><i>(Ký, ghi rõ họ tên)</i><div class="blank"></div><b>${V(cs.chuCoSo,'')}</b></div></div>`);
   if(isOn('lich')){const y=new Date().getFullYear();
-    o+=page(`${hdr(cs,false)}<h2>BẢNG THEO DÕI CÁC VIỆC PCCC ĐỊNH KỲ</h2><p class="sub">Năm ${y}</p><table class="t"><tr><th style="width:36px">STT</th><th>Công việc</th><th>Căn cứ</th><th>Thời hạn / tần suất</th><th>Ngày thực hiện</th><th>Người thực hiện</th></tr>${[
+    o+=page(`${hdr(cs,false)}<h2>BẢNG THEO DÕI CÁC VIỆC PCCC ĐỊNH KỲ</h2><p class="sub">Năm ${y}</p><table class="t"><tr><th style="width:10mm">STT</th><th>Công việc</th><th style="width:42mm">Căn cứ</th><th style="width:28mm">Thời hạn / tần suất</th><th style="width:23mm">Ngày thực hiện</th><th style="width:24mm">Người thực hiện</th></tr>${[
       ['Tự kiểm tra an toàn PCCC, lập biên bản Mẫu PC02','Điều 14 NĐ 105/2025','01 lần/năm (06 tháng/lần nếu thuộc Phụ lục II)',has(cs.kt.ngay)?fdate(cs.kt.ngay):''],
       ['Báo cáo kết quả công tác PCCC & CNCH Mẫu PC04 (gửi UBND/Công an cấp xã hoặc cập nhật CSDL)','Điều 14 NĐ 105/2025','Trước 15/6 và trước 15/12',''],
       ['Thực tập phương án chữa cháy, CNCH; ghi mục VI phương án','Điều 16 NĐ 105/2025','Ít nhất 01 lần/năm',has(cs.tt.ngay)?fdate(cs.tt.ngay):''],
@@ -1749,7 +1873,7 @@ function coverHS(cs,ngoai){const T=TEN(cs);
 function buildAll(cs){
   const T=TEN(cs),ML={1:[],2:[]},O={1:'',2:''};
   const add=(v,k,label,html)=>{if(!/class="page/.test(html))return;ML[v].push([k,label]);O[v]+=tagSec(html,k)};
-  const toc=(v,ten)=>tagSec(page(`<h2>MỤC LỤC</h2><p class="sub">${ten}</p><p class="c" style="margin-bottom:8px">${T}</p><table class="t"><tr><th style="width:40px">STT</th><th>Tên tài liệu</th><th style="width:90px">Từ tờ đến tờ</th><th style="width:70px">Ghi chú</th></tr>@@ML${v}@@</table><p class="note"><i>Số tờ tính theo bản in khổ A4 (bìa tính là tờ 1; sơ đồ khổ A3 gấp đôi tính 1 tờ). Tập này có tổng số <span data-tot="${v}">…</span> tờ.</i></p>`),'ml'+v);
+  const toc=(v,ten)=>tagSec(page(`<h2>MỤC LỤC</h2><p class="sub">${ten}</p><p class="c" style="margin-bottom:8px">${T}</p><table class="t"><tr><th style="width:40px">STT</th><th>Tên tài liệu</th><th style="width:90px">Từ tờ đến tờ</th><th style="width:70px">Ghi chú</th></tr>@@ML${v}@@</table><p class="note"><i>Số tờ tính theo bản in khổ A4 (bìa tính là tờ 1; sơ đồ khổ A3 gấp đôi tính 1 tờ). Tập này có tổng số&nbsp;<span data-tot="${v}">…</span>&nbsp;tờ.</i></p>`),'ml'+v);
   try{
     if(wanted('t1')){
       if(wanted('biaNgoai'))O[1]+=tagSec(coverHS(cs,1),'v1n');
@@ -1986,7 +2110,7 @@ async function buildDocx(){
     let lastSp=true;const R=P.runs;
     for(let i=0;i<R.length;i++){const r=R[i];if(r.t!=null){if(lastSp)r.t=r.t.replace(/^ +/,'');if(r.t)lastSp=/ $/.test(r.t)}else if(r.br){for(let j=i-1;j>=0&&R[j].t!=null;j--){R[j].t=R[j].t.replace(/ +$/,'');if(R[j].t)break}lastSp=true}else lastSp=false}
     for(let j=R.length-1;j>=0;j--){if(R[j].br){R[j].skip=1;continue}if(R[j].t==null)break;R[j].t=R[j].t.replace(/ +$/,'');if(R[j].t)break}
-    const body=R.map(r=>r.skip?'':r.t!=null?(r.t?`<w:r>${r.rp}<w:t xml:space="preserve">${X(r.t)}</w:t></w:r>`:''):r.br?'<w:r><w:br/></w:r>':r.raw).join('');
+    const body=R.map(r=>r.skip?'':r.t!=null?(r.t?`<w:r>${r.rp}<w:t xml:space="preserve">${X(r.t).replace(/\u2011/g,'</w:t><w:noBreakHyphen/><w:t xml:space="preserve">')}</w:t></w:r>`:''):r.br?'<w:r><w:br/></w:r>':r.raw).join('');
     const bmE=P.bmEnd||'';
     return`<w:p><w:pPr>${pp}</w:pPr>${P.bm}${body}${bmE}</w:p>`;
   }
@@ -2005,7 +2129,7 @@ async function buildDocx(){
     const iw=(node,inFlex)=>{
       let firstKid=true;
       for(const n of node.childNodes){
-        if(n.nodeType===3){let t=n.nodeValue.replace(/[\t\n\r ]+/g,' ');if(!t||(t===' '&&(!P||inFlex)))continue;const s=GS(n.parentElement);
+        if(n.nodeType===3){let t=n.nodeValue.replace(/[\t\n\r ]+/g,' ');if(!t||(t===' '&&(!P||inFlex)))continue;const s=GS(n.parentElement);if(s.whiteSpace==='nowrap'&&t!==' ')t=t.replace(/ /g,'\u00a0').replace(/-/g,'\u2011');
           ensure().runs.push({t:s.textTransform==='uppercase'?t.toUpperCase():t,rp:rPrOf(s,n.parentElement.parentElement?GS(n.parentElement.parentElement):null)});continue}
         if(n.nodeType!==1||SKIP(n))continue;const cs=GS(n);if(cs.display==='none'||cs.visibility==='hidden')continue;
         if(n.tagName==='BR'){ensure().runs.push({br:1});continue}
