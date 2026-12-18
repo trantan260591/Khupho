@@ -120,7 +120,19 @@ table.ed td{padding:2px}
 .photos figure{margin:0;text-align:center;font-size:11.5pt;font-style:italic}
 .photos img{width:100%;height:62mm;object-fit:cover;border:1px solid #000}
 .ov[contenteditable="true"]{outline:1px dashed #1976d2;outline-offset:2px;background:#f6fbff}
-#chk ul{margin:4px 0 0 18px;padding:0}#chk li{margin:2px 0}#chk.ok{border-left:4px solid #2e7d32}#chk.warn{border-left:4px solid #f9a825}
+#chk ul{margin:4px 0 0 18px;padding:0}
+.canDien{background:#fff3b0!important;border-color:#d99a00!important;box-shadow:0 0 0 2px rgba(217,154,0,.25)}
+table.ed.canDien{outline:2px solid #d99a00;outline-offset:2px}
+.nhayDien{animation:nhayDien .6s 3}
+@keyframes nhayDien{50%{box-shadow:0 0 0 5px rgba(211,47,47,.6)}}
+#trongBar{position:sticky;top:0;z-index:6;background:#fff8d6;border:1px solid #e6c34d;border-left:5px solid #d99a00}
+#trongBar[hidden]{display:none}
+@media(max-width:700px){#trongBar{padding:8px 10px}#trongBar .dai{display:none}}
+.chipTrong{display:inline-block;margin:3px 4px 0 0;padding:2px 8px;border:1px solid #d99a00;border-radius:12px;background:#fff3b0;font-size:12.5px;cursor:pointer;color:#5d4300}
+.chipTrong:hover{background:#ffe680}
+#doc mark.trong{background:transparent;color:inherit;padding:0}
+#doc.toMau mark.trong{background:#ffe066;outline:1px dashed #c98a00;cursor:pointer}
+@media print{#doc mark.trong,#doc.toMau mark.trong{background:transparent!important;outline:none!important;color:inherit!important}}#chk li{margin:2px 0}#chk.ok{border-left:4px solid #2e7d32}#chk.warn{border-left:4px solid #f9a825}
 
 @page{size:A4;margin:20mm 15mm 20mm 30mm}
 @page diag{size:A4 landscape;margin:16mm 17mm 14mm 17mm}
@@ -247,8 +259,11 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const D='……………';
 const has=x=>x!==undefined&&x!==null&&String(x).trim()!=='';
-const v=(x,d=D)=>has(x)?esc(String(x).trim()):d;
-const V=(x,d=D)=>has(x)?esc(String(x).trim().toUpperCase()):d;
+let DO=null;/* đang dò chỗ trống (timTrong): ghi lại mục nào để trống làm hồ sơ in ra chỗ chấm “……” */
+const laCham=x=>typeof x==='string'&&/…/.test(x)&&/^[\s….]+$/.test(x);/* giá trị chỉ là dấu chấm (để ghi tay) */
+const v=(x,d=D)=>has(x)?(x=esc(String(x).trim()),DO&&laCham(x)?DO(x):x):DO&&/…/.test(d)?DO(d):d;
+const V=(x,d=D)=>has(x)?(x=esc(String(x).trim().toUpperCase()),DO&&laCham(x)?DO(x):x):DO&&/…/.test(d)?DO(d):d;
+const chamMuc=(k,d)=>DO?DO(d,k):d;/* chỗ chấm d của mục k (chỉ đánh dấu khi đang dò) */
 const br=s=>esc(s).replace(/\n/g,'<br>');
 const lines=s=>String(s||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1049,10 +1064,11 @@ function tableHTML(name){
   const T=TB[name],rows=cur[name]||[];
   return `<table class="ed"><tr>${T.cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr>${rows.map((r,i)=>`<tr>${T.cols.map(([k,,opts])=>`<td>${opts?`<select data-t="${name}" data-r="${i}" data-c="${k}">${opts.map(([a,b])=>`<option value="${a}" ${r[k]===a?'selected':''}>${b}</option>`).join('')}</select>`:`<input data-t="${name}" data-r="${i}" data-c="${k}" value="${esc(r[k]||'')}">`}</td>`).join('')}<td style="white-space:nowrap"><button class="sm" data-up="${name}" data-r="${i}" title="Lên">↑</button><button class="sm" data-del="${name}" data-r="${i}" title="Xóa">✕</button></td></tr>`).join('')}</table><button class="sm" data-add="${name}" style="margin-top:6px">＋ Thêm dòng</button>`;
 }
+const TH_COT=[['viTri','Vị trí phát sinh cháy'],['thoiDiem','Thời điểm'],['nguyenNhan','Nguyên nhân'],['chatChay','Chất cháy chủ yếu'],['dienTich','Diện tích đám cháy (m²)'],['soNguoi','Số người có mặt']];
 function thHTML(){
   const FL=floors(cur);
   return cur.th.map((t,j)=>`<div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px"><b>${j===0?'Tình huống 1 (phức tạp nhất)':'Tình huống '+(j+1)+' (đặc trưng '+j+')'}</b>
-   <div class="grid" style="margin-top:6px">${[['viTri','Vị trí phát sinh cháy'],['thoiDiem','Thời điểm'],['nguyenNhan','Nguyên nhân'],['chatChay','Chất cháy chủ yếu'],['dienTich','Diện tích đám cháy (m²)'],['soNguoi','Số người có mặt']].map(([k,l])=>`<label class="f">${l}<input data-k="th.${j}.${k}" value="${esc(t[k]||'')}"></label>`).join('')}
+   <div class="grid" style="margin-top:6px">${TH_COT.map(([k,l])=>`<label class="f">${l}<input data-k="th.${j}.${k}" value="${esc(t[k]||'')}"></label>`).join('')}
    <label class="f">Tầng xảy ra cháy (để vẽ sơ đồ)<select data-k="th.${j}.tang" data-num="1">${FL.map((n,i)=>`<option value="${i+1}" ${(t.tang||1)===i+1?'selected':''}>${n}</option>`).join('')}</select></label></div></div>`).join('');
 }
 function phieuCard(cs){
@@ -1061,10 +1077,11 @@ function phieuCard(cs){
   return `<details class="card" open style="border-color:#f3b3ad"><summary style="cursor:pointer;font-weight:bold;color:var(--pri)">📋 Thông tin cơ sở tự khai${ng?' ngày '+esc(ng):''}${p.nguoiKhai?' – '+esc(p.nguoiKhai):''}</summary><p class="hint">Cơ sở tự điền qua Phiếu thông tin. Các mục chính đã tự đưa vào hồ sơ bên dưới; những ý sau đây cần cán bộ xem để vẽ sơ đồ và hoàn thiện.</p><ul style="margin:6px 0 0;padding-left:20px">${p.ghiChu.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
 }
 function renderInfo(){
-  $('#pInfo').innerHTML=phieuCard(cur)+FORM.map(s=>{
+  $('#pInfo').innerHTML='<div id="trongBar" class="card noprint" hidden></div>'+phieuCard(cur)+FORM.map(s=>{
     if(s.paste)return `<div class="card"><h3>⚡ Dán nhanh thông tin <span class="hint" style="font-weight:normal">(mỗi dòng "Tên mục: nội dung")</span></h3><p class="hint" style="margin:0 0 6px">Dán được cả <b>tin nhắn phiếu cơ sở tự điền</b> gửi qua Zalo (có đoạn mã <b>PCCC1…</b>): phần mềm nạp đủ mọi mục của phiếu. <b>Phiếu Word</b> cơ sở đã điền: bấm <b>Nhập file</b> rồi chọn thẳng tệp Word.</p><textarea id="pasteBox" placeholder="Tên cơ sở: HỘ KINH DOANH CAM SÀNH MIỀN TÂY\nĐịa chỉ: 113/2B Lê Đức Thọ\nPhường: Phường Gò Vấp\nNgười đứng đầu: NGUYỄN VĂN TIẾN\nĐiện thoại: 0909...\nNgành nghề: Bán lẻ trái cây\nKích thước: 4x16\nSố tầng: 2\nHướng: Đông\nĐường: Lê Đức Thọ\nPhía Bắc giáp: Khu dân cư..."></textarea><div style="margin-top:6px"><button class="pri sm" data-act="paste">Điền tự động</button></div></div>`;
     return `<div class="card"><h3>${s.t}${s.tools?`<span class="tools">${s.tools}</span>`:''}</h3>${s.hint?`<p class="hint">${s.hint}</p>`:''}${s.th?thHTML():''}${s.f?`<div class="grid">${s.f.map(f=>`<label class="f ${f.w||f.ta?'wide':''} ${f.chk?'chk':''}">${f.chk?inputHTML(f)+f.l:f.l+inputHTML(f)}</label>`).join('')}</div>`:''}${s.tb?`<div style="margin-top:10px">${tableHTML(s.tb)}</div>`:''}${s.dg?`<div id="dgBox" style="margin-top:10px">${dgHTML(cur)}</div>`:''}</div>`;
   }).join('')+`<div class="card"><button data-act="delCS" style="color:#b71c1c">🗑 Xóa cơ sở này</button></div>`;
+  toMauTrong();
 }
 function onField(el){
   const k=el.dataset.k;let val=el.type==='checkbox'?el.checked:el.value;if(el.dataset.num)val=+val;
@@ -1080,7 +1097,7 @@ $('#pInfo').addEventListener('input',e=>{const el=e.target;if(el.dataset.k&&el.t
 $('#pInfo').addEventListener('change',e=>{const el=e.target;if(el.dataset.k&&(el.tagName==='SELECT'||el.type==='checkbox'))onField(el);else if(el.dataset.t&&el.tagName==='SELECT'){cur[el.dataset.t][+el.dataset.r][el.dataset.c]=el.value;save()}});
 function syncFloors(){const n=nFloors(cur);cur.th.forEach((t,j)=>{if((t.tang||1)>n){t.tang=n;(cur.obj||[]).forEach(o=>{if(o.L==='h'+j)o.f=n})}});if(!cur.obj)return;cur.obj=cur.obj.filter(o=>o.f<=n);const have=new Set(cur.obj.filter(o=>o.L==='b'||o.L==='p').map(o=>o.f));const def=defObj(cur);for(let f=1;f<=n;f++)if(!have.has(f))cur.obj.push(...def.filter(o=>o.f===f&&(o.L==='b'||o.L==='p')))}
 $('#pInfo').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
+  const b=e.target.closest('button');if(!b||b.id==='trongKe')return;
   if(b.dataset.add){cur[b.dataset.add].push({...TB[b.dataset.add].blank});save();renderInfo();return}
   if(b.dataset.del){cur[b.dataset.del].splice(+b.dataset.r,1);save();renderInfo();return}
   if(b.dataset.up){const a=cur[b.dataset.up],i=+b.dataset.r;if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];save();renderInfo()}return}
@@ -1223,7 +1240,9 @@ $('#bundles').onclick=e=>{const b=e.target.closest('button');if(!b)return;bundle
 function renderDoc(){
   const parts=bundle==='sd'?diagList(cur).map(d=>[d.k,d.name.replace('SƠ ĐỒ ','')]):PARTS[bundle];
   $('#docOpts').innerHTML=parts.map(([k,n])=>`<label><input type="checkbox" data-part="${k}" ${isOn(k)?'checked':''}>${n}</label>`).join('')+`<span style="margin-left:auto"><button class="sm" data-all="1">Chọn hết</button> <button class="sm" data-all="0">Bỏ hết</button></span>`;
-  $('#doc').innerHTML=bundle==='hs'?buildHS(cur):bundle==='pa'?buildPA(cur):bundle==='sd'?buildSD(cur):buildAll(cur);
+  const build=bundle==='hs'?buildHS:bundle==='pa'?buildPA:bundle==='sd'?buildSD:buildAll;
+  $('#doc').innerHTML=build(cur);
+  danhDauTrong(build);
   prepPrint();
   $('#pgnum').textContent=bundle==='all'&&wanted('allNum')?'@page{@top-center{content:counter(page);font:13pt "Times New Roman"}}@page:first{@top-center{content:none}}@page diag{@top-center{content:none}}@page cv{@top-center{content:none}}@page landcv{@top-center{content:none}}':'';
   {const m=diagM(cur);$('#pgdiag').textContent=`@page diag{${diagPg(cur)}}@media print{.page.diagram svg{max-height:${m.ph-m.t-m.b-2}mm;width:auto;max-width:100%;margin:0 auto}}`;}
@@ -1279,30 +1298,113 @@ function lintText(){
   return out;
 }
 /* kiểm tra trước khi in: thông tin còn thiếu, số chỗ còn để trống */
+const MISS=[['ten','tên cơ sở'],['diaChi','địa chỉ'],['phuongXa','phường/xã'],['chuCoSo','người đứng đầu'],['sdt','số điện thoại'],['nganhNghe','ngành nghề'],['soNguoiLV','số người làm việc'],['cd.ngay','ngày ký, ban hành (mục 13)']];
 function checkDoc(){
   const box=$('#chk');if(!box)return;if(!cur){box.hidden=true;return}
-  const cs=cur,miss=[];
-  [['ten','tên cơ sở'],['diaChi','địa chỉ'],['phuongXa','phường/xã'],['chuCoSo','người đứng đầu'],['sdt','số điện thoại'],['nganhNghe','ngành nghề'],['soNguoiLV','số người làm việc']].forEach(([k,n])=>{if(!has(cs[k]))miss.push(n)});
-  if(!has(cs.cd.ngay))miss.push('ngày ký, ban hành (mục 13)');
-  if(!cs.anh.matTien)miss.push('ảnh mặt tiền (bìa sẽ để trống)');
-  const docs=[];let tot=0;
-  let last='';
+  const cs=cur,miss=MISS.filter(([k])=>!has(getP(cs,k)));
+  /* chỗ trống = các chỗ đã tô vàng trên trang (danhDauTrong): đếm theo văn bản và theo mục còn để trống */
+  const docs=[],theoMuc=new Map();let tot=0,khac=0,last='';
   $$('#doc .page').forEach(p=>{
     const h=p.querySelector('h2')||p.querySelector('.cover .title');let t=h?h.innerText.replace(/\s+/g,' ').trim().slice(0,70):'';
     if(p.classList.contains('diagram'))t='Các sơ đồ';else if(t)last=t;else t=last?last+' (tiếp)':'(trang không tiêu đề)';
-    const n=p.textContent.split(D).length-1;if(!n)return;tot+=n;const o=docs.find(d=>d.t===t);if(o)o.n+=n;else docs.push({t,n})});
-  const LC=lintCS(cs),LT=lintText();
-  box.hidden=false;box.className='card noprint '+(miss.length||tot||LC.length||LT.length?'warn':'ok');
-  box.innerHTML=!miss.length&&!tot&&!LC.length&&!LT.length?'<b>✅ Kiểm tra trước khi in:</b> đã đủ các thông tin chính, số liệu giữa các văn bản và sơ đồ khớp nhau, không còn chỗ trống do thiếu dữ liệu.'
-   :`<b>⚠ Kiểm tra trước khi in</b>${LC.length?`<div style="margin-top:4px"><b>Số liệu chưa khớp (${LC.length}):</b></div><ul>${LC.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${LT.length?`<div><b>Lỗi trình bày trong văn bản (${LT.length}):</b></div><ul>${LT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${miss.length?`<div>Còn thiếu: ${miss.join(', ')}. <button class="sm" onclick="document.querySelector('[data-tab=info]').click()">Bổ sung thông tin</button></div>`:''}${tot?`<div>Có <b>${tot}</b> chỗ in thành dấu “${D}” (thiếu dữ liệu, sẽ phải ghi tay):</div><ul>${docs.sort((a,b)=>b.n-a.n).slice(0,8).map(d=>`<li>${esc(d.t)}: ${d.n} chỗ</li>`).join('')}</ul>`:''}`;
+    const ms=p.querySelectorAll('mark.trong');if(!ms.length)return;tot+=ms.length;
+    const o=docs.find(d=>d.t===t);if(o)o.n+=ms.length;else docs.push({t,n:ms.length});
+    ms.forEach(m=>{const k=m.dataset.k;if(k&&nhanTrong(k))theoMuc.set(k,(theoMuc.get(k)||0)+1);else khac++})});
+  const ds=[...theoMuc].filter(([k])=>!miss.some(m=>m[0]===k)).map(([k,n])=>({k,n,l:nhanTrong(k)})).sort((a,b)=>b.n-a.n);
+  const LC=lintCS(cs),LT=lintText(),anh=!cs.anh.matTien;
+  const chip=(k,l,n)=>`<span class="chipTrong" data-trong="${esc(k)}" title="Bấm để tới ô cần điền${n>1?' – '+n+' chỗ trống trong hồ sơ':''}">${esc(l)}${n>1?' ×'+n:''}</span>`;
+  box.hidden=false;box.className='card noprint '+(miss.length||anh||tot||LC.length||LT.length?'warn':'ok');
+  box.innerHTML=!miss.length&&!anh&&!tot&&!LC.length&&!LT.length?'<b>✅ Kiểm tra trước khi in:</b> đã đủ các thông tin chính, số liệu giữa các văn bản và sơ đồ khớp nhau, không còn chỗ trống do thiếu dữ liệu.'
+   :`<b>⚠ Kiểm tra trước khi in</b>${LC.length?`<div style="margin-top:4px"><b>Số liệu chưa khớp (${LC.length}):</b></div><ul>${LC.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${LT.length?`<div><b>Lỗi trình bày trong văn bản (${LT.length}):</b></div><ul>${LT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${miss.length||anh?`<div style="margin-top:4px"><b>Còn thiếu</b> (bấm vào tên mục để điền): ${miss.map(([k,l])=>chip(k,l,theoMuc.get(k)||0)).join('')}${anh?`<span class="chipTrong" data-tab-den="img" title="Bấm để thêm ảnh">ảnh mặt tiền (bìa sẽ để trống)</span>`:''}</div>`:''}${tot?`<div style="margin-top:6px">Có <b>${tot}</b> chỗ trống in thành dấu chấm “……”, đang <span style="background:#ffe066;outline:1px dashed #c98a00;padding:0 3px">tô vàng</span> trên các trang bên dưới (chỉ hiện trên màn hình, khi in và khi tải Word không có màu).${ds.length?` Các mục còn để trống, bấm vào tên mục (hoặc bấm thẳng vào chỗ tô vàng) để tới ô cần điền:</div><div>${ds.map(d=>chip(d.k,d.l,d.n)).join('')}`:''}</div>${ds.length||miss.length?`<div style="margin-top:6px"><button class="sm pri" data-trong-het="1">🖍 Bổ sung các mục còn trống</button></div>`:''}${khac?`<div class="hint" style="margin-top:4px">${khac} chỗ trống không có ô nhập (số văn bản kế hoạch/báo cáo, giờ kiểm tra, chỗ ghi thêm…): ghi tay sau khi in, hoặc bật “✏️ Sửa trực tiếp” rồi ghi thẳng lên trang.</div>`:''}<details style="margin-top:4px"><summary style="cursor:pointer">Số chỗ trống theo từng văn bản</summary><ul>${docs.sort((a,b)=>b.n-a.n).map(d=>`<li>${esc(d.t)}: ${d.n} chỗ</li>`).join('')}</ul></details>`:''}`;
 }
+/* ===== Chỗ còn trống: biết chỗ chấm “……” nào trên hồ sơ do mục nào để trống, tô màu để dễ thấy và bổ sung =====
+   Dựng lại văn bản trên một bản sao hồ sơ bọc Proxy: mỗi lần đọc một mục trống thì nhớ đường dẫn mục đó;
+   v()/V()/tr() in ra chỗ chấm thì gói chỗ chấm giữa hai ký tự riêng kèm số thứ tự của mục (DO). */
+const S0='\uE000',S1='\uE001',S2='\uE002';
+function timTrong(cs,build=buildAll){
+  const keys=[],rong=x=>x===undefined||x===null||(typeof x==='string'&&(!x.trim()||laCham(x.trim())));let last=null;
+  const boc=(o,p)=>new Proxy(o,{get(t,k,r){const val=Reflect.get(t,k,r);if(typeof k!=='string'||typeof val==='function')return val;
+    const q=p?p+'.'+k:k;if(val&&typeof val==='object')return boc(val,q);last=rong(val)?q:null;return val}});
+  const ban={...JSON.parse(JSON.stringify({...cs,anh:null})),anh:cs.anh};/* bản sao: dựng thử không làm đổi hồ sơ thật */
+  DO=(d,k)=>{k=k||last||'?';last=null;keys.push(k);return S0+(keys.length-1)+S2+d+S1};
+  let html='';try{html=build(boc(ban,''))}catch(e){console.warn('timTrong',e);html=''}finally{DO=null}
+  const dem=new Map();for(const m of html.matchAll(/\uE000(\d+)\uE002/g)){const k=keys[+m[1]];dem.set(k,(dem.get(k)||0)+1)}
+  return {dem,html,keys};
+}
+/* tên dễ hiểu của một mục, kèm số mục trong tab Thông tin cơ sở; null nếu mục không có ô nhập */
+function nhanTrong(k){
+  const so=s=>(String(s&&s.t||'').match(/^\d+/)||[''])[0];
+  for(const s of FORM)for(const f of s.f||[])if(f.k===k)return `${f.l.replace(/\s*\*$/,'').replace(/\s*\((để trống|VD|tự|tùy)[^)]*\)/,'')} (mục ${so(s)})`;
+  let m=k.match(/^th\.(\d+)\.(\w+)$/);if(m){const c=TH_COT.find(c=>c[0]===m[2]);return c?`Tình huống cháy ${+m[1]+1} – ${c[1]} (mục 10)`:null}
+  m=k.match(/^(nuoc|doi|pt|dt)\.(\d+)\.(\w+)$/);if(m){const c=TB[m[1]].cols.find(c=>c[0]===m[3]),s=FORM.find(s=>s.tb===m[1]);return c?`${c[1]}, dòng ${+m[2]+1} (mục ${so(s)})`:null}
+  m=k.match(/^(nuoc|doi|pt|dt)$/);if(m){const s=FORM.find(s=>s.tb===m[1]);return `${s.t.replace(/^\d+\.\s*/,'').replace(/\s*\(.*$/,'')}: chưa có dòng nào (mục ${so(s)})`}
+  return null;
+}
+/* ô nhập ứng với một mục trong tab Thông tin cơ sở */
+function oTrong(k){
+  const q=x=>document.querySelector('#pInfo '+x);
+  let m=k.match(/^(nuoc|doi|pt|dt)\.(\d+)\.(\w+)$/);if(m)return q(`[data-t="${m[1]}"][data-r="${m[2]}"][data-c="${m[3]}"]`);
+  m=k.match(/^(nuoc|doi|pt|dt)$/);if(m){const b=q(`[data-add="${m[1]}"]`);return b?b.previousElementSibling:null}
+  return q(`[data-k="${CSS.escape(k)}"]`);
+}
+const toiO=el=>{if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});try{if(el.matches('input,select,textarea'))el.focus({preventScroll:true})}catch(e){}el.classList.remove('nhayDien');void el.offsetWidth;el.classList.add('nhayDien')};
+let trongT=0,denO=null,trongI=-1;
+/* tab Thông tin cơ sở: tô vàng các ô còn trống làm trọn bộ hồ sơ in ra chỗ chấm */
+function toMauTrong(cho=60){clearTimeout(trongT);trongT=setTimeout(()=>{
+  if(!cur||tab!=='info'||!$('#trongBar'))return;
+  $$('#pInfo .canDien').forEach(el=>{el.classList.remove('canDien');el.removeAttribute('title')});
+  const {dem}=timTrong(cur);let tong=0;
+  for(const[k,n]of dem){const el=k==='?'?null:oTrong(k);if(el){tong+=n;if(!el.classList.contains('canDien')){el.classList.add('canDien');el.title=`Còn trống: khi in, hồ sơ có ${n} chỗ “……” ở mục này`}}}
+  for(const[k]of MISS)if(!has(getP(cur,k))){const el=oTrong(k);if(el&&!el.classList.contains('canDien')){el.classList.add('canDien');el.title='Còn trống: mục chính của hồ sơ'}}
+  trongI=-1;demTrong(tong);
+  if(denO){const k=denO;denO=null;toiO(k==='*'?$('#pInfo .canDien'):oTrong(k))}
+},cho)}
+function demTrong(tong){
+  const bar=$('#trongBar');if(!bar)return;const n=$$('#pInfo .canDien').length;
+  if(!n){bar.hidden=true;return}
+  if(tong===undefined)tong=+bar.dataset.tong||0;bar.dataset.tong=tong;
+  bar.hidden=false;bar.innerHTML=`<b>🖍 Còn ${n} mục để trống</b> <span class="dai">(ô tô vàng)${tong?`: khi in, trọn bộ hồ sơ có khoảng ${tong} chỗ chấm “……” phải ghi tay`:''}. Điền vào ô nào thì ô đó hết vàng.</span> <button class="sm pri" id="trongKe">➜ Đến mục còn trống</button>`;
+  $('#trongKe').onclick=()=>{const L=$$('#pInfo .canDien');if(!L.length)return;trongI=(trongI+1)%L.length;toiO(L[trongI])};
+}
+function diDenO(k){denO=k||'*';if(tab==='info')toMauTrong(0);else setTab('info')}
+$('#pInfo').addEventListener('input',e=>{const el=e.target;if(el.classList&&el.classList.contains('canDien')&&has(el.value)){el.classList.remove('canDien','nhayDien');el.removeAttribute('title');demTrong()}});
+$('#pInfo').addEventListener('change',()=>toMauTrong(1200));
+$('#chk').addEventListener('click',e=>{const c=e.target.closest('[data-trong]');if(c)return diDenO(c.dataset.trong);if(e.target.closest('[data-trong-het]'))return diDenO(null);const t=e.target.closest('[data-tab-den]');if(t)setTab(t.dataset.tabDen)});
+/* trang xem hồ sơ: bọc các chỗ chấm trong <mark class="trong" data-k="mục"> để tô vàng trên màn hình (không in ra, không vào Word).
+   So chữ của bản dò (có ký tự riêng) với chữ trên trang để biết chỗ chấm nào của mục nào; chỗ chấm còn lại (ghi tay) tô nhưng không gắn mục. */
+const CHAM_RE=/[….]*…{2,}[….]*/g;
+function chuTrang(root){const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];let s='';
+  while(W.nextNode()){const n=W.currentNode,p=n.parentElement;if(!p||p.closest('svg,.diagram,.khongTo,script,style'))continue;ns.push([n,s.length]);s+=n.nodeValue}return {ns,s}}
+function danhDauTrong(build){
+  const doc=$('#doc');doc.classList.add('toMau');if(!cur)return;
+  const {ns,s}=chuTrang(doc),R=[];
+  try{const {html,keys}=timTrong(cur,build);
+    if(html){const t=document.createElement('template');t.innerHTML=html;const p=chuTrang(t.content).s;
+      const re=/\uE000(\d+)\uE002([^\uE000-\uE002]*)\uE001/g;let out='',i=0,m;
+      while(m=re.exec(p)){out+=p.slice(i,m.index);const a=out.length;out+=m[2];R.push([a,out.length,keys[+m[1]]]);i=re.lastIndex}
+      out+=p.slice(i);if(out!==s){R.length=0;console.warn('danhDauTrong: bản dò khác trang')}}
+  }catch(e){R.length=0;console.warn('danhDauTrong',e)}
+  for(const m of s.matchAll(CHAM_RE)){const a=m.index,b=a+m[0].length;if(!R.some(([x,y])=>a<y&&b>x))R.push([a,b,null])}
+  if(!R.length)return;
+  R.sort((a,b)=>a[0]-b[0]);let j=0;
+  for(const[n,off]of ns){const txt=n.nodeValue,end=off+txt.length;
+    while(j<R.length&&R[j][1]<=off)j++;if(j>=R.length)break;if(R[j][0]>=end)continue;
+    const f=document.createDocumentFragment();let pos=off;
+    for(let q=j;q<R.length&&R[q][0]<end;q++){const a=Math.max(R[q][0],off),b=Math.min(R[q][1],end);if(b<=a)continue;
+      if(a>pos)f.appendChild(document.createTextNode(txt.slice(pos-off,a-off)));
+      const mk=document.createElement('mark'),k=R[q][2],l=k&&k!=='?'?nhanTrong(k):null;mk.className='trong';mk.textContent=txt.slice(a-off,b-off);
+      if(l){mk.dataset.k=k;mk.title='Còn trống: '+l+' – bấm để tới ô cần điền'}else mk.title='Chỗ để trống: ghi tay sau khi in, hoặc bật “✏️ Sửa trực tiếp” để ghi';
+      f.appendChild(mk);pos=b}
+    if(pos<end)f.appendChild(document.createTextNode(txt.slice(pos-off)));n.replaceWith(f)}
+}
+$('#doc').addEventListener('click',e=>{if(editDoc)return;const m=e.target.closest('mark.trong');if(!m)return;if(m.dataset.k)diDenO(m.dataset.k);else $('#chk').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#docOpts').onchange=e=>{const k=e.target.dataset.part;if(!k)return;docOn[k]=e.target.checked;localStorage.setItem('pccc_docOn2',JSON.stringify(docOn));renderDoc()};
 $('#docOpts').onclick=e=>{const b=e.target.closest('[data-all]');if(!b)return;$$('#docOpts [data-part]').forEach(c=>docOn[c.dataset.part]=b.dataset.all==='1');localStorage.setItem('pccc_docOn2',JSON.stringify(docOn));renderDoc()};
 function setEditable(){$$('#doc .ov').forEach(el=>el.contentEditable=editDoc?'true':'false');$('#bEditDoc').textContent='✏️ Sửa trực tiếp: '+(editDoc?'BẬT':'TẮT')}
 $('#bEditDoc').onclick=()=>{editDoc=!editDoc;setEditable()};
 $('#bResetDoc').onclick=()=>{if(!confirm('Bỏ hết các chỗ đã sửa tay, quay về văn bản tự động?'))return;cur.ovr={};save();renderDoc()};
 let reTOC=0;
-$('#doc').addEventListener('input',e=>{const el=e.target.closest('.ov');if(el){cur.ovr[el.dataset.ov]=el.innerHTML;save()}if(bundle==='all'){clearTimeout(reTOC);reTOC=setTimeout(numberAll,700)}});
+$('#doc').addEventListener('input',e=>{const el=e.target.closest('.ov');if(el){cur.ovr[el.dataset.ov]=el.innerHTML.replace(/<mark class="trong"[^>]*>([\s\S]*?)<\/mark>/g,'$1');save()}if(bundle==='all'){clearTimeout(reTOC);reTOC=setTimeout(numberAll,700)}});
 /* trước khi in / xuất Word: tính lại co giãn trang và số tờ mục lục theo nội dung hiện tại (kể cả chỗ vừa sửa tay) */
 function refreshLayout(){if(!cur||$('#pDoc').hidden||!$('#doc .page'))return;fitPages();if(bundle==='all')numberAll()}
 window.addEventListener('beforeprint',refreshLayout);
@@ -1333,18 +1435,18 @@ const fullAddr=cs=>[cs.diaChi,cs.phuongXa,cs.tinhTp].filter(has).join(', ');
 /* địa chỉ trên bìa: không ngắt dòng giữa tên phường, tên tỉnh/thành phố */
 const nbA=a=>esc(a.filter(has).map(String).map(x=>x.length<=30?x.trim().replace(/ +/g,'\u00a0'):x).join(', '));
 const addrNB=cs=>has(fullAddr(cs))?nbA([cs.diaChi,cs.phuongXa,cs.tinhTp]):v('');
-const PX=cs=>has(cs.phuongXa)?cs.phuongXa.trim():'Phường ……';
+const PX=cs=>has(cs.phuongXa)?cs.phuongXa.trim():'Phường '+chamMuc('phuongXa','……');
 const TINH=cs=>/h[oồ] ch[ií] minh/i.test(cs.tinhTp||'')?'TP.HCM':(cs.tinhTp||'');
 const TEN=cs=>V(cs.ten,'TÊN CƠ SỞ');
 const diaDanh=cs=>has(cs.cd.diaDanh)?esc(cs.cd.diaDanh):esc(PX(cs));
-function ngayKy(cs){if(has(cs.cd.ngay)){const d=new Date(cs.cd.ngay);if(!isNaN(d))return `${diaDanh(cs)}, ngày ${two(d.getDate())} tháng ${two(d.getMonth()+1)} năm ${d.getFullYear()}`}return `${diaDanh(cs)}, ngày…...tháng…..năm 20…...`}
+function ngayKy(cs){if(has(cs.cd.ngay)){const d=new Date(cs.cd.ngay);if(!isNaN(d))return `${diaDanh(cs)}, ngày ${two(d.getDate())} tháng ${two(d.getMonth()+1)} năm ${d.getFullYear()}`}return `${diaDanh(cs)}, ${chamMuc('cd.ngay','ngày…...tháng…..năm 20…...')}`}
 function noiNhan(cs){const L=has(cs.cd.noiNhan)?lines(cs.cd.noiNhan):[`UBND ${PX(cs)}, ${TINH(cs)}`,`Công an ${PX(cs)}, ${TINH(cs)}`,'Lưu: Hồ sơ PCCC cơ sở.'];return `<div class="nn"><b><i>Nơi nhận:</i></b><br>${L.map(x=>'- '+esc(x)).join('<br>')}</div>`}
 let _hdD=false;/* true khi tiêu đề văn bản (hdr có số) đã in địa danh, ngày tháng dưới Quốc hiệu */
 function ky(cs,{left=true,title='ĐẠI DIỆN CƠ SỞ',sub='(Ký, ghi rõ họ tên)',date=true}={}){return `<div class="sig"><div>${left?noiNhan(cs):''}</div><div class="rt">${date&&!_hdD?`<i>${ngayKy(cs)}</i><br>`:''}<b>${title}</b><br><i>${sub}</i><div class="blank"></div><b>${V(cs.chuCoSo,'')}</b></div></div>`}
 /* số, ký hiệu văn bản: Số: 01/QĐ-HKD (ký hiệu viết tắt của cơ sở nhập ở mục 13); để trống thì in chỗ trống để ghi tay */
-const khVB=cs=>String(cs.cd.kh||'').trim().replace(/^[-–]+/,'')||'……';
-const soQD=(cs,k)=>`${String(cs.cd['so'+k]||'').trim()||'……'}/QĐ-${khVB(cs)}`;
-const ngaySo=cs=>{if(has(cs.cd.ngay)){const d=new Date(cs.cd.ngay);if(!isNaN(d))return `${two(d.getDate())}/${two(d.getMonth()+1)}/${d.getFullYear()}`}return '……/……/20……'};
+const khVB=cs=>String(cs.cd.kh||'').trim().replace(/^[-–]+/,'')||chamMuc('cd.kh','……');
+const soQD=(cs,k)=>`${String(cs.cd['so'+k]||'').trim()||chamMuc('cd.so'+k,'……')}/QĐ-${khVB(cs)}`;
+const ngaySo=cs=>{if(has(cs.cd.ngay)){const d=new Date(cs.cd.ngay);if(!isNaN(d))return `${two(d.getDate())}/${two(d.getMonth()+1)}/${d.getFullYear()}`}return chamMuc('cd.ngay','……/……/20……')};
 const qdRef=(cs,k)=>`Quyết định số ${soQD(cs,k)} ngày ${ngaySo(cs)}`;
 const n2=x=>{const t=String(x??'').trim();return /^\d$/.test(t)?'0'+t:t};
 function hdr(cs,loai='QĐ',k=''){const addr=[cs.diaChi,cs.phuongXa].filter(has).join(', ');const QH=`<div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập – Tự do – Hạnh phúc</b><span class="ul"></span></div>`;const L=`<div><b>${TEN(cs)}</b>${esc(addr)}${addr?'<br>':''}<span class="ul"></span></div>`;_hdD=!!loai;if(!loai)return `<div class="hd">${L}${QH}</div>`;return `<div class="hd g">${L}${QH}<div class="so">Số: ${loai==='QĐ'?soQD(cs,k):'……/'+loai+'-'+khVB(cs)}</div><div class="nd"><i>${ngayKy(cs)}</i></div></div>`}
@@ -1357,8 +1459,8 @@ const doiList=cs=>(cs.doi||[]).filter(r=>has(r.hoTen));
 const doiTruong=cs=>doiList(cs)[0]||{hoTen:cs.chuCoSo,sdt:cs.sdt};
 const nDoi=cs=>Math.max(1,doiList(cs).length);
 const area=cs=>Math.round(num(cs.rong)*num(cs.dai)*10)/10;
-const dtXD=cs=>has(cs.dtXD)?esc(cs.dtXD):(area(cs)||D);
-const dtSan=cs=>has(cs.dtSan)?esc(cs.dtSan):(area(cs)?Math.round(area(cs)*nFloors(cs)*10)/10:D);
+const dtXD=cs=>has(cs.dtXD)?esc(cs.dtXD):(area(cs)||chamMuc(has(cs.rong)?'dai':'rong',D));
+const dtSan=cs=>has(cs.dtSan)?esc(cs.dtSan):(area(cs)?Math.round(area(cs)*nFloors(cs)*10)/10:chamMuc(has(cs.rong)?'dai':'rong',D));
 const dtSD=cs=>has(cs.dtSuDung)?esc(cs.dtSuDung):dtSan(cs);
 const cap1=s=>s.charAt(0)+s.slice(1).toLowerCase();
 /* tên đường kèm chữ "đường", trừ khi đã ghi hẻm, ngõ, quốc lộ… */
@@ -1366,7 +1468,7 @@ const dgTen=s=>{s=String(s||'').trim();return /^(đường|hẻm|ngõ|ngách|ki�
 function congNangLines(cs){const L=lines(cs.congNang);if(L.length)return L;const F=floors(cs),kd=(LOAI[cs.loaiHinh]||{}).kd||'kinh doanh';return F.map((n,i)=>i===0?`01 ${n.toLowerCase()} dùng làm nơi trông giữ xe, ${kd}`:`${cap1(n)} dùng làm nơi sinh hoạt, nghỉ ngơi${i===F.length-1?', không kinh doanh':''}`)}
 const dtName=(cs,t)=>String(t||'').replace(/\{PX\}/g,PX(cs)).replace(/\{DV\}/g,has(cs.donViCC)?cs.donViCC:'Đội PCCC & CNCH khu vực');
 const ptTable=cs=>`<table class="t"><tr><th style="width:40px">STT</th><th>Loại phương tiện chữa cháy, cứu nạn, cứu hộ</th><th>Đơn vị tính</th><th>Số lượng</th><th>Vị trí bố trí<sup>(2)</sup></th><th>Ghi chú</th></tr>${(cs.pt||[]).filter(r=>has(r.ten)).map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.dvt)}</td><td class="c">${esc(n2(r.sl))}</td><td>${esc(r.viTri)}</td><td>${esc(r.ghiChu)}</td></tr>`).join('')}${blankRows(2,6)}</table>`;
-const heThongTable=`<table class="t"><tr><th style="width:40px">STT</th><th>Hệ thống phòng cháy, chữa cháy</th><th>Đơn vị tính</th><th>Số lượng</th><th>Vị trí bố trí<sup>(2)</sup></th><th>Ghi chú</th></tr>${[['1','Hệ thống báo cháy tự động'],['1.1','Tủ báo cháy trung tâm'],['1.2','Đầu báo cháy….'],['1.3','Nút ấn báo cháy'],['…','……'],['2','Hệ thống chữa cháy tự động (nước, khí, sol khí, bột, bọt…)'],['2.1','Tủ điều khiển…'],['2.2','Đầu phun chữa cháy'],['2.3','Trạm bơm chữa cháy'],['…','…..'],['3','Hệ thống chữa cháy bằng nước'],['3.1','Tủ họng nước chữa cháy'],['3.2','Trạm bơm chữa cháy'],['3.3','Họng tiếp nước'],['3.4','Họng hút nước'],['….','……']].map(([a,b])=>`<tr><td class="c">${a}</td><td>${b}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>`;
+const heThongTable=`<table class="t"><tr><th style="width:40px">STT</th><th>Hệ thống phòng cháy, chữa cháy</th><th>Đơn vị tính</th><th>Số lượng</th><th>Vị trí bố trí<sup>(2)</sup></th><th>Ghi chú</th></tr>${[['1','Hệ thống báo cháy tự động'],['1.1','Tủ báo cháy trung tâm'],['1.2','Đầu báo cháy….'],['1.3','Nút ấn báo cháy'],['…','……'],['2','Hệ thống chữa cháy tự động (nước, khí, sol khí, bột, bọt…)'],['2.1','Tủ điều khiển…'],['2.2','Đầu phun chữa cháy'],['2.3','Trạm bơm chữa cháy'],['…','…..'],['3','Hệ thống chữa cháy bằng nước'],['3.1','Tủ họng nước chữa cháy'],['3.2','Trạm bơm chữa cháy'],['3.3','Họng tiếp nước'],['3.4','Họng hút nước'],['….','……']].map(([a,b])=>`<tr${/^…/.test(a)?' class="khongTo"':''}><td class="c">${a}</td><td>${b}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>`;
 function nuocTable(cs){const tr=(cs.nuoc||[]).filter(w=>w.loai==='trong'&&has(w.ten)),ng=(cs.nuoc||[]).filter(w=>w.loai!=='trong'&&has(w.ten));const row=(w,i)=>`<tr><td class="c">${i+1}</td><td>${esc(w.ten)}</td><td class="c">${esc(w.luuLuong)}</td><td>${esc(w.viTri)}${has(w.kc)?`${has(w.viTri)?', c':'C'}ách cơ sở ${esc(w.kc)}m`:''}</td><td>${esc(w.luuY)}</td></tr>`;return `<table class="t"><tr><th style="width:40px">STT</th><th>Nguồn nước</th><th>Trữ lượng hoặc lưu lượng</th><th>Vị trí, khoảng cách nguồn nước</th><th>Những đặc điểm cần lưu ý</th></tr><tr><td colspan="5" class="sec">Bên trong</td></tr>${tr.map(row).join('')||'<tr><td class="c">1</td><td></td><td></td><td></td><td></td></tr>'}<tr><td colspan="5" class="sec">Bên ngoài</td></tr>${ng.map(row).join('')||'<tr><td class="c">1</td><td></td><td></td><td></td><td></td></tr>'}<tr><td class="c">${ng.length+1}</td><td>........</td><td></td><td></td><td></td></tr></table>`}
 const COMMON_ONG='Cơ sở, nhà ở thường được thiết kế xây dựng theo dạng hình ống liền kề, san sát nhau, không đảm bảo khoảng cách an toàn phòng cháy, chữa cháy, không có lối thoát nạn dự phòng, không có giải pháp ngăn cháy lan. Việc không có lối thoát hiểm khi có hỏa hoạn xảy ra đã khiến cho nhiều vụ cháy dù không lớn nhưng lại gây thiệt hại lớn về người.';
 const kinhGui=cs=>`<p style="margin-left:22%">Kính gửi: - UBND ${esc(PX(cs))}, ${esc(cs.tinhTp)}.<br><span style="margin-left:4.6em">- Công an ${esc(PX(cs))}, ${esc(cs.tinhTp)}.</span></p>`;
@@ -1409,11 +1511,11 @@ function buildHS0(cs){
     <p>- Các khối nhà trong cơ sở <i>(tên khối nhà, diện tích xây dựng; số tầng; bậc chịu lửa; công năng sử dụng; số lối thoát nạn)</i>:</p>
     ${OV('pc01_khoi',`<p>01 khối nhà ${two(nFloors(cs))} tầng (${floors(cs).map(x=>x.toLowerCase()).join(', ')}), diện tích xây dựng ${dtXD(cs)} m², bậc chịu lửa ${v(cs.bacChiuLua)}; ${congNangLines(cs).map(esc).join('; ')}; 01 lối thoát nạn chính ra ${has(cs.duong)?esc(dgTen(cs.duong)):'đường phía trước'}.</p>`)}
     <p>- Các khu vực khác ngoài nhà <i>(tên khu vực có bố trí dây chuyền công nghệ, chứa nguyên liệu, nhiên liệu, vật tư, hàng hóa, phế liệu dễ cháy, nổ; diện tích sử dụng)</i>: Không</p>
-    <p><b>3. Giao thông phục vụ chữa cháy, cứu nạn, cứu hộ</b> <i>(kích thước chiều rộng, chiều cao thông thủy của đường giao thông, vị trí của bãi đỗ xe chữa cháy bên trong và bên ngoài cơ sở phục vụ công tác chữa cháy, cứu nạn, cứu hộ)</i>:</p>${OV('pc01_gt',`<p>${has(cs.giaoThong)?br(cs.giaoThong):(has(cs.duong)?`Cơ sở nằm trên ${esc(dgTen(cs.duong))}${has(cs.rongDuong)?' rộng khoảng '+esc(cs.rongDuong)+'m':''}, xe chữa cháy có thể tiếp cận và đỗ trên đường trước cơ sở.`:D)}</p>`)}
+    <p><b>3. Giao thông phục vụ chữa cháy, cứu nạn, cứu hộ</b> <i>(kích thước chiều rộng, chiều cao thông thủy của đường giao thông, vị trí của bãi đỗ xe chữa cháy bên trong và bên ngoài cơ sở phục vụ công tác chữa cháy, cứu nạn, cứu hộ)</i>:</p>${OV('pc01_gt',`<p>${has(cs.giaoThong)?br(cs.giaoThong):(has(cs.duong)?`Cơ sở nằm trên ${esc(dgTen(cs.duong))}${has(cs.rongDuong)?' rộng khoảng '+esc(cs.rongDuong)+'m':''}, xe chữa cháy có thể tiếp cận và đỗ trên đường trước cơ sở.`:chamMuc('duong',D))}</p>`)}
     <p><b>4. Nguồn nước phục vụ chữa cháy:</b></p>
     <p>- Bồn, bể chứa nước <i>(số lượng, vị trí, khối tích, khả năng lấy nước bằng các phương tiện chữa cháy: xe chữa cháy, máy bơm chữa cháy)</i>: ${tr.map(w=>esc(w.ten)+(has(w.luuLuong)?' '+esc(w.luuLuong):'')+(has(w.viTri)?', '+esc(w.viTri):'')).join('; ')||esc(cs.nuocBe)}</p>
     <p>- Ao, hồ, sông, suối,… <i>(số lượng, vị trí, khả năng lấy nước bằng các phương tiện chữa cháy: xe chữa cháy, máy bơm chữa cháy)</i>: ${v(cs.aoHo)}</p>
-    <p>- Hệ thống cấp nước chữa cháy <i>(số lượng, vị trí bố trí trụ cấp nước chữa cháy)</i>: ${ng.map(w=>`${esc(w.ten)}${has(w.viTri)?' '+esc(w.viTri):''}${has(w.kc)?' cách cơ sở '+esc(w.kc)+'m':''}`).join('; ')||D}</p>
+    <p>- Hệ thống cấp nước chữa cháy <i>(số lượng, vị trí bố trí trụ cấp nước chữa cháy)</i>: ${ng.map(w=>`${esc(w.ten)}${has(w.viTri)?' '+esc(w.viTri):''}${has(w.kc)?' cách cơ sở '+esc(w.kc)+'m':''}`).join('; ')||chamMuc('nuoc',D)}</p>
     <p><b>5. Hệ thống phòng cháy, chữa cháy, phương tiện chữa cháy, cứu nạn, cứu hộ của cơ sở<sup>(1)</sup>:</b></p><p>5.1. Phương tiện chữa cháy, cứu nạn, cứu hộ</p>${ptTable(cs)}
     <p>5.2. Hệ thống phòng cháy, chữa cháy (nếu có)</p>${heThongTable}
     <p>5.3. Phương tiện chữa cháy cơ giới (số lượng, loại phương tiện): ${v(cs.coGioiCC)}</p>
@@ -1452,7 +1554,7 @@ function buildHS0(cs){
   if(isOn('keHoach'))o+=page(`${hdr(cs,'KH')}<h2>KẾ HOẠCH</h2><p class="sub">Phát động phong trào toàn dân tham gia công tác<br>phòng cháy, chữa cháy tại ${T}</p>${OV('kh_nd',`<p>Để tiếp tục đẩy mạnh phong trào toàn dân tham gia phòng cháy, chữa cháy tại <b>${T}</b>, cơ sở phát động phong trào thi đua “Toàn dân Phòng cháy, chữa cháy” trong toàn thể nhân viên, người lao động với các nội dung cụ thể như sau:</p><p><b>I. MỤC ĐÍCH, YÊU CẦU</b></p><p>1. Nâng cao tinh thần trách nhiệm của người đứng đầu cơ sở và mỗi cá nhân trong hoạt động phòng cháy, chữa cháy và cứu nạn, cứu hộ nhằm huy động sức mạnh tổng hợp của toàn thể nhân viên trong cơ sở thi đua làm công tác phòng cháy, chữa cháy và cứu nạn, cứu hộ.</p><p>2. Chuẩn bị sẵn sàng lực lượng, phương tiện, phương án, đảm bảo hậu cần, thông tin liên lạc và các điều kiện cần thiết khác để khi có cháy, nổ xảy ra thì chữa cháy kịp thời, có hiệu quả nhằm bảo vệ an toàn sức khỏe, tính mạng của con người, tài sản của cơ sở.</p><p>3. Trong hoạt động phòng cháy, chữa cháy và cứu nạn, cứu hộ lấy phòng ngừa là chính; phải tích cực phòng ngừa, hạn chế đến mức thấp nhất các vụ cháy, nổ xảy ra và thiệt hại do cháy, nổ gây ra. Mọi hoạt động phòng cháy, chữa cháy và cứu nạn, cứu hộ trước hết phải được thực hiện và giải quyết bằng lực lượng và phương tiện tại chỗ.</p><p><b>II. NỘI DUNG THỰC HIỆN</b></p><p>1. Tập trung triển khai tuyên truyền các biện pháp quản lý nhà nước về phòng cháy, chữa cháy và cứu nạn, cứu hộ góp phần đảm bảo nhiệm vụ an ninh trật tự, thực hiện thắng lợi mục tiêu hoạt động của cơ sở.</p><p>2. Người đứng đầu cơ sở và nhân viên trong cơ sở tổ chức triển khai đầy đủ trách nhiệm của mình trong công tác PCCC; thường xuyên tổ chức thực hiện nghiêm các quy định của pháp luật về PCCC và duy trì các điều kiện an toàn PCCC; chỉ đạo, kiểm tra và khắc phục ngay các sơ hở, thiếu sót, vi phạm các quy định về PCCC; đặc biệt chú trọng đến việc trang bị phương tiện phòng cháy, chữa cháy và chủ động tổ chức chữa cháy theo phương châm 4 tại chỗ: Lực lượng tại chỗ, phương tiện tại chỗ, hậu cần tại chỗ và chỉ huy tại chỗ.</p><p>Xây dựng, củng cố, quản lý và duy trì hoạt động của đội PCCC cơ sở; tổ chức huấn luyện kiến thức, nghiệp vụ PCCC để đội PCCC cơ sở làm tốt nhiệm vụ PCCC ngay từ khi đám cháy mới phát sinh.</p><p>Tổ chức phong trào toàn dân tham gia PCCC; xây dựng và nhân điển hình tiên tiến, kịp thời động viên, khen thưởng những cá nhân có thành tích xuất sắc trong phong trào toàn dân tham gia PCCC.</p><p>3. Thường xuyên tuyên truyền, phổ biến kiến thức, giáo dục Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ năm 2024, Nghị định số 105/2025/NĐ-CP ngày 15/5/2025 của Chính phủ và các văn bản hướng dẫn thi hành; gương người tốt, việc tốt, đồng thời phản ánh những tồn tại, thiếu sót của các cá nhân trong việc thực hiện các quy định của pháp luật về PCCC để mọi người tự nguyện thực hiện các quy định về PCCC; vận động nhân dân tích cực hưởng ứng phong trào “Toàn dân tham gia PCCC”.</p><p>4. Đội PCCC cơ sở tăng cường trách nhiệm thực hiện có hiệu quả công tác kiểm tra an toàn PCCC tại cơ sở. Đặc biệt chú trọng công tác PCCC tại các khu vực chứa hàng và các nơi khác có nguy cơ cháy, nổ cao. Thường xuyên tổ chức kiểm tra, phát hiện, khắc phục các thiếu sót, sai phạm về PCCC.</p><p><b>III. TỔ CHỨC THỰC HIỆN</b></p><p>1. Thời gian thực hiện: Từ … /… /20… đến …. /……/20…. Lấy tháng 10 là tháng cao điểm tổ chức các hoạt động thi đua thực hiện phong trào toàn dân tham gia PCCC.</p><p>2. Đội PCCC cơ sở và toàn thể nhân viên trong cơ sở căn cứ kế hoạch này thực hiện nghiêm túc.</p><p>Trên đây là Kế hoạch phát động phong trào toàn dân tham gia công tác phòng cháy chữa cháy tại <b>${T}</b>.</p>`)}${ky(cs)}`);
   if(isOn('capNhat'))o+=page(`<div class="mau"><b>Mẫu số PC01 (tiếp)</b></div><h2>CẬP NHẬT THÔNG TIN CỦA CƠ SỞ <sup>(**)</sup></h2><p>1. Tên cơ sở: <b>${T}</b></p><p>2. Địa chỉ: ${v(fullAddr(cs))}</p><p>3. Những thay đổi có liên quan đến công tác phòng cháy, chữa cháy, cứu nạn, cứu hộ:</p><table class="t"><tr><th style="width:40px">STT</th><th>Ngày/tháng/năm</th><th>Nội dung thay đổi</th><th>Người cập nhật nội dung (Ký, ghi rõ họ, tên)</th><th>Ghi chú</th></tr>${blankRows(8,5)}</table>${kyDD('ĐẠI DIỆN CƠ SỞ')}${PC01_NOTE}`);
   if(isOn('pc02'))o+=page(`${mau('PC02')}<div class="hd"><div><b>${T}</b><span class="ul"></span></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập – Tự do – Hạnh phúc</b><span class="ul"></span></div></div><h2>BIÊN BẢN TỰ KIỂM TRA</h2><p class="sub">Về phòng cháy, chữa cháy</p><p class="c">___________</p>
-  <p>Hồi…… giờ …… ngày ${has(cs.kt.ngay)?fdate(cs.kt.ngay):'...... tháng ……. năm ........'} tại ${T}</p><p>Chúng tôi gồm:</p><p>- Ông/bà: <b>${V(cs.chuCoSo)}</b>; chức vụ: Chủ cơ sở</p>${doiList(cs).filter(r=>norm(r.hoTen)!==norm(cs.chuCoSo)).slice(0,2).map(r=>`<p>- Ông/bà: <b>${V(r.hoTen)}</b>; chức vụ: ${esc(r.chucDanh)}</p>`).join('')||'<p>- Ông/bà: ………………………….. ; chức vụ: .........................</p>'}
+  <p>Hồi…… giờ …… ngày ${has(cs.kt.ngay)?fdate(cs.kt.ngay):chamMuc('kt.ngay','...... tháng ……. năm ........')} tại ${T}</p><p>Chúng tôi gồm:</p><p>- Ông/bà: <b>${V(cs.chuCoSo)}</b>; chức vụ: Chủ cơ sở</p>${doiList(cs).filter(r=>norm(r.hoTen)!==norm(cs.chuCoSo)).slice(0,2).map(r=>`<p>- Ông/bà: <b>${V(r.hoTen)}</b>; chức vụ: ${esc(r.chucDanh)}</p>`).join('')||`<p>- Ông/bà: ${chamMuc('doi','…………………………..')} ; chức vụ: .........................</p>`}
   <p>Đã tiến hành kiểm tra đối với: <b>${T}</b></p><p><b>1. Nội dung và kết quả kiểm tra như sau:</b></p>
   ${OV('pc02_nd',`<p>- Việc trang bị phương tiện, hệ thống phòng cháy, chữa cháy, cứu nạn, cứu hộ, hệ thống điện phục vụ phòng cháy và chữa cháy, nguồn nước chữa cháy: bảo đảm theo quy định:</p><p>+ Chủng loại, số lượng và vị trí bố trí phương tiện chữa cháy, cứu nạn, cứu hộ: bảo đảm;</p><p>+ Chủng loại, số lượng và vị trí bố trí hệ thống phòng cháy, chữa cháy (hệ thống báo cháy tự động, hệ thống chữa cháy tự động, hệ thống chữa cháy bằng nước): không trang bị;</p><p>+ Hệ thống điện phục vụ phòng cháy và chữa cháy: nguồn điện lưới, nguồn điện dự phòng: bảo đảm;</p><p>+ Nguồn nước chữa cháy: bảo đảm.</p><p>- Việc duy trì hoạt động các phương tiện, hệ thống phòng cháy, chữa cháy, cứu nạn, cứu hộ, hệ thống điện phục vụ phòng cháy và chữa cháy; nguồn nước chữa cháy đã được trang bị: bảo đảm</p><p>+ Tình trạng duy trì số lượng, chủng loại, chất lượng của phương tiện chữa cháy thông dụng, dụng cụ phá dỡ thô sơ: bảo đảm</p><p>+ Tình trạng duy trì hoạt động của hệ thống điện phục vụ phòng cháy và chữa cháy: bảo đảm</p><p>+ Tình trạng duy trì nguồn nước chữa cháy: bảo đảm</p><p>- Việc lắp đặt, duy trì hoạt động của thiết bị truyền tin báo cháy kết nối với hệ thống Cơ sở dữ liệu về phòng cháy, chữa cháy, cứu nạn, cứu hộ và truyền tin báo cháy; khai báo, cập nhật dữ liệu về phòng cháy, chữa cháy, cứu nạn, cứu hộ: thực hiện khai báo, cập nhật dữ liệu theo quy định.</p><p>- Tình trạng duy trì điều kiện an toàn phòng cháy trong sử dụng nguồn lửa, nguồn nhiệt, thiết bị, dụng cụ sinh lửa, sinh nhiệt, chất dễ cháy, nổ: bảo đảm.</p><p>- Việc duy trì khoảng cách phòng cháy, chữa cháy, đường, bãi đỗ, khoảng trống phục vụ hoạt động phòng cháy, chữa cháy, cứu nạn, cứu hộ: bảo đảm.</p><p>- Việc duy trì giải pháp thoát nạn, ngăn cháy, chống cháy lan, chống khói:</p><p>+ Tình trạng duy trì lối thoát nạn, đường thoát nạn của gian phòng, khu vực, nhà, công trình: bảo đảm;</p><p>+ Tình trạng duy trì các giải pháp ngăn cháy, chống cháy lan; việc bố trí, sắp xếp vật tư, hàng hóa, phương tiện giao thông, vật dụng, thiết bị khác ảnh hưởng đến ngăn cháy, chống cháy lan: bảo đảm.</p><p>- Tình trạng chấp hành nội quy phòng cháy, chữa cháy, cứu nạn, cứu hộ: chấp hành tốt.</p><p>- Tình trạng duy trì các biển cấm, biển báo, biển chỉ dẫn đã được niêm yết, lắp đặt: bảo đảm.</p><p>- Việc khắc phục các sơ hở, thiếu sót, vi phạm đã được phát hiện tại lần kiểm tra trước hoặc theo kiến nghị của cơ quan quản lý nhà nước về phòng cháy, chữa cháy, cứu nạn, cứu hộ: không có.</p><p><b>2. Kiến nghị:</b></p><p>- Thời hạn khắc phục các sơ hở, thiếu sót, vi phạm về phòng cháy, chữa cháy, cứu nạn, cứu hộ đối với ${T}: không</p><p>- Kiến nghị, đề xuất với Ông/bà ${V(cs.chuCoSo)} – đại diện cơ sở: không</p><p>.............................................................................................................................</p>`)}
   <p>Việc kiểm tra được kết thúc vào hồi .... giờ….. ngày ... tháng …… năm …….</p>
@@ -1464,9 +1566,9 @@ function buildHS0(cs){
   const so=(k,title,sub,cols,n=18)=>{if(isOn(k))o+=page(`${hdr(cs,false)}<h2>${title}</h2><p class="sub">${sub}</p><table class="t"><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${blankRows(n,cols.length)}</table>${ky(cs,{sub:'(Ký và ghi rõ họ, tên)'})}`)};
   if(isOn('soPT')){
     /* Sổ theo dõi phương tiện: sổ khổ ngang như sổ thực tế – bìa riêng, mỗi trang một bảng 7 cột, hàng cao để ghi tay */
-    const ql=(has(cs.cd.nguoiQLPT)?cs.cd.nguoiQLPT:(doiList(cs)[0]?.hoTen||cs.chuCoSo||'')).trim(),qlH=ql?esc(ql):'…………………………………';
+    const ql=(has(cs.cd.nguoiQLPT)?cs.cd.nguoiQLPT:(doiList(cs)[0]?.hoTen||cs.chuCoSo||'')).trim(),qlH=ql?esc(ql):chamMuc('cd.nguoiQLPT','…………………………………');
     const dS=has(cs.cd.ngay)&&!isNaN(new Date(cs.cd.ngay))?new Date(cs.cd.ngay):null;
-    const ngayLap=dS?`ngày ${two(dS.getDate())} tháng ${two(dS.getMonth()+1)} năm ${dS.getFullYear()}`:'ngày …… tháng …… năm 20……';
+    const ngayLap=dS?`ngày ${two(dS.getDate())} tháng ${two(dS.getMonth()+1)} năm ${dS.getFullYear()}`:chamMuc('cd.ngay','ngày …… tháng …… năm 20……');
     o+=page(`<div class="cover sopt"><div class="qh"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập – Tự do – Hạnh phúc</b><br><span class="ul"></span></div>
     <div class="title">SỔ THEO DÕI PHƯƠNG TIỆN<br>PHÒNG CHÁY, CHỮA CHÁY, CỨU NẠN, CỨU HỘ</div>
     <div class="ttin"><p>Tên cơ sở: <b>${T}</b></p><p>Địa chỉ: ${v(fullAddr(cs))}</p><p>Số điện thoại: ${v(cs.sdt)}</p><p>Lập sổ ${ngayLap}</p><p>Người lập sổ: ${qlH}</p><p>Người được phân công quản lý phương tiện phòng cháy, chữa cháy, cứu nạn, cứu hộ: ${qlH}</p></div>
@@ -1483,7 +1585,7 @@ function buildHS0(cs){
       if(/voi|lang|hong nuoc|tru nuoc|bom/.test(n))return 'Đầy đủ, không rò rỉ, hư hỏng; đặt đúng vị trí, sẵn sàng hoạt động.';
       return 'Đầy đủ, không hư hỏng; để đúng vị trí quy định, sẵn sàng sử dụng.'};
     const TH=`<tr><th style="width:12mm">STT</th><th style="width:56mm">Tên phương tiện</th><th style="width:19mm">Đơn vị tính</th><th style="width:18mm">Số lượng</th><th style="width:34mm">Ngày, tháng, năm kiểm tra, bảo quản, bảo dưỡng</th><th>Đánh giá tình trạng hoạt động</th><th style="width:44mm">Người được phân công quản lý <i style="font-weight:normal">(Ký, ghi rõ họ tên)</i></th></tr>`;
-    const row=(r,i)=>`<tr><td class="c">${i}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.dvt)}</td><td class="c">${esc(n2(r.sl))}</td><td class="c">${fdate(cs.cd.ngay)}</td><td>${danhGia(r.ten)}</td><td class="ql">${qlH}</td></tr>`;
+    const row=(r,i)=>`<tr><td class="c">${i}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.dvt)}</td><td class="c">${esc(n2(r.sl))}</td><td class="c">${has(cs.cd.ngay)?fdate(cs.cd.ngay):chamMuc('cd.ngay','…/…/20…')}</td><td>${danhGia(r.ten)}</td><td class="ql">${qlH}</td></tr>`;
     const BL='<tr>'+'<td>&nbsp;</td>'.repeat(7)+'</tr>',CAP1=5,CAP=6;
     const sec=(title,list,extra)=>{const R=ghi?list.map((r,i)=>row(r,i+1)):[];let k=0,first=true;
       do{const cap=first?CAP1:CAP,chunk=R.slice(k,k+cap);k+=cap;while(chunk.length<cap)chunk.push(BL);
@@ -1496,13 +1598,13 @@ function buildHS0(cs){
   }
   so('soTT','SỔ THEO DÕI CÔNG TÁC','TUYÊN TRUYỀN, BỒI DƯỠNG, HUẤN LUYỆN PCCC &amp; CNCH',['STT','Ngày/tháng/năm','Nội dung tuyên truyền, bồi dưỡng, huấn luyện PCCC','Cán bộ tuyên truyền','Số người tham gia','Số người được cấp giấy chứng nhận HL PCCC','Ghi chú']);
   so('soKT','SỔ THEO DÕI','CÔNG TÁC KIỂM TRA AN TOÀN PCCC &amp; CNCH',['STT','Ngày/tháng/năm','Nội dung kiểm tra','Kết quả, tồn tại phát hiện','Biện pháp khắc phục','Người kiểm tra','Ghi chú']);
-  if(isOn('keHoachTT'))o+=page(`${hdr(cs,'KH')}<h2>KẾ HOẠCH</h2><p class="sub">Thực tập phương án chữa cháy, cứu nạn, cứu hộ năm ${has(cs.tt.ngay)?new Date(cs.tt.ngay).getFullYear():'20…'}</p>${OV('khtt_nd',`<p><b>I. MỤC ĐÍCH, YÊU CẦU</b></p><p>- Thực hiện quy định thực tập phương án chữa cháy, cứu nạn, cứu hộ của cơ sở định kỳ ít nhất 01 lần trong năm theo Nghị định số 105/2025/NĐ-CP; bảo đảm lần lượt thực tập tất cả các tình huống đã giả định trong phương án.</p><p>- Nâng cao khả năng xử lý tình huống, sử dụng thành thạo phương tiện chữa cháy tại chỗ, tổ chức thoát nạn an toàn; tuyệt đối an toàn cho người và tài sản trong quá trình thực tập.</p><p><b>II. NỘI DUNG</b></p><p>1. Thời gian: ${esc(cs.tt.gio||'…… giờ ……')} ngày ${fdate(cs.tt.ngay)}.</p><p>2. Địa điểm: ${T} – ${v(fullAddr(cs))}.</p><p>3. Tình huống thực tập: ${TH} theo phương án chữa cháy, cứu nạn, cứu hộ của cơ sở (Mẫu PC06).</p><p>4. Thành phần: người đứng đầu cơ sở và ${coDoi(cs)?'Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở':'những người được phân công nhiệm vụ phòng cháy, chữa cháy và cứu nạn, cứu hộ'}; dự kiến ${v(n2(cs.tt.soNguoi),'……')} người.</p><p>5. Phương tiện sử dụng: bình chữa cháy xách tay, đèn chiếu sáng sự cố, dụng cụ phá dỡ thô sơ, túi sơ cứu… hiện có tại cơ sở.</p><p>6. Trình tự: phát hiện cháy, báo động, cắt điện; giả định gọi 114, 115; hướng dẫn thoát nạn, cứu người; sử dụng phương tiện chữa cháy tại chỗ; di chuyển tài sản; giả định đón lực lượng Cảnh sát PCCC &amp; CNCH; rút kinh nghiệm.</p><p><b>III. TỔ CHỨC THỰC HIỆN</b></p><p>- Chỉ huy thực tập: ông/bà <b>${chiHuy}</b>.</p><p>- Sau thực tập lập biên bản, ghi vào mục VI phương án (theo dõi thực tập) và Sổ theo dõi; kết quả được tổng hợp vào báo cáo Mẫu PC04.</p><p>- Có thể mời Công an ${esc(PX(cs))} hướng dẫn, theo dõi.</p>`)}${ky(cs)}`);
+  if(isOn('keHoachTT'))o+=page(`${hdr(cs,'KH')}<h2>KẾ HOẠCH</h2><p class="sub">Thực tập phương án chữa cháy, cứu nạn, cứu hộ năm ${has(cs.tt.ngay)?new Date(cs.tt.ngay).getFullYear():'20…'}</p>${OV('khtt_nd',`<p><b>I. MỤC ĐÍCH, YÊU CẦU</b></p><p>- Thực hiện quy định thực tập phương án chữa cháy, cứu nạn, cứu hộ của cơ sở định kỳ ít nhất 01 lần trong năm theo Nghị định số 105/2025/NĐ-CP; bảo đảm lần lượt thực tập tất cả các tình huống đã giả định trong phương án.</p><p>- Nâng cao khả năng xử lý tình huống, sử dụng thành thạo phương tiện chữa cháy tại chỗ, tổ chức thoát nạn an toàn; tuyệt đối an toàn cho người và tài sản trong quá trình thực tập.</p><p><b>II. NỘI DUNG</b></p><p>1. Thời gian: ${has(cs.tt.gio)?esc(cs.tt.gio):chamMuc('tt.gio','…… giờ ……')} ngày ${has(cs.tt.ngay)?fdate(cs.tt.ngay):chamMuc('tt.ngay','…/…/20…')}.</p><p>2. Địa điểm: ${T} – ${v(fullAddr(cs))}.</p><p>3. Tình huống thực tập: ${TH} theo phương án chữa cháy, cứu nạn, cứu hộ của cơ sở (Mẫu PC06).</p><p>4. Thành phần: người đứng đầu cơ sở và ${coDoi(cs)?'Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở':'những người được phân công nhiệm vụ phòng cháy, chữa cháy và cứu nạn, cứu hộ'}; dự kiến ${v(n2(cs.tt.soNguoi),'……')} người.</p><p>5. Phương tiện sử dụng: bình chữa cháy xách tay, đèn chiếu sáng sự cố, dụng cụ phá dỡ thô sơ, túi sơ cứu… hiện có tại cơ sở.</p><p>6. Trình tự: phát hiện cháy, báo động, cắt điện; giả định gọi 114, 115; hướng dẫn thoát nạn, cứu người; sử dụng phương tiện chữa cháy tại chỗ; di chuyển tài sản; giả định đón lực lượng Cảnh sát PCCC &amp; CNCH; rút kinh nghiệm.</p><p><b>III. TỔ CHỨC THỰC HIỆN</b></p><p>- Chỉ huy thực tập: ông/bà <b>${chiHuy}</b>.</p><p>- Sau thực tập lập biên bản, ghi vào mục VI phương án (theo dõi thực tập) và Sổ theo dõi; kết quả được tổng hợp vào báo cáo Mẫu PC04.</p><p>- Có thể mời Công an ${esc(PX(cs))} hướng dẫn, theo dõi.</p>`)}${ky(cs)}`);
   if(isOn('bbTT'))o+=page(`<div class="hd"><div><b>${T}</b><span class="ul"></span></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập – Tự do – Hạnh phúc</b><span class="ul"></span></div></div><h2>BIÊN BẢN</h2><p class="sub">Thực tập phương án chữa cháy, cứu nạn, cứu hộ</p><p class="c">___________</p>
-  <p>Hồi ${esc(cs.tt.gio||'…… giờ ……')} ngày ${fdate(cs.tt.ngay)} tại ${T}, địa chỉ: ${v(fullAddr(cs))}.</p><p>Thành phần: ông/bà <b>${chiHuy}</b> – chỉ huy thực tập; cùng ${v(n2(cs.tt.soNguoi),'……')} người tham gia${coDoi(cs)?' (Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở)':''}.</p>
+  <p>Hồi ${has(cs.tt.gio)?esc(cs.tt.gio):chamMuc('tt.gio','…… giờ ……')} ngày ${has(cs.tt.ngay)?fdate(cs.tt.ngay):chamMuc('tt.ngay','…/…/20…')} tại ${T}, địa chỉ: ${v(fullAddr(cs))}.</p><p>Thành phần: ông/bà <b>${chiHuy}</b> – chỉ huy thực tập; cùng ${v(n2(cs.tt.soNguoi),'……')} người tham gia${coDoi(cs)?' (Đội phòng cháy, chữa cháy và cứu nạn, cứu hộ cơ sở)':''}.</p>
   <p><b>1. Tình huống thực tập:</b> ${TH}.</p>${cs.tt.th!=='cn'?(t=>`<p>- Giả định: xảy ra cháy tại ${v(t.viTri)}; nguyên nhân ${v(t.nguyenNhan).toLowerCase()}; chất cháy chủ yếu ${v(t.chatChay).toLowerCase()}; diện tích đám cháy khoảng ${v(t.dienTich)} m².</p>`)(cs.th[(+cs.tt.th||1)-1]||{}):''}
   <p><b>2. Diễn biến:</b> phát hiện cháy, báo động, cắt điện, giả định gọi 114; hướng dẫn mọi người thoát nạn ra vị trí tập kết an toàn; sử dụng bình chữa cháy tại chỗ dập tắt đám cháy giả định; di chuyển tài sản, chống cháy lan; kiểm đếm người.</p>
   <p><b>3. Kết quả, đánh giá:</b></p>${OV('bbtt_kq',`<p>${has(cs.tt.ketQua)?br(cs.tt.ketQua):'- Lực lượng tại chỗ triển khai kịp thời, đúng nhiệm vụ được phân công; sử dụng thành thạo bình chữa cháy; tổ chức thoát nạn an toàn, đúng hướng; đảm bảo an toàn trong quá trình thực tập.'}</p>`)}
-  <p><b>4. Tồn tại, rút kinh nghiệm:</b></p>${OV('bbtt_tt',`<p>${has(cs.tt.tonTai)?br(cs.tt.tonTai):'- ……………………………………………………………………………'}</p>`)}
+  <p><b>4. Tồn tại, rút kinh nghiệm:</b></p>${OV('bbtt_tt',`<p>${has(cs.tt.tonTai)?br(cs.tt.tonTai):'- '+chamMuc('tt.tonTai','……………………………………………………………………………')}</p>`)}
   <p>Buổi thực tập kết thúc hồi …… giờ …… cùng ngày. Biên bản lập thành 02 bản, lưu tại hồ sơ phòng cháy, chữa cháy của cơ sở.</p>
   <div class="sig"><div class="rt"><b>NGƯỜI GHI BIÊN BẢN</b><br><i>(Ký, ghi rõ họ tên)</i><div class="blank"></div></div><div class="rt"><b>NGƯỜI ĐỨNG ĐẦU CƠ SỞ</b><br><i>(Ký, ghi rõ họ tên)</i><div class="blank"></div><b>${V(cs.chuCoSo,'')}</b></div></div>`);
   if(isOn('lich')){const y=new Date().getFullYear();
@@ -2060,7 +2162,8 @@ $('#bWord').onclick=async()=>{
   if(!cur)return;const btn=$('#bWord');btn.disabled=true;toast('Đang tạo file Word…');
   try{
     const ed=editDoc;if(ed){editDoc=false;setEditable()}
-    refreshLayout();const blob=await buildDocx();if(ed){editDoc=true;setEditable()}
+    $('#doc').classList.remove('toMau');/* không đưa màu chỗ trống vào Word */
+    let blob;try{refreshLayout();blob=await buildDocx()}finally{$('#doc').classList.add('toMau')}if(ed){editDoc=true;setEditable()}
     if(!blob)return toast('Chưa có văn bản để xuất');
     const name={hs:'Ho_so_quan_ly_PCCC',pa:'Phuong_an_chua_chay_PC06',sd:'So_do_PCCC',all:'Tron_bo_ho_so_PCCC'}[bundle];
     dl(blob,`${name}_${(cur.ten||'co_so').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').replace(/[^A-Za-z0-9]+/g,'_')}.docx`);
