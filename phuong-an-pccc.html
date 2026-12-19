@@ -1109,7 +1109,7 @@ function onField(el){
   if(['soTang','coLung','tenTang'].includes(k)){syncFloors();if(k!=='tenTang')renderInfo()}
   const m=k.match(/^th\.(\d)\.tang$/);if(m){(cur.obj||[]).forEach(o=>{if(o.L==='h'+m[1])o.f=val})}
   if(/^(dtKD|dtSan|hangHoa|nhaO|soNguoiLV|toChuc|rong|dai|soTang|coLung)$/.test(k)&&$('#dgBox'))$('#dgBox').innerHTML=dgHTML(cur);
-  if(k==='loaiHinh'){const L=LOAI[val]||{};cur.hangHoa=/nha tro|nha nghi|luu tru|khach san/.test(norm(val))?'luutru':/nha hang|quan|ca phe|spa|cat toc/.test(norm(val))?'anuong':L.xang?'gas':L.kho?'kho':cur.hangHoa;if($('#dgBox'))$('#dgBox').innerHTML=dgHTML(cur)}
+  if(k==='loaiHinh'){cur.hangHoa=hhTheoLoai(val,cur.hangHoa);if($('#dgBox'))$('#dgBox').innerHTML=dgHTML(cur)}
   if(k==='loaiHinh'&&!has(cur.nganhNghe))cur.nganhNghe=(LOAI[val]||{}).nn||'';
   save();
 }
@@ -1124,7 +1124,7 @@ $('#pInfo').addEventListener('click',e=>{
   const act=b.dataset.act,L=LOAI[cur.loaiHinh]||LOAI['Khác'];
   if(act==='goiy'){cur.chatChay=L.chat;if(!has(cur.nganhNghe))cur.nganhNghe=L.nn;if(L.kho)cur.cn.kho=true;if(L.vp)cur.cn.vp=true;if(L.gas)cur.cn.dv=true;const tro=/nha tro|nha nghi|luu tru/.test(norm(cur.loaiHinh)),moi=cur.th.length&&cur.th[0].viTri==='khu vực kinh doanh buôn bán';/* chỉ thay tình huống khi còn để nguyên mẫu chung */
     if(tro&&moi){const n=nFloors(cur);cur.th=PHIEU.TH_TRO.map(t=>({...t,tang:Math.min(t.tang,n)}));cur.th[1].tang=n;if(n<2)cur.th[1].viTri='phòng trọ phía sau';
-      (cur.obj||[]).forEach(o=>{const m=/^h(\d)$/.exec(o.L||'');if(m&&cur.th[+m[1]])o.f=floorOf(cur,cur.th[+m[1]].tang)})/* ký hiệu tình huống theo tầng mới, không xóa sơ đồ đã vẽ */}else cur.th[0].chatChay='Vật dụng sinh hoạt, '+L.chat;toast('Đã điền gợi ý')}
+      (cur.obj||[]).forEach(o=>{const m=/^h(\d)$/.exec(o.L||'');if(m&&cur.th[+m[1]])o.f=floorOf(cur,cur.th[+m[1]].tang)})/* ký hiệu tình huống theo tầng mới, không xóa sơ đồ đã vẽ */}else cur.th[0].chatChay='Vật dụng sinh hoạt, '+L.chat;if(danhGia(cur).pl2&&!laCo(cur.nguyHiem))cur.nguyHiem='Có';toast('Đã điền gợi ý')}
   if(act==='paste'){const v=$('#pasteBox').value;if(/PCCC1[ZJ]\s*\[/.test(v)){napMaPhieu(v);return}const c=parsePaste(v);toast(c?`Đã điền ${c} mục`:'Không nhận ra mục nào');if(c)cur.obj=null}
   if(act==='delCS'){if(!confirm('Xóa hẳn cơ sở "'+(cur.ten||'')+'"?'))return;DB.del(cur.id);ALL=ALL.filter(c=>c!==cur);cur=null;refreshList();renderAll();return}
   save();renderInfo();
@@ -1450,6 +1450,7 @@ function lintCS(cs){
   if(/105\/2025/.test(cs.cd.canCu||'')&&!/347\/2026/.test(cs.cd.canCu||''))W.push('Căn cứ (mục 13) chưa ghi Nghị định 105/2025/NĐ-CP đã được sửa đổi, bổ sung bởi Nghị định 347/2026/NĐ-CP (có hiệu lực từ 15/9/2026).');
   const so=['soHS','soLL','soNQ'].map(k=>String(cs.cd[k]||'').trim()).filter(Boolean);
   if(new Set(so).size<so.length)W.push('Có hai quyết định trùng số (mục 13).');
+  if(danhGia(cs).pl2&&!laCo(cs.nguyHiem))W.push('Cơ sở thuộc Phụ lục II NĐ 105/2025 (cơ sở có nguy hiểm về cháy, nổ) nhưng mục "Thuộc danh mục nguy hiểm cháy, nổ" đang để "'+(cs.nguyHiem||'Không')+'": sửa thành "Có" để Phiếu PC01 đánh dấu đúng.');
   return W;
 }
 /* rà lỗi trình bày trong văn bản: lặp từ, dấu câu lặp, dấu cách trước dấu câu, ký tự lạ */
@@ -1596,6 +1597,8 @@ $('#bPrint').onclick=()=>{refreshLayout();window.print()};
 function OV(key,html){return `<div class="ov" data-ov="${key}">${cur.ovr&&cur.ovr[key]!=null?cur.ovr[key]:html}</div>`}
 const coDoi=cs=>cs.toChuc==='doi'||(cs.toChuc!=='phancong'&&num(cs.soNguoiLV)>=20);
 const dtKDv=cs=>num(cs.dtKD)||Math.round(num(cs.rong)*num(cs.dai)*10)/10;
+/* nhóm hàng hóa (để đánh giá Phụ lục I, II) theo loại hình; không nhận ra thì giữ nguyên */
+const hhTheoLoai=(val,cu)=>{const L=LOAI[val]||{},n=norm(val||'');return /nha tro|nha nghi|luu tru|khach san/.test(n)?'luutru':/nha hang|quan|ca phe|spa|cat toc/.test(n)?'anuong':L.xang?'gas':L.kho?'kho':cu};
 function danhGia(cs){
   const dt=dtKDv(cs),r=[];let pl1=false;
   if(cs.hangHoa==='gas'){pl1=true;r.push('Kinh doanh khí đốt / xăng dầu: thuộc Phụ lục I không kể diện tích')}
@@ -1605,11 +1608,26 @@ function danhGia(cs){
   if(cs.hangHoa==='luutru'){const nT=nFloors(cs),sT=num(cs.dtSan)||Math.round(num(cs.rong)*num(cs.dai)*nT*10)/10;/* mục 14 Phụ lục I: cơ sở dịch vụ lưu trú cao từ 2 tầng hoặc tổng diện tích sàn từ 50 m² */
     if(nT>=2||sT>=50){pl1=true;r.push(`Nhà trọ, nhà nghỉ, dịch vụ lưu trú ${nT>=2?`cao ${String(nT).padStart(2,'0')} tầng (từ 2 tầng trở lên)`:`có tổng diện tích sàn ${vnSo(sT)} m² ≥ 50 m²`} – mục 14 Phụ lục I`)}}
   if(cs.nhaO&&dt>=50){pl1=true;r.push(`Nhà ở kết hợp sản xuất, kinh doanh, ${dt} m² ≥ 50 m²`)}
-  return{dt,pl1,r,bh:!!cs.nhaO&&dt>=200,doi:coDoi(cs),khac:cs.hangHoa==='khac'};
+  /* Phụ lục II NĐ 105/2025 (NĐ 347/2026 không sửa): cơ sở có nguy hiểm về cháy, nổ – cơ quan Công an theo phân cấp quản lý, kiểm tra (Điều 13 khoản 2); còn lại UBND cấp xã kiểm tra 03 năm/lần */
+  let nhom=0;const r2=[],P2=(n,t)=>{r2.push(t);if(!nhom||n<nhom)nhom=n};
+  if(cs.hangHoa==='luutru'){const nT=nFloors(cs),sT=num(cs.dtSan)||Math.round(num(cs.rong)*num(cs.dai)*nT*10)/10,T=`cao ${String(nT).padStart(2,'0')} tầng`,S=`tổng diện tích sàn ${vnSo(sT)} m²`;
+    if(nT>=7||sT>=3000)P2(1,`Cơ sở lưu trú ${nT>=7?T+' (từ 7 tầng trở lên)':S+' ≥ 3.000 m²'} – mục 19, nhóm 1`);
+    else if(nT>=3||sT>=500)P2(2,`Cơ sở lưu trú ${nT>=3?T+' (từ 3 tầng trở lên, tính cả tầng trệt và tầng lửng)':S+' ≥ 500 m²'} – mục 19, nhóm 2`)}
+  if(cs.hangHoa==='anuong'&&dt>=300)P2(dt>=3000?1:2,`Dịch vụ ăn uống, dịch vụ khác, ${dt} m² ≥ ${dt>=3000?'3.000':'300'} m² – mục 14`);
+  if(cs.hangHoa==='de'&&dt>=200)P2(dt>=3000?1:2,`Kinh doanh hàng hóa dễ cháy, ${dt} m² ≥ ${dt>=3000?'3.000':'200'} m² – mục 15`);
+  if(cs.hangHoa==='kho'&&dt>=1000)P2(dt>=5000?1:2,`Hàng khó cháy / không cháy trong bao bì dễ cháy, ${dt} m² ≥ ${dt>=5000?'5.000':'1.000'} m² – mục 16`);
+  if(cs.nhaO&&dt>=200)P2(2,`Nhà ở kết hợp sản xuất, kinh doanh, diện tích phục vụ kinh doanh ${dt} m² ≥ 200 m² – mục 46`);
+  return{dt,pl1:pl1||!!nhom,r,pl2:nhom?{nhom,r:r2}:null,bh:!!cs.nhaO&&dt>=200,doi:coDoi(cs),khac:cs.hangHoa==='khac'};
 }
+const laCo=x=>!/^\s*(kh[oô]ng|)\s*$/i.test(String(x||''));/* ô ghi Có/Không: trống hoặc "Không" = không */
+const laPL2=cs=>!!danhGia(cs).pl2||laCo(cs.nguyHiem);
+const PL2_QL=n=>`• Cơ quan quản lý, kiểm tra: <b>Phòng Cảnh sát PCCC &amp; CNCH Công an tỉnh, thành phố (PC07)</b> hoặc đơn vị được Giám đốc Công an tỉnh phân cấp; kiểm tra định kỳ ${n===1?'01 năm/lần (nhóm 1)':n===2?'02 năm/lần (nhóm 2)':'01 năm/lần (nhóm 1), 02 năm/lần (nhóm 2)'} theo Điều 13 NĐ 105/2025 (sửa đổi bởi NĐ 347/2026).<br>• Cơ quan Công an lập phương án chữa cháy, CNCH của cơ quan Công an (Mẫu PC08) cho cơ sở; cơ sở vẫn lập phương án PC06 của mình.`;
 function dgHTML(cs){const g=danhGia(cs);
   const box=(ok,t)=>`<div style="padding:8px 10px;border-radius:8px;margin:4px 0;background:${ok?'#fdecea':'#e8f5e9'};border:1px solid ${ok?'#f3b3ad':'#a5d6a7'}">${t}</div>`;
   return box(g.pl1||g.khac,g.pl1?`<b>THUỘC diện quản lý về PCCC (Phụ lục I)</b> – phải lập đầy đủ hồ sơ.<br>${g.r.map(x=>'• '+esc(x)).join('<br>')}`:g.khac?'<b>Chưa xác định</b> – loại hình "Khác": hãy tự đối chiếu Phụ lục I NĐ 105/2025.':`<b>Chưa thuộc Phụ lục I</b> với diện tích ${g.dt} m². Không bắt buộc lập hồ sơ, nhưng vẫn phải có bình chữa cháy, biển báo, ngăn cách khu kinh doanh với khu ở và giữ lối thoát nạn. Nên lập hồ sơ để chủ động khi kiểm tra.`)
+   +(g.pl1||laCo(cs.nguyHiem)?box(laPL2(cs),g.pl2?`<b>THUỘC Phụ lục II – nhóm ${g.pl2.nhom}: cơ sở có nguy hiểm về cháy, nổ</b><br>${g.pl2.r.map(x=>'• '+esc(x)).join('<br>')}<br>${PL2_QL(g.pl2.nhom)}${laCo(cs.nguyHiem)?'':`<br><b>⚠ Mục "Thuộc danh mục nguy hiểm cháy, nổ" (phần 1. Thông tin chung) đang để "${esc(cs.nguyHiem||'Không')}": sửa thành "Có".</b>`}`
+      :laCo(cs.nguyHiem)?`<b>Đã ghi: thuộc danh mục cơ sở có nguy hiểm về cháy, nổ (Phụ lục II)</b><br>${PL2_QL(0)}<br>Phần mềm chưa tự xác định được mục nào của Phụ lục II cho cơ sở này: hãy đối chiếu lại.`
+      :`<b>Không thuộc Phụ lục II</b> (cơ sở có nguy hiểm về cháy, nổ) → <b>UBND cấp xã</b> quản lý, kiểm tra định kỳ 03 năm/lần (Điều 13 NĐ 105/2025; Công an cấp xã tham mưu, thực hiện).${cs.hangHoa==='luutru'?'<br>Nhà trọ, nhà nghỉ chuyển sang Phòng Cảnh sát PCCC &amp; CNCH (PC07) quản lý khi cao từ 3 tầng (tính cả tầng trệt, tầng lửng) hoặc tổng diện tích sàn từ 500 m².':''}${cs.hangHoa==='gas'?'<br>Riêng cửa hàng xăng dầu (mục 18) và cơ sở tồn chứa trên 500 kg khí đốt (mục 17) thuộc Phụ lục II nhóm 1: khi đó ghi "Có" ở mục "Thuộc danh mục nguy hiểm cháy, nổ".':''}`):'')
    +box(g.bh,g.bh?'<b>PHẢI mua bảo hiểm cháy, nổ bắt buộc</b> (nhà ở kết hợp kinh doanh ≥ 200 m², Phụ lục VII).':'Không thuộc diện bảo hiểm cháy, nổ bắt buộc theo ngưỡng nhà ở kết hợp kinh doanh (200 m²).')
    +box(false,g.doi?'<b>Lập Đội PCCC & CNCH cơ sở</b> (≥ 20 người làm việc thường xuyên: tối thiểu 10 đội viên với 20–50 người). Hồ sơ gồm QĐ thành lập Đội, quy chế, danh sách.':'<b>Không phải lập Đội</b> (dưới 20 người) – hồ sơ dùng <b>Quyết định phân công người thực hiện nhiệm vụ PCCC &amp; CNCH</b>.')
    +'<p class="hint">Việc định kỳ: tự kiểm tra (PC02) 1 năm/lần (6 tháng/lần nếu thuộc Phụ lục II) • báo cáo PC04 trước 15/6 và 15/12 • thực tập phương án ít nhất 1 lần/năm • ghi sổ theo dõi phương tiện sau mỗi lần kiểm tra, bảo dưỡng • lưu hồ sơ tối thiểu 05 năm. Ngưỡng theo NĐ 105/2025 (sửa đổi bởi NĐ 347/2026) – hãy đối chiếu thêm với Công an phường.</p>';
@@ -1626,7 +1644,11 @@ const diaDanh=cs=>has(cs.cd.diaDanh)?esc(cs.cd.diaDanh):esc(PX(cs));
 /* dòng "Địa danh, ngày … tháng … năm …": nối bằng dấu cách không ngắt để chỉ xuống dòng sau dấu phẩy, không tách tên phường hay "năm 2026" ra dòng riêng (Word giữ nguyên) */
 const ddKy=cs=>diaDanh(cs).split(', ').map(x=>x.length<=40?x.replace(/ /g,'\u00a0'):x).join(', ');
 function ngayKy(cs){if(has(cs.cd.ngay)){const d=new Date(cs.cd.ngay);if(!isNaN(d))return `${ddKy(cs)}, ngày\u00a0${two(d.getDate())}\u00a0tháng\u00a0${two(d.getMonth()+1)}\u00a0năm\u00a0${d.getFullYear()}`}return `${ddKy(cs)}, ${chamMuc('cd.ngay','ngày…...tháng…..năm\u00a020…...')}`}
-function noiNhan(cs){const L=has(cs.cd.noiNhan)?lines(cs.cd.noiNhan):[`UBND ${PX(cs)}, ${TINH(cs)}`,`Công an ${PX(cs)}, ${TINH(cs)}`,'Lưu: Hồ sơ PCCC cơ sở.'];return `<div class="nn"><b><i>Nơi nhận:</i></b><br>${L.map(x=>'- '+esc(x)).join('<br>')}</div>`}
+/* Công an tỉnh, thành phố: "Công an TP.HCM", "Công an thành phố Đà Nẵng", "Công an tỉnh Đồng Nai" */
+const CA_TINH=cs=>{const t=TINH(cs).trim();if(!t)return 'Công an tỉnh, thành phố ……';return 'Công an '+(/^(tỉnh|thành phố|tp\b|tp\.)/i.test(t)?t:/^(hà nội|hải phòng|đà nẵng|cần thơ|huế)$/i.test(t)?'thành phố '+t:'tỉnh '+t)};
+/* cơ quan quản lý trực tiếp: cơ sở thuộc Phụ lục II → Phòng Cảnh sát PCCC và CNCH (PC07); còn lại → UBND cấp xã */
+const coQuanQL=cs=>[laPL2(cs)?`Phòng Cảnh sát PCCC và CNCH, ${CA_TINH(cs).replace(/ /g,'\u00a0')}`:`UBND ${PX(cs)}, ${TINH(cs)}`,`Công an ${PX(cs)}, ${TINH(cs)}`];
+function noiNhan(cs){const L=has(cs.cd.noiNhan)?lines(cs.cd.noiNhan):[...coQuanQL(cs),'Lưu: Hồ sơ PCCC cơ sở.'];return `<div class="nn"><b><i>Nơi nhận:</i></b><br>${L.map(x=>'- '+esc(x)).join('<br>')}</div>`}
 let _hdD=false;/* true khi tiêu đề văn bản (hdr có số) đã in địa danh, ngày tháng dưới Quốc hiệu */
 function ky(cs,{left=true,title='ĐẠI DIỆN CƠ SỞ',sub='(Ký, ghi rõ họ tên)',date=true}={}){return `<div class="sig${left&&date&&!_hdD?' cnn':''}"><div>${left?noiNhan(cs):''}</div><div class="rt">${date&&!_hdD?`<i>${ngayKy(cs)}</i><br>`:''}<b>${title}</b><br><i>${sub}</i><div class="blank"></div><b>${V(cs.chuCoSo,'')}</b></div></div>`}
 /* số, ký hiệu văn bản: Số: 01/QĐ-HKD (ký hiệu viết tắt của cơ sở nhập ở mục 13); để trống thì in chỗ trống để ghi tay */
@@ -1658,7 +1680,7 @@ const ptTable=cs=>`<table class="t"><tr><th style="width:40px">STT</th><th>Loạ
 const heThongTable=`<table class="t"><tr><th style="width:40px">STT</th><th>Hệ thống phòng cháy, chữa cháy</th><th>Đơn vị tính</th><th>Số lượng</th><th>Vị trí bố trí<sup>(2)</sup></th><th>Ghi chú</th></tr>${[['1','Hệ thống báo cháy tự động'],['1.1','Tủ báo cháy trung tâm'],['1.2','Đầu báo cháy….'],['1.3','Nút ấn báo cháy'],['…','……'],['2','Hệ thống chữa cháy tự động (nước, khí, sol khí, bột, bọt…)'],['2.1','Tủ điều khiển…'],['2.2','Đầu phun chữa cháy'],['2.3','Trạm bơm chữa cháy'],['…','…..'],['3','Hệ thống chữa cháy bằng nước'],['3.1','Tủ họng nước chữa cháy'],['3.2','Trạm bơm chữa cháy'],['3.3','Họng tiếp nước'],['3.4','Họng hút nước'],['….','……']].map(([a,b])=>`<tr${/^…/.test(a)?' class="khongTo"':''}><td class="c">${a}</td><td>${b}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>`;
 function nuocTable(cs){const tr=(cs.nuoc||[]).filter(w=>w.loai==='trong'&&has(w.ten)),ng=(cs.nuoc||[]).filter(w=>w.loai!=='trong'&&has(w.ten));const row=(w,i)=>`<tr><td class="c">${i+1}</td><td>${esc(w.ten)}</td><td class="c">${esc(w.luuLuong)}</td><td>${esc(w.viTri)}${has(w.kc)?`${has(w.viTri)?', c':'C'}ách cơ sở ${esc(w.kc)}m`:''}</td><td>${esc(w.luuY)}</td></tr>`;return `<table class="t"><tr><th style="width:40px">STT</th><th>Nguồn nước</th><th>Trữ lượng hoặc lưu lượng</th><th>Vị trí, khoảng cách nguồn nước</th><th>Những đặc điểm cần lưu ý</th></tr><tr><td colspan="5" class="sec">Bên trong</td></tr>${tr.map(row).join('')||'<tr><td class="c">1</td><td></td><td></td><td></td><td></td></tr>'}<tr><td colspan="5" class="sec">Bên ngoài</td></tr>${ng.map(row).join('')||'<tr><td class="c">1</td><td></td><td></td><td></td><td></td></tr>'}<tr><td class="c">${ng.length+1}</td><td>........</td><td></td><td></td><td></td></tr></table>`}
 const COMMON_ONG='Cơ sở, nhà ở thường được thiết kế xây dựng theo dạng hình ống liền kề, san sát nhau, không đảm bảo khoảng cách an toàn phòng cháy, chữa cháy, không có lối thoát nạn dự phòng, không có giải pháp ngăn cháy lan. Việc không có lối thoát hiểm khi có hỏa hoạn xảy ra đã khiến cho nhiều vụ cháy dù không lớn nhưng lại gây thiệt hại lớn về người.';
-const kinhGui=cs=>`<p style="margin-left:22%">Kính gửi: - UBND ${esc(PX(cs))}, ${esc(cs.tinhTp)}.<br><span style="margin-left:4.6em">- Công an ${esc(PX(cs))}, ${esc(cs.tinhTp)}.</span></p>`;
+const kinhGui=cs=>{const [a,b]=coQuanQL(cs);return `<p style="margin-left:${laPL2(cs)?12:22}%">Kính gửi: - ${esc(a)}.<br><span style="margin-left:4.6em">- ${esc(b)}.</span></p>`};
 
 /* ================= BỘ 1: HỒ SƠ QUẢN LÝ ================= */
 function dz(cs,h){if(coDoi(cs))return h;const PC='người được phân công phụ trách công tác phòng cháy, chữa cháy và cứu nạn, cứu hộ';
@@ -1797,7 +1819,7 @@ function buildHS0(cs){
   if(isOn('lich')){const y=new Date().getFullYear();
     o+=page(`${hdr(cs,false)}<h2>BẢNG THEO DÕI CÁC VIỆC PCCC ĐỊNH KỲ</h2><p class="sub">Năm ${y}</p><table class="t"><tr><th style="width:10mm">STT</th><th>Công việc</th><th style="width:42mm">Căn cứ</th><th style="width:28mm">Thời hạn / tần suất</th><th style="width:23mm">Ngày thực hiện</th><th style="width:24mm">Người thực hiện</th></tr>${[
       ['Tự kiểm tra an toàn PCCC, lập biên bản Mẫu PC02','Điều 14 NĐ 105/2025','01 lần/năm (06 tháng/lần nếu thuộc Phụ lục II)',has(cs.kt.ngay)?fdate(cs.kt.ngay):''],
-      ['Báo cáo kết quả công tác PCCC & CNCH Mẫu PC04 (gửi UBND/Công an cấp xã hoặc cập nhật CSDL)','Điều 14 NĐ 105/2025','Trước 15/6 và trước 15/12',''],
+      [`Báo cáo kết quả công tác PCCC & CNCH Mẫu PC04 (gửi ${laPL2(cs)?'Phòng Cảnh sát PCCC & CNCH (PC07)':'UBND/Công an cấp xã'} hoặc cập nhật CSDL)`,'Điều 14 NĐ 105/2025','Trước 15/6 và trước 15/12',''],
       ['Thực tập phương án chữa cháy, CNCH; ghi mục VI phương án','Điều 16 NĐ 105/2025','Ít nhất 01 lần/năm',has(cs.tt.ngay)?fdate(cs.tt.ngay):''],
       ['Rà soát, cập nhật phương án PC06 khi thay đổi','Điều 15 NĐ 105/2025','Khi có thay đổi',''],
       ['Kiểm tra, bảo quản, bảo dưỡng phương tiện; ghi Sổ theo dõi phương tiện','TT 36/2025/TT-BCA','Hằng tháng (kiểm tra bên ngoài bình)',''],
@@ -2615,6 +2637,7 @@ async function napPhieuCS(cs,them=''){
   }else if(cur&&(laTrong(cur)||confirm(`Nạp phiếu của ${tenP}${ngay} vào cơ sở đang mở "${cur.ten||'(chưa đặt tên)'}"?\n\nBấm OK: nạp vào cơ sở đang mở (ảnh, sơ đồ được giữ lại).\nBấm Hủy: tạo cơ sở mới từ phiếu.`))){
     const moi=laTrong(cur);t=ghepPhieu(cur,cs,moi);kq='Đã nạp phiếu của '+tenP+' vào cơ sở đang mở';
   }else{t=upgrade(cs);t.phieuId=cs.id;if(ALL.some(x=>x.id===t.id))t.id=uid();ALL.push(t);kq='Đã tạo cơ sở mới từ phiếu của '+tenP}
+  if(danhGia(t).pl2&&!laCo(t.nguyHiem))t.nguyHiem='Có';/* thuộc Phụ lục II: PC07 quản lý */
   cur=t;sel=null;dSel=0;await DB.put(t);refreshList();setTab('info');toast(kq+them);return true;
 }
 $('#bDanPhieu').onclick=async()=>{
