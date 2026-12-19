@@ -102,7 +102,55 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
       if(!pick.length)warn.push(`soDo.doi[${i}]: không tìm thấy ký hiệu khớp ${JSON.stringify(tim)}${thu!=null?' thứ '+thu:''}`);
       pick.forEach(o=>Object.assign(o,set));
     });
-    (sd.them||[]).forEach((q,i)=>{
+    /* nhà trọ, nhà nhiều phòng: tự xếp phòng, cửa, WC, ban công, cầu thang, chỗ để xe, lối thoát nạn, bình chữa cháy (xem HUONG-DAN.md, mục "Nhà trọ") */
+    const gen=[];
+    if(sd.phongTro){
+      const T=sd.phongTro,HL=T.hanhLang||{trai:0,rong:1.2},hl0=num(HL.trai),hl1=hl0+(num(HL.rong)||1.2),hlM=(hl0+hl1)/2;
+      const hlTu=HL.tu!=null?num(HL.tu):0,hlDen=HL.den!=null?num(HL.den):D;
+      const benMD=hl0>=R-hl1?'trai':'phai';/* dãy phòng nằm phía rộng hơn của hành lang */
+      const day=b=>b==='trai'?[0,hl0]:[hl1,R];
+      const tangs=[];(T.tang||[]).forEach(t=>[].concat(t.f).forEach(f=>tangs.push({...t,f:Math.round(num(f))})));
+      const phu=new Set(tangs.map(t=>t.f));
+      c.obj=c.obj.filter(o=>!(phu.has(o.f)&&(o.L==='b'||o.L==='p')));/* bỏ mặt bằng tự xếp kiểu nhà phố ở các tầng này */
+      for(const t of tangs){
+        const f=t.f,G=o=>gen.push({f,...o});
+        const st=t.thang===false?null:(t.thang||T.thang);
+        const bc=num(t.banCong);
+        if(bc>0){G({t:'phong',sau:bc/2,trai:R/2,w:bc,h:R,l:t.tenBanCong||'BAN CÔNG'});if(t.cuaBanCong!==false)G({t:'cua',sau:bc,trai:+(hl0<0.05?hl1-0.45:hl0+0.45).toFixed(2),r:hl0<0.05?180:0})}
+        if(st){const s0=num(st.sau),sd2=num(st.dai)||2.5,t0=num(st.trai),tr=num(st.rong)||2.4;
+          G({t:'thang',sau:s0+sd2/2,trai:t0+tr/2,w:sd2,h:tr});
+          const [b0,b1]=day(st.ben||benMD),gA=t0-b0,gB=b1-(t0+tr);
+          const lt=gA>=gB&&gA>=0.8?(t0-gA/2):gB>=0.8?(t0+tr+gB/2):(t0+tr/2);
+          G({t:'chu',sau:s0+sd2/2,trai:+lt.toFixed(2),l:st.nhan||'CẦU THANG',fs:13})}
+        for(const p of t.phong||[]){
+          const q=Array.isArray(p)?{l:p[0],tu:p[1],den:p[2],ben:p[3]}:p;
+          const ben=q.ben||benMD,[b0,b1]=day(ben),tu=num(q.tu),den=num(q.den),l=String(q.l||'PHÒNG').replace('{f}',f).replace('{lau}',f-1);
+          G({t:'phong',sau:(tu+den)/2,trai:(b0+b1)/2,w:den-tu,h:b1-b0,l});
+          if(q.cua!==false)G({t:'cua',sau:tu+(num(q.cua)||0.6),trai:ben==='phai'?hl1:hl0,r:ben==='phai'?90:270});
+          if(q.wc??t.wc){const xa=ben==='phai'?b1-0.65:b0+0.65;G({t:'phong',sau:den-0.75,trai:xa,w:1.3,h:1.2,l:'WC'})}
+        }
+        if(t.xe){const[a,b]=t.xe.map(num),so=num(t.soXe)||99;let k=0;
+          for(let s=a+1.4;s<=b-0.9&&k<so;s+=2.4)for(let y=0.6;y<=R-0.5&&k<so;y+=0.9){if(Math.abs(y-hlM)<0.75)continue;/* chừa lối đi dọc hành lang */G({t:'xemay',sau:+s.toFixed(2),trai:+y.toFixed(2),r:0});k++}
+          G({t:'chu',sau:(a+b)/2,trai:R/2,l:t.tenXe||'KHU ĐỂ XE MÁY',fs:15})}
+        /* mũi tên thoát nạn dọc hành lang: tầng trệt chạy ra cửa trước, tầng lầu chạy về cầu thang */
+        const sc=st?num(st.sau)+(num(st.dai)||2.5)/2:0,sh=st?(num(st.dai)||2.5)/2+1.2:0;
+        if(t.thoatNan!==false)for(let s=Math.max(hlTu,bc)+1.8;s<=hlDen-1.2;s+=3.6){
+          if(f>1&&st&&Math.abs(s-sc)<sh)continue;
+          const veBC=t.thoatBanCong&&bc>0&&s<(bc+sc)/2;/* lối thoát khẩn cấp ra ban công (có ô cửa mở được trên lồng sắt, thang) */
+          G({t:'tn',sau:+s.toFixed(2),trai:+hlM.toFixed(2),r:f===1||!st||s>sc||veBC?180:0})}
+        c.obj.filter(o=>o.f===f&&o.L==='c'&&o.t==='tn').forEach(o=>{o.y=+(hlM/R).toFixed(4);o.x=+((f>1&&st?Math.max(bc+0.8,num(st.sau)-1.6):Math.max(bc,hlTu)+1.6)/D).toFixed(4);o.r=f>1&&st?0:180});/* mũi tên tình huống tai nạn: đặt vào hành lang */
+        {const dc=c.obj.filter(o=>o.f===f&&o.L==='c'&&['cang','tuicc','bua','xabeng','kim'].includes(o.t)),sau0=st?num(st.sau)+(num(st.dai)||2.5)+0.8:Math.max(bc,hlTu)+1;
+         const lui=sau0+dc.length*1.0>hlDen-0.3;/* hành lang sau cầu thang ngắn quá thì xếp phía trước cầu thang */
+         dc.forEach((o,i)=>{const sv=lui?Math.max(bc,hlTu)+0.7+i*0.9:sau0+i*1.0;o.x=+(sv/D).toFixed(4);o.y=+(hlM/R).toFixed(4)})}/* dụng cụ cứu nạn xếp dọc hành lang */
+        const sat=hl0<0.05?hl0+0.25:hl1>R-0.05?hl1-0.25:hlM;/* sát tường bên hành lang */
+        const truoc=st?Math.max(0.5,num(st.sau)-0.4):hlTu+1;
+        const viTri=(v,i)=>Array.isArray(v)?{sau:v[0],trai:v[1]}:{sau:i?bc+0.6:truoc,trai:i?Math.min(R-0.3,sat+0.9):sat};
+        const dat=(tt,v)=>{if(Array.isArray(v)&&Array.isArray(v[0]))v.forEach(x=>G({t:tt,...viTri(x)}));else for(let i=0;i<Math.round(num(v));i++)G({t:tt,...viTri(null,i)})};
+        if(t.binh)dat('bc',t.binh);
+        if(t.den){const a=Math.max(hlTu,bc),n2=Math.round(num(t.den))||1;dat('den',Array.isArray(t.den)?t.den:Array.from({length:n2},(_,i)=>[+(a+(hlDen-a)*(i+0.6)/(n2+0.2)).toFixed(2),hlM]))}
+      }
+    }
+    [...gen,...(sd.them||[])].forEach((q,i)=>{
       const o={...q};const tag=`soDo.them[${i}] (${q.t})`;
       if(!SYM[o.t]){warn.push(tag+': không có ký hiệu này – bỏ qua');return}
       o.f=Math.round(num(o.f))||1;if(o.f>n){warn.push(`${tag}: tầng ${o.f} nhưng cơ sở chỉ có ${n} tầng – bỏ qua`);return}

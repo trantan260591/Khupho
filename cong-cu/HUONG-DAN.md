@@ -20,10 +20,13 @@ Trước khi vẽ ảnh xem trước, công cụ nhập lại tệp bằng chín
 
 Mẫu đầy đủ, chạy được ngay: `cong-cu/vi-du/phieu-mau.json`. Đây là cơ sở giả: nhà 4,5 × 18 m, 2 tầng, mặt tiền hướng Đông.
 
+Mẫu nhà trọ: `cong-cu/vi-du/phieu-nha-tro.json`. Cơ sở giả: nhà 5 × 18 m, 1 trệt + 3 lầu, 14 phòng, mặt bằng khai bằng `soDo.phongTro`.
+
 ## Quy trình khi người dùng gửi ảnh
 
 1. **Đọc thông tin.** Lấy từ giấy phép, biển hiệu và lời người dùng: tên, địa chỉ, phường, người đứng đầu, số điện thoại, loại hình, kích thước, số tầng, hướng mặt tiền, đường, giáp ranh.
    - Thiếu gì thì hỏi. **Không đoán** kích thước và số tầng.
+   - Có giấy chứng nhận nhà đất, giấy phép xây dựng, bản vẽ thì lấy kích thước, số tầng, kết cấu, hướng từ đó. Người dùng gửi clip thì tách ảnh trước. Xem mục "Nhà trọ, nhà nhiều phòng cho thuê".
 2. **Vẽ mặt bằng ra mét.**
    - Dựa trên bản vẽ tay có số đo. Ảnh chỉ dùng để biết vật gì ở đâu.
    - Với mỗi tầng: cửa, cầu thang, kệ, quầy, xe máy, bếp, gas, tủ điện, bình chữa cháy, đèn, nội quy, phòng.
@@ -162,6 +165,182 @@ Hướng tấn công chính trên sơ đồ tình huống cháy do phần mềm 
   - Tầng trệt thêm: tủ điện, đèn EXIT trên cửa, nội quy.
 - Số bình vẽ trên sơ đồ nên khớp số trong bảng phương tiện `pt`. Phần mềm sẽ báo nếu lệch.
 - Tình huống cháy (`th` trong `cs`) phải khớp vị trí vẽ: cùng tầng, cùng khu vực.
+
+## Nhà trọ, nhà nhiều phòng cho thuê
+
+Nhà trọ khó hơn cửa hàng: nhiều tầng, nhiều phòng, một cầu thang, xe để ở tầng trệt. Ảnh rời hay thiếu. Nên làm theo thứ tự: **giấy tờ nhà đất → clip/ảnh → hỏi lại chỗ thiếu → vẽ**.
+
+### Quy định cần nhớ (đã đối chiếu văn bản gốc)
+
+- **NĐ 105/2025, Phụ lục I** (NĐ 347/2026 không sửa phụ lục này):
+  - mục 14: khách sạn, nhà khách, nhà nghỉ; cơ sở nghỉ dưỡng, cơ sở dịch vụ lưu trú khác **cao từ 2 tầng trở lên hoặc có tổng diện tích sàn từ 50 m²** trở lên. Phần mềm xếp nhà trọ vào nhóm hàng hóa `luutru` và đánh giá theo mục này;
+  - mục 32: nhà ở kết hợp sản xuất, kinh doanh có tổng diện tích phục vụ sản xuất, kinh doanh từ 50 m²;
+  - mục 23: nhà để xe ô tô, xe máy từ 100 m².
+- **QĐ 1074/QĐ-BXD ngày 29/6/2026** (giải pháp nâng cao an toàn PCCC cho cơ sở không bảo đảm yêu cầu, hoạt động trước khi luật có hiệu lực):
+  - 4.9: có áp tô mát ngắt điện khi có sự cố; khuyến khích chống rò điện (RCD/RCBO); mỗi căn hộ tối thiểu 01 áp tô mát; nên tách điện sinh hoạt với điện kinh doanh;
+  - 4.11: nhà ở kết hợp kinh doanh: phần ở của chủ phải ngăn cháy với phần kinh doanh, **có ít nhất hai đường thoát nạn** (một đường có thể qua lối thoát nạn khẩn cấp hoặc vào khu vực lánh nạn tạm thời); không đặt gian kinh doanh trong phần ở;
+  - Phụ lục B, giải pháp (6): nhà cao PCCC đến 28 m có lối thoát nạn khẩn cấp hoặc khu vực lánh nạn tạm thời. Tại lối thoát khẩn cấp có phương tiện hỗ trợ (thang ngoài nhà, thang dây, ống tụt…). **Mỗi tầng ít nhất một lối thoát khẩn cấp chung** mà mọi phòng tới được; phòng nào không tới được thì có lối riêng;
+  - khu nguy hiểm cháy cao (gara để xe, kho) sát hành lang hay không gian chung phải ngăn bằng bộ phận ngăn cháy và cửa chịu lửa, hoặc màn ngăn cháy EI 45;
+  - 4.8 (2): khu vực lánh nạn tạm thời ≥ 0,3 m²/người, sát mép nhà, có ô thông khí ra ngoài, vách EI 45, cửa EI 30; có thể dùng ban công, lô gia.
+- Chưa tìm được văn bản gốc ghi kích thước ô cửa trên lồng sắt, chuồng cọp. Chỉ ghi "ô cửa mở được từ bên trong", **không tự đặt số đo**.
+
+### Nhờ cơ sở gửi gì
+
+1. Clip theo hướng dẫn quay (mặt tiền → vào trong → lên từng tầng → sân thượng; dừng 2–3 giây ở tủ điện, bình, cầu thang, bếp, chỗ sạc xe, lối ra sau), cộng **1 ảnh mặt tiền rõ nét** cho trang bìa.
+2. Giấy tờ: **giấy chứng nhận** (đủ trang có thông tin nhà và sơ đồ thửa đất), **giấy phép xây dựng kèm bản vẽ** nếu có, **bản vẽ hiện trạng / hoàn công** nếu có.
+3. Riêng nhà trọ: số phòng từng tầng, số người thuê tối đa, số xe để trong nhà, chỗ sạc xe điện, giờ đóng cửa, ai giữ chìa khóa cửa cuốn ban đêm, có lối ra thứ hai không (cửa sau, hẻm, sân thượng sang nhà bên, thang dây).
+
+### Tách ảnh từ clip
+
+```
+python3 -I cong-cu/tach-anh-video.py <clip> <thư-mục-nháp> [số-giây-mỗi-ảnh=1.5]
+```
+
+- Mỗi khoảng giữ khung nét nhất, tự xoay đúng chiều quay. Xem các tờ `tong_XX.jpg` trước để nắm thứ tự đi trong nhà, rồi mới mở `khung_…` cần soi kỹ.
+- Clip không có tiếng với Claude: điều gì cơ sở chỉ nói trong clip thì phải hỏi lại bằng chữ.
+
+### Đọc giấy chứng nhận nhà đất
+
+**Mẫu mới** (từ 01/8/2024, Thông tư 10/2024/TT-BTNMT, văn bản hợp nhất 32/VBHN-BNNMT năm 2025): 1 tờ A4, 2 trang.
+
+- Trang 1, mục **3. Thông tin tài sản gắn liền với đất**. Với nhà ở riêng lẻ có:
+  - diện tích xây dựng (mặt bằng chiếm đất, theo mép ngoài tường bao);
+  - diện tích sử dụng (nhà nhiều tầng là **tổng sàn các tầng**);
+  - số tầng (tổng số tầng);
+  - kết cấu (tường, khung, sàn);
+  - cấp công trình.
+- Trang 2, mục **4. Sơ đồ thửa đất, tài sản gắn liền với đất**:
+  - số thửa, diện tích, hình thể, **chiều dài từng cạnh**;
+  - số thửa hoặc tên công trình giáp ranh;
+  - **chỉ dẫn hướng Bắc – Nam**;
+  - chỉ giới quy hoạch (nét chấm gạch);
+  - nhà vẽ bằng nét đứt (trùng ranh thửa thì theo ranh thửa);
+  - nhà mà các tầng khác nhau: tầng 1 vẽ nét chấm, tầng khác vẽ nét đứt, có ghi số tầng. Thấy được ban công đua ra, tum nhỏ hơn;
+  - từ 03 tài sản trở lên trên một thửa thì sơ đồ nằm trong mã QR, không in trên giấy.
+- Mục **6. Những thay đổi sau khi cấp**: xem có xây thêm, tách thửa không.
+
+**Mẫu cũ** (sổ hồng trước 8/2024, 4 trang):
+
+- Trang 2, mục II: thửa đất; nhà ở có diện tích xây dựng, diện tích sàn, kết cấu, số tầng, năm hoàn thành.
+- Trang 3, mục III: sơ đồ thửa đất, nhà ở.
+- Trang 4, mục IV: những thay đổi.
+
+**Lấy ra cho hồ sơ:**
+
+| Trên giấy tờ | Đưa vào |
+|---|---|
+| Cạnh giáp đường / cạnh vuông góc của **nhà** (nét đứt), không phải của thửa | `rong` / `dai`. Thửa nở hậu, tóp hậu: lấy chiều sâu trung bình và ghi lại cho người dùng |
+| Diện tích xây dựng | `dtXD` |
+| Diện tích sử dụng (tổng sàn) | `dtSan`. Dùng để xét mục 14 Phụ lục I |
+| Số tầng; tầng lửng; sân thượng, tum | `soTang`; `coLung`; `tenTang` nếu cần |
+| Kết cấu | `ketCau` (ví dụ tường gạch, sàn bê tông cốt thép) |
+| Mũi tên Bắc trên sơ đồ thửa | `huong`. Hướng mặt tiền lấy từ đây, **không phải đoán** |
+| Thửa giáp ranh, đường, hẻm | `giap`. Hẻm phía sau có thể là lối thoát thứ hai |
+| Năm hoàn thành xây dựng | Có trước 01/7/2025 thì xem các giải pháp ở QĐ 1074 |
+| Sàn tầng trên rộng hơn tầng 1 | Có ban công đua ra: lấy bề sâu ban công |
+
+Có **giấy phép xây dựng kèm bản vẽ** thì lấy vị trí cầu thang, phòng, WC, ban công và kích thước từ mặt bằng từng tầng; chiều cao tầng, tum lấy từ mặt cắt. Kích thước theo bản vẽ đáng tin hơn ước lượng từ ảnh.
+
+**Giấy tờ khác thực tế** (nhà trọ hay cơi nới, ngăn thêm phòng, làm gác lửng trong phòng): vẽ theo **thực tế trong ảnh, clip**. Ghi lại chỗ khác để báo người dùng.
+
+**Bảo mật:** giấy tờ có họ tên, số căn cước, số thửa. Chỉ để trong thư mục nháp, không đưa vào kho mã. **Không ghi số căn cước vào hồ sơ.**
+
+### Soi ảnh, clip nhà trọ
+
+- **Mặt tiền:**
+  - đếm tầng theo hàng cửa sổ, ban công; xem có lửng, tum không;
+  - ban công có lồng sắt không, lồng có ô cửa mở được không;
+  - cửa cuốn hay cửa xếp; công tơ điện ở đâu.
+- **Tầng trệt:**
+  - bao nhiêu xe, có xe điện không, ổ sạc ở đâu;
+  - cầu thang bắt đầu ở đâu;
+  - **khu để xe có ngăn với cầu thang không** (cửa, vách). Không ngăn thì khói xe cháy đi thẳng lên các tầng.
+- **Cầu thang:**
+  - vị trí theo chiều sâu, bên trái hay bên phải;
+  - loại: bê tông, sắt, xoắn ốc; bề rộng;
+  - có lên sân thượng không, cửa sân thượng có khóa không.
+- **Hành lang:**
+  - một bên (bên nào, khi đứng ngoài đường nhìn vào) hay ở giữa; bề rộng;
+  - đồ chắn lối: xe, giày dép, kệ.
+- **Phòng:**
+  - số phòng mỗi tầng; số ghi trên cửa (đặt tên phòng theo số thật);
+  - WC trong phòng, **gác lửng trong phòng** (gỗ hay sắt);
+  - bếp gas mini hay bếp điện trong phòng; cửa sổ có song sắt không.
+- **Điện:**
+  - công tơ tổng, công tơ con từng phòng ở đâu;
+  - dây chằng chịt không; áp tô mát từng phòng.
+- **Phương tiện PCCC:**
+  - bình chữa cháy (bao nhiêu, tầng nào), đầu báo khói, đèn sự cố, EXIT;
+  - thang dây, búa, mặt nạ; nội quy.
+- **Ước kích thước khi không có số đo:**
+  - cửa đi 0,8–0,9 m; bậc thang sâu 0,25–0,3 m, cao 0,15–0,18 m; xe máy dài khoảng 1,9 m;
+  - gạch lát 60 hoặc 80 cm (hỏi lại cho chắc).
+
+### Khai mặt bằng nhà trọ: `soDo.phongTro`
+
+Không phải khai từng ký hiệu. Khai hành lang, cầu thang và danh sách phòng; công cụ tự vẽ:
+
+- phòng (có tên), cửa phòng mở ra hành lang, WC trong phòng;
+- ban công có cửa ra; cầu thang và chữ "CẦU THANG"; chỗ để xe máy (chừa lối đi dọc hành lang);
+- mũi tên thoát nạn dọc hành lang: tầng trệt chạy ra cửa trước, tầng lầu chạy về cầu thang, hoặc ra ban công nếu là lối thoát khẩn cấp;
+- bình, đèn sự cố.
+
+Công cụ cũng tự xử lý mặt bằng mặc định:
+
+- bỏ mặt bằng kiểu nhà phố mà phần mềm tự xếp ở các tầng có khai;
+- đưa mũi tên và dụng cụ của tình huống tai nạn vào hành lang.
+
+`soDo.them` vẫn dùng được để thêm cửa cuốn, công tơ, nội quy, EXIT, chữ ghi chú; `soDo.doi` để đặt vị trí đám cháy, người.
+
+```json
+"phongTro": {
+  "hanhLang": {"trai": 0, "rong": 1.2},
+  "thang": {"sau": 8.0, "dai": 2.5, "trai": 2.4, "rong": 2.6},
+  "tang": [
+    {"f": 1, "xe": [0.3, 7.6], "phong": [["P.01", 10.5, 14.2], ["P.02", 14.2, 18]], "binh": [[7.6, 0.25], [1.0, 4.75]]},
+    {"f": [2, 3, 4], "banCong": 1.2, "thoatBanCong": true, "wc": true, "binh": 1, "den": 1,
+     "phong": [["P.{lau}01", 1.2, 4.8], ["P.{lau}02", 4.8, 8], ["P.{lau}03", 10.5, 14.2], ["P.{lau}04", 14.2, 18]]}
+  ]
+}
+```
+
+| Khóa | Ý nghĩa |
+|---|---|
+| `hanhLang` | dải hành lang theo chiều ngang: `trai` (mép trái, m), `rong` (m); `tu`, `den` theo chiều sâu nếu không chạy suốt nhà |
+| `thang` | ô cầu thang (m): `sau`, `dai` theo chiều sâu; `trai`, `rong` theo chiều ngang; `nhan` để đổi chữ. Dùng chung cho mọi tầng; `"thang": false` ở một tầng để bỏ |
+| `tang[].f` | một tầng hoặc danh sách tầng giống nhau |
+| `phong` | `[tên, từ (m), đến (m), bên]`: tên có thể dùng `{lau}` (số lầu) hoặc `{f}` (số tầng); bên `"trai"`/`"phai"` của hành lang, bỏ trống = phía rộng hơn. Dạng đối tượng `{"l","tu","den","ben","wc","cua"}`: `"cua": false` để bỏ cửa, hoặc số m tính từ đầu phòng |
+| `wc` | WC trong phòng (góc trong cùng) |
+| `banCong` | bề sâu ban công phía trước (m); `tenBanCong`; `"cuaBanCong": false` để bỏ cửa |
+| `thoatBanCong` | mũi tên phía trước chỉ ra ban công (lối thoát khẩn cấp). **Chỉ khai khi thật có lối ra**: ô cửa trên lồng sắt mở được, thang dây, sang được nhà bên |
+| `xe` | `[từ, đến]` (m) khu để xe máy; `soXe` để giới hạn số xe vẽ; `tenXe` để đổi chữ |
+| `binh`, `den` | số lượng (tự đặt cạnh cầu thang, gần cửa) hoặc danh sách `[[sau, trai], …]`. Số bình trên sơ đồ phải khớp bảng `pt` |
+| `thoatNan` | `false` để không vẽ mũi tên thoát nạn ở tầng đó |
+
+Hành lang ở giữa nhà, phòng hai bên: khai `hanhLang` ở giữa và ghi bên cho từng phòng. Kiểu nhà khác lạ thì vẫn dùng `them` như thường.
+
+### Tình huống cho nhà trọ
+
+Phần mềm tự gợi ý 3 tình huống sau khi loại hình là "Nhà trọ, nhà nghỉ". Tình huống được gợi ý khi nhập phiếu cơ sở, hoặc khi bấm "Gợi ý" lúc tình huống còn để mẫu chung. Sửa lại cho đúng nhà thật.
+
+1. **Phức tạp nhất:** khoảng 01–03 giờ sáng, xe điện đang sạc ở khu để xe tầng trệt bị cháy, cửa cuốn đang khóa, khói theo cầu thang lên các tầng. Người ở tầng trên thoát lên sân thượng hoặc ra ban công (nếu có lối khẩn cấp). Cần cứu người mắc kẹt.
+2. Cháy trong một phòng ở tầng trên cùng: chập ổ cắm, sạc điện thoại, đun nấu trong phòng.
+3. Cháy công tơ, tủ điện ở lối vào. Lửa chặn đường ra.
+
+Tình huống tai nạn, sự cố nên chọn:
+
+- người mắc kẹt ở ban công có lồng sắt;
+- sập gác lửng trong phòng;
+- điện giật.
+
+Ghi kiến nghị đúng điều thấy được:
+
+- ngăn khu để xe với cầu thang;
+- sạc xe ngoài giờ ngủ, xa lối ra;
+- mở ô cửa trên lồng sắt;
+- thang dây ở sân thượng hoặc ban công;
+- đầu báo khói ở hành lang và từng phòng;
+- mỗi phòng một áp tô mát.
 
 ## Phiếu cho cơ sở tự điền (`phieu-thong-tin.html`)
 
