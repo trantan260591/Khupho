@@ -257,6 +257,11 @@ const TH_MAU=[
  {viTri:'khu vực kinh doanh buôn bán',thoiDiem:'20 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Do bắt lửa từ tàn thuốc lá, đèn dầu, nến... và lửa từ các nguồn khác',chatChay:'Vật dụng sinh hoạt, hàng hóa, xe máy, xe đạp, xe điện',dienTich:'30',soNguoi:'02',tang:1},
  {viTri:'khu vực chứa hàng hóa phía sau',thoiDiem:'14 giờ 00 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện tại ổ cắm, dây dẫn điện',chatChay:'Hàng hóa, bao bì, thùng carton',dienTich:'20',soNguoi:'02',tang:1},
  {viTri:'khu vực phòng ngủ, sinh hoạt',thoiDiem:'10 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện (quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng...)',chatChay:'quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng, chăn màn, quần áo',dienTich:'30',soNguoi:'02',tang:2}];
+/* nhà trọ, nhà nghỉ: tình huống theo kiểu cháy hay gặp (xe sạc điện ở tầng trệt chặn lối ra; phòng trọ tầng trên; công tơ, tủ điện chung) */
+const TH_TRO=[
+ {viTri:'khu vực để xe máy ở tầng trệt',thoiDiem:'01 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện khi sạc pin xe máy điện, xe đạp điện qua đêm',chatChay:'Xe máy, xe điện (xăng, pin lithium, nhựa, cao su), vật dụng để ở khu để xe',dienTich:'30',soNguoi:'02',tang:1},
+ {viTri:'phòng trọ ở tầng trên',thoiDiem:'21 giờ 00 ngày X tháng Y năm N',nguyenNhan:'Cháy do chập điện tại ổ cắm, dây dẫn, thiết bị điện (sạc điện thoại, quạt, ấm siêu tốc) hoặc sơ suất khi đun nấu trong phòng',chatChay:'Giường, nệm, chăn màn, quần áo, tủ gỗ, đồ dùng sinh hoạt',dienTich:'15',soNguoi:'02',tang:2},
+ {viTri:'khu vực công tơ điện, tủ điện gần lối ra vào',thoiDiem:'14 giờ 00 ngày X tháng Y năm N',nguyenNhan:'Cháy do quá tải, chập điện tại công tơ, dây dẫn điện chung',chatChay:'Dây điện, vỏ nhựa công tơ, vật dụng để gần tủ điện',dienTich:'10',soNguoi:'02',tang:1}];
 const LEFT={Nam:'Tay',Bac:'Dong',Dong:'Nam',Tay:'Bac'},OPP={Nam:'Bac',Bac:'Nam',Dong:'Tay',Tay:'Dong'},TEN_H={Nam:'Nam',Bac:'Bắc',Dong:'Đông',Tay:'Tây'};
 function toCS(x){
   const loai=LOAI[x.loaiHinh]?x.loaiHinh:'Khác',L=LOAI[loai],T=tangs(x),H=x.huong||'Nam',cs={};
@@ -285,7 +290,7 @@ function toCS(x){
   cs.cn={kd:!!x.cnKd,o:!!x.cnO,kho:!!x.cnKho,xe:!!x.cnXe,vp:!!x.cnVp,dv:!!x.cnDv};cs.nhaO=!!x.cnO;
   set('khoMoTa',(x.khoMoTa||'').trim());set('soNguoiLV',has(x.soNguoiLV)?String(Math.round(num(x.soNguoiLV))):'');
   cs.soXeMay=x.cnXe?(has(x.soXeMay)?String(Math.round(num(x.soXeMay))):'2'):'0';
-  let hh=/nha hang|quan|ca phe|spa|nha tro|cat toc/.test(norm(loai))?'anuong':L.xang?'gas':L.kho?'kho':'de';if(x.banGas==='co')hh='gas';cs.hangHoa=hh;
+  let hh=/nha tro|nha nghi|luu tru|khach san/.test(norm(loai))?'luutru':/nha hang|quan|ca phe|spa|cat toc/.test(norm(loai))?'anuong':L.xang?'gas':L.kho?'kho':'de';if(x.banGas==='co')hh='gas';cs.hangHoa=hh;
   set('chatChay',(x.chatChay||'').trim()||L.chat);
   const gas=x.bep==='gas'||x.bep==='ca2',lua=['hút thuốc vứt tàn'];if(x.banTho)lua.unshift('thắp nhang thờ cúng');if(gas)lua.unshift('bếp gas đun nấu');else if(x.bep==='dien')lua.unshift('đun nấu');
   cs.nguonNhiet=`ngọn lửa trần (${lua.join(', ')}…), sự cố hệ thống điện, thiết bị điện${x.xeDien?', sạc xe điện, pin lithium':''}, vi phạm quy định về PCCC khi sử dụng điện`;
@@ -316,8 +321,10 @@ function toCS(x){
   (x.pt2||[]).forEach(r=>{if(has(r.ten)&&num(r.sl)>0)pt.push({ten:r.ten.trim(),dvt:'Cái',sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
   if(pt.length)cs.pt=pt;
   /* tình huống giả định: không vượt số tầng */
-  cs.th=TH_MAU.map(t=>({...t,tang:Math.min(t.tang,T.length)}));cs.th[2].tang=T.length;/* tình huống 3 ở tầng trên cùng */
-  if(!x.cnO)cs.th[2].viTri=T.length>1?'khu vực tầng trên':'khu vực phía sau nhà';
+  if(hh==='luutru'){cs.th=TH_TRO.map(t=>({...t,tang:Math.min(t.tang,T.length)}));cs.th[1].tang=T.length;/* phòng trọ ở tầng trên cùng */
+    if(T.length<2)cs.th[1].viTri='phòng trọ phía sau'}
+  else{cs.th=TH_MAU.map(t=>({...t,tang:Math.min(t.tang,T.length)}));cs.th[2].tang=T.length;/* tình huống 3 ở tầng trên cùng */
+  if(!x.cnO)cs.th[2].viTri=T.length>1?'khu vực tầng trên':'khu vực phía sau nhà'}
   cs.phieuCS={ngayKhai:x.ngayKhai||today(),nguoiKhai:TEN(x.nguoiKhai||x.chuCoSo),xacNhan:!!x.camKet,ghiChu:ghiChu(x,pt.length)};
   return cs;
 }
@@ -372,7 +379,7 @@ async function giaiMa(txt){
   try{return JSON.parse(new TextDecoder().decode(u))}catch(e){throw loi('hong')}
 }
 const V=2;
-return {V,LOAI,PTL,KC,TH_MAU,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn,toCS,ghiChu,b62,ub62,rutGon,moRong,maHoa,giaiMa};
+return {V,LOAI,PTL,KC,TH_MAU,TH_TRO,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn,toCS,ghiChu,b62,ub62,rutGon,moRong,maHoa,giaiMa};
 })();
 /* PHIEU-CHUNG>> */
 const {LOAI,PTL,KC,TH_MAU,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn}=PHIEU;
