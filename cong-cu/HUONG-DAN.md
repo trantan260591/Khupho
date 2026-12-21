@@ -355,6 +355,80 @@ Ghi kiến nghị đúng điều thấy được:
 - đầu báo khói ở hành lang và từng phòng;
 - mỗi phòng một áp tô mát.
 
+## Tình huống, lưu ý theo ngành nghề (`NGANH` trong khối `PHIEU`)
+
+Mỗi loại hình trong `LOAI` có một bộ riêng trong `PHIEU.NGANH`:
+
+- `th`: 3 tình huống cháy;
+- `ky`, `khoi`, `no`, `kho`: 4 dòng lưu ý ở mục III.2;
+- `nhiet`: nguồn nhiệt riêng của ngành;
+- `dd`: đặc điểm riêng của ngành, in ở mục III.1 a).
+
+**Quy định phải theo.** NĐ 105/2025 Điều 15 khoản 1 điểm d và chú thích (3) của mẫu PC06 yêu cầu giả định cháy **cả trong và ngoài giờ làm việc**. Vì vậy mỗi bộ có ít nhất một tình huống ngoài giờ (ban đêm). Thời điểm ghi kèm nhãn "(trong giờ làm việc)" hoặc "(ngoài giờ làm việc)".
+
+**`thNganh(loai, soTang, coNguoiO, soNguoiDem)` xếp tình huống theo nhà thật:**
+
+- Tình huống ghi tầng 9 nghĩa là tầng trên cùng.
+- Nhà 1 tầng thì dùng vị trí `viTri1`.
+- Không có người ở lại thì tình huống ngoài giờ ghi `soNguoi` = 0 và chuyển xuống thành tình huống 2. Tình huống ở tầng trên dùng `ko` (kho hoặc khu phục vụ khách) thay cho phòng ngủ.
+
+**`apNganh(cs)` áp bộ của ngành.** Chỉ thay những mục còn để mẫu (`thLaMau`, `laMauLY`, `laMauNhiet`). Mục cán bộ hoặc phiếu đã tự ghi thì giữ. Hàm này được gọi khi:
+
+- tạo cơ sở mới;
+- đổi loại hình hoặc ô "có người ở";
+- bấm "Gợi ý theo loại hình";
+- dán nhanh có dòng "Loại hình";
+- `tao-file-nhap.js` tạo tệp nhập.
+
+**`cnNganh(cs)` bật công năng theo loại hình:** kho (Kho hàng), văn phòng (Văn phòng), phục vụ khách tại chỗ (ăn uống, cà phê, làm đẹp). Đổi sang loại hình khác thì chỉ tắt ý do phần mềm tự bật (ghi ở `cnTu`). Ý người dùng tự tích thì giữ.
+
+**Câu "số người" của tình huống** (`nguoiTH`) đổi theo giờ cháy. Hàm `laDem` coi là ban đêm khi thời điểm có chữ "ngoài giờ" hoặc "ban đêm", hoặc giờ cháy từ 22 giờ đến trước 6 giờ.
+
+- Ban đêm, có người: "… người đang ngủ, nghỉ trong nhà" và khói lan lên tầng trên.
+- Ban đêm, `soNguoi` = 0: "cơ sở đã đóng cửa, không có người bên trong…".
+
+`lintCS` cảnh báo khi phương án không có tình huống nào ban đêm.
+
+**Khi tự viết `th` trong phiếu:**
+
+- có ít nhất một tình huống ngoài giờ;
+- ghi nhãn giờ làm việc;
+- nhà không có người ngủ lại thì tình huống ban đêm ghi `"soNguoi": "0"`;
+- nguyên nhân đúng ngành, ví dụ: sạc pin qua đêm (điện thoại), dầu mỡ, rò gas (quán ăn), đèn rọi sát hàng vải (quần áo), xăng và tia lửa hàn (sửa xe).
+
+**Sơ đồ.** Vùng cháy được đặt theo chữ trong vị trí cháy:
+
+| Chữ trong vị trí cháy | Đặt vùng cháy |
+|---|---|
+| tủ điện, công tơ | cạnh tủ điện |
+| bếp | cạnh bếp |
+| để xe | cạnh xe |
+| quầy | cạnh quầy |
+| phía sau, kho | phía sau nhà |
+| trưng bày, bán hàng, phục vụ khách | phía trước nhà |
+
+Vùng cháy và người chữa cháy né các ký hiệu khác cùng tầng. Phiếu tự đặt đồ đạc (`them`) mà người chữa cháy của tình huống (không dời tay) bị đè, thì `tao-file-nhap.js` tự dời người chữa cháy quanh vùng cháy và báo trong `warn`.
+
+## Nhóm hàng hóa và diện quản lý (`hangHoa`, `danhGia`)
+
+Phần mềm chọn sẵn nhóm theo loại hình (`hhTheoLoai`, và `hh` trong `toCS`). Cán bộ đổi được ở mục "0. Đánh giá diện quản lý". Ngưỡng đã đối chiếu bản gốc NĐ 105/2025:
+
+| Nhóm (`hangHoa`) | Loại hình | Phụ lục I | Phụ lục II |
+|---|---|---|---|
+| `de` hàng hóa dễ cháy | tạp hóa, trái cây, quần áo, điện thoại, vật liệu xây dựng, sơn | mục 12, từ 30 m² | mục 15, nhóm 2 từ 200 m² |
+| `kho` hàng khó cháy trong bao bì dễ cháy | tự chọn | mục 12, từ 300 m² | mục 16, từ 1.000 m² |
+| `anuong` ăn uống, dịch vụ khác | nhà hàng, quán ăn, cà phê, spa, cắt tóc | mục 11, từ 100 m² | mục 14, từ 300 m² |
+| `suaxe` sửa chữa, bảo dưỡng xe | sửa xe máy | mục 29, từ 100 m² | mục 42, từ 500 m² |
+| `luutru` lưu trú | nhà trọ, nhà nghỉ | mục 14, từ 2 tầng hoặc sàn từ 50 m² | mục 19, từ 3 tầng hoặc sàn từ 500 m² |
+| `vp` văn phòng, trụ sở doanh nghiệp | văn phòng công ty | mục 16, từ 2 tầng hoặc sàn từ 100 m² | mục 21, từ 3 tầng hoặc sàn từ 500 m² |
+| `khoC` kho hàng dễ cháy (hạng C) | kho hàng | mục 22, không kể diện tích | mục 30, sàn từ 200 m² |
+| `gas` khí đốt, xăng dầu | phiếu có bán gas | mục 13, không kể diện tích | mục 17 (trên 500 kg), mục 18 (xăng dầu) |
+
+Thêm hai trường hợp:
+
+- Nhà ở kết hợp kinh doanh: mục 32 Phụ lục I từ 50 m²; mục 46 Phụ lục II từ 200 m².
+- "Quần áo" bỏ dấu là "quan ao". Quy tắc nhận "quán" phải loại trừ chữ này (`quan (?!ao|ly)`), nếu không cửa hàng quần áo bị xếp nhầm vào nhóm ăn uống.
+
 ## Phiếu cho cơ sở tự điền (`phieu-thong-tin.html`)
 
 Một trang riêng, gọn, cho **chủ cơ sở** tự điền trên điện thoại, không cần cài gì.
@@ -390,7 +464,7 @@ Cách chuyển sang hồ sơ (hàm `toCS(x)` trong khối dùng chung):
 - Tên cơ sở, tên chủ cơ sở viết hoa; tên người trong đội viết hoa chữ đầu.
 - Công năng từng tầng → `congNang`; cầu thang, cửa chính, lối ra sau → `cauThang`; bếp gas, xe, chất dễ cháy → `luuY.no`; lồng sắt, xe không vào được → `luuY.khoTiepCan`.
 - Phương tiện có số lượng → `pt` (tên khớp cách phần mềm đếm bình). Không khai gì thì giữ danh sách tối thiểu mặc định và ghi chú để cán bộ hướng dẫn trang bị.
-- Tình huống giả định lấy mẫu của phần mềm, tình huống 3 đặt ở tầng trên cùng, không vượt số tầng.
+- Tình huống giả định, lưu ý, nguồn nhiệt và công năng lấy theo ngành nghề (`thNganh`, `luuYNganh`, `nhietNganh`; xem mục "Tình huống, lưu ý theo ngành nghề"). Không vượt số tầng.
 - Những ý không có chỗ trong hồ sơ để ở `phieuCS.ghiChu`; phần mềm hiện thành thẻ **"Thông tin cơ sở tự khai"** ở đầu thẻ "1. Thông tin cơ sở".
 
 Danh mục loại hình (`LOAI`) của phần mềm và `LOAI` trong khối dùng chung phải khớp: sửa bên này thì sửa cả bên kia (`kiem-tra-dong-bo.js` báo nếu lệch).

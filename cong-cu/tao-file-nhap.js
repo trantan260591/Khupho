@@ -76,6 +76,7 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
     if(gocXml){const r=docWord(gocXml);if(!r.daDoc)throw new Error('Phiếu Word chưa điền mục nào');goc=PHIEU.toCS(r.x)}
     const c=goc?upgrade(goc):blankCS();ALL.push(c);cur=c;
     if(phieu.thongTin){const n=parsePaste(phieu.thongTin);if(!n)warn.push('Phần "thongTin" không nhận ra mục nào.')}
+    if(!goc)cnNganh(c);/* công năng theo loại hình (phiếu của cơ sở thì đã tự có) */
     /* ghi đè các mục: đối tượng (giap, cd, nv…) thì gộp từng khóa, mảng và giá trị thường thì thay hẳn */
     for(const[k,v]of Object.entries(phieu.cs||{})){
       if(!(k in c))warn.push('Mục lạ trong "cs" (vẫn ghi vào): '+k);
@@ -85,6 +86,7 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
     if(danhGia(c).pl2&&!laCo(c.nguyHiem)&&!('nguyHiem' in (phieu.cs||{})))c.nguyHiem='Có';/* thuộc Phụ lục II NĐ 105: PC07 quản lý */
     if(!has(c.nganhNghe))c.nganhNghe=(LOAI[c.loaiHinh]||{}).nn||'';
     if(!has(c.chatChay))c.chatChay=(LOAI[c.loaiHinh]||{}).chat||'';
+    apNganh(c);/* tình huống, lưu ý, nguồn nhiệt theo ngành nghề – chỉ thay mục còn để mẫu (phiếu tự ghi "th" thì giữ) */
     /* ảnh */
     const toUrl=async im=>{if(!im)return null;const bin=atob(im.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return compress(new Blob([u],{type:im.type}))};
     if(anh.matTien||!goc)c.anh.matTien=await toUrl(anh.matTien);if(anh.banDo||!goc)c.anh.banDo=await toUrl(anh.banDo);
@@ -98,11 +100,12 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
     const RND=x=>+(+x).toFixed(4);
     const toXY=o=>{if(o.sau!=null){o.x=RND(num(o.sau)/D);delete o.sau}if(o.trai!=null){o.y=RND(num(o.trai)/R);delete o.trai}};
     /* dời / sửa ký hiệu do phần mềm tự xếp: {"tim":{điều kiện}, "thu":thứ tự (0 = cái đầu, bỏ trống = tất cả), rồi các mục cần đặt lại} */
+    const daDoi=new Set();/* ký hiệu phiếu đã dời tay: giữ nguyên chỗ */
     (sd.doi||[]).forEach((q,i)=>{
       const {tim,thu,...set}=q;toXY(set);const hit=c.obj.filter(o=>match(o,tim||{}));
       const pick=thu==null?hit:hit.slice(thu,thu+1);
       if(!pick.length)warn.push(`soDo.doi[${i}]: không tìm thấy ký hiệu khớp ${JSON.stringify(tim)}${thu!=null?' thứ '+thu:''}`);
-      pick.forEach(o=>Object.assign(o,set));
+      pick.forEach(o=>{Object.assign(o,set);daDoi.add(o)});
     });
     /* nhà trọ, nhà nhiều phòng: tự xếp phòng, cửa, WC, ban công, cầu thang, chỗ để xe, lối thoát nạn, bình chữa cháy (xem HUONG-DAN.md, mục "Nhà trọ") */
     const gen=[];
@@ -163,6 +166,19 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
       if(o.x<-.1||o.x>1.1||o.y<-.1||o.y>1.1)warn.push(`${tag}: nằm ngoài nhà (x=${o.x}, y=${o.y})`);
       c.obj.push(o);
     });
+    /* người chữa cháy của tình huống (phiếu không dời tay) bị đồ đạc đặt tay hoặc vùng cháy đè lên: tự dời quanh vùng cháy cho khỏi chồng */
+    {const g=geo(c),SOLID=new Set(['ke','thang','be']);
+     const box=o=>{const[x,y]=posOf(g,o);if(RECT[o.t]){const w=(num(o.w)||1)*g.sc,h=(num(o.h)||1)*g.scY;return[x-w/2,y-h/2,x+w/2,y+h/2]}if(o.t==='vc'){const r=vcR(g,o)*symK(g,o);return[x-r,y-r,x+r,y+r]}return symAABB(g,o)};
+     const ar=b=>Math.max(0,b[2]-b[0])*Math.max(0,b[3]-b[1]),cat=(a,b)=>ar([Math.max(a[0],b[0]),Math.max(a[1],b[1]),Math.min(a[2],b[2]),Math.min(a[3],b[3])]);
+     const de=n=>{const B=box(n);return c.obj.filter(o=>o!==n&&o.f===n.f&&(o.L==='b'||o.L==='p'||o.L===n.L)&&SYM[o.t]&&o.t!=='chu'&&o.t!=='tn'&&!(RECT[o.t]&&!SOLID.has(o.t))).reduce((m,o)=>{const b=box(o);return Math.max(m,cat(B,b)/(Math.min(ar(B),ar(b))||1))},0)};
+     c.obj.filter(o=>o.t==='nguoi'&&/^h\d$/.test(o.L||'')&&!daDoi.has(o)).forEach(n=>{
+       if(de(n)<=.1)return;const v=c.obj.find(o=>o.t==='vc'&&o.L===n.L&&o.f===n.f);if(!v)return;
+       const C=[[-.13,.33],[-.13,-.33],[.13,.33],[.13,-.33],[-.2,.15],[.2,-.15],[-.25,0],[.25,0],[0,.42],[0,-.42],[-.3,.3],[.3,-.3],[-.3,-.3],[.3,.3]]
+         .map(([dx,dy])=>[Math.max(.05,Math.min(.95,num(v.x)+dx)),Math.max(.08,Math.min(.86,num(v.y)+dy))]);
+       const x0=n.x,y0=n.y;let best=null;
+       for(const[x,y]of C){n.x=+x.toFixed(4);n.y=+y.toFixed(4);const d=de(n);if(!best||d<best[2])best=[n.x,n.y,d];if(d<=.05)break}
+       if(best[2]<de({...n,x:x0,y:y0})){n.x=best[0];n.y=best[1];warn.push(`Đã tự dời người chữa cháy của tình huống ${+n.L.slice(1)+1} cho khỏi chồng lên ký hiệu khác.`)}else{n.x=x0;n.y=y0}
+     })}
     c.updated=Date.now();
     const out={app:'hoso_pccc',v:2,data:[c]};
     const name=`saoluu_PCCC_${(c.ten||'co_so').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'_')}_${new Date().toISOString().slice(0,10)}.json`;
