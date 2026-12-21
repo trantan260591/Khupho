@@ -362,12 +362,22 @@ Mỗi loại hình trong `LOAI` có một bộ riêng trong `PHIEU.NGANH`:
 - `th`: 3 tình huống cháy;
 - `ky`, `khoi`, `no`, `kho`: 4 dòng lưu ý ở mục III.2;
 - `nhiet`: nguồn nhiệt riêng của ngành;
-- `dd`: đặc điểm riêng của ngành, in ở mục III.1 a).
+- `dd`: đặc điểm riêng của ngành, in ở mục III.1 a);
+- `s1`, `vt1`, `nn1`: tình huống sập đổ (mục IV.2.1): vật bị sập đổ, vị trí ở tầng trệt, nguyên nhân;
+- `cn2` `{e, vt, nn, k}`: tai nạn do phương tiện, thiết bị (mục IV.2.2). `k` là cách cứu: `may` (kẹt trong máy), `de` (vật đè), `dien` (điện giật). Ngành không có máy móc riêng thì dùng cửa cuốn (`CN_CUON`) khi cửa chính là cửa cuốn, không thì dùng `dg` (điện giật);
+- `dv`: mô tả khu vực phục vụ khách (mục III.1 e);
+- `nq`: một điều nội quy PCCC riêng của ngành (chèn làm Điều 6, các điều sau lùi số);
+- `dien`: một điều nội quy sử dụng điện riêng (Điều 7).
+
+Các bộ này nằm ở `NGANH_THEM` ngay sau `NGANH`. Ô mục 11 (`cnch.sapDo`, `cnch.viTri`, `cnch.nguyenNhan`, `cnch.gio2`, `cnch.suCo2`, `cnch.viTri2`, `cnch.nguyenNhan2`, `cnch.soNguoi2`) để trống thì in theo ngành; điền thì in theo ô.
 
 **Quy định phải theo.** NĐ 105/2025 Điều 15 khoản 1 điểm d và chú thích (3) của mẫu PC06 yêu cầu giả định cháy **cả trong và ngoài giờ làm việc**. Vì vậy mỗi bộ có ít nhất một tình huống ngoài giờ (ban đêm). Thời điểm ghi kèm nhãn "(trong giờ làm việc)" hoặc "(ngoài giờ làm việc)".
 
-**`thNganh(loai, soTang, coNguoiO, soNguoiDem)` xếp tình huống theo nhà thật:**
+**`thNganh(loai, soTang, coNguoiO, soNguoiDem, {dt, nLV})` xếp tình huống theo nhà thật:**
 
+- Diện tích đám cháy trong bộ mẫu tính cho mặt bằng khoảng 80 m². `dt` (rộng × dài một sàn) co giãn diện tích đó theo căn bậc hai của tỉ lệ `dt`/80 (từ 0,6 đến 2,5 lần), không quá 80% diện tích sàn, làm tròn 5 m². Ví dụ tạp hóa 4 × 10 m: 20 m²; kho 10 × 30 m: 60 và 95 m².
+- `nLV` (số người làm việc): tình huống "đông khách/đông người" trong giờ không ghi ít người hơn số người làm việc.
+- Đổi rộng, dài, số người làm việc ở mục 1 thì phần mềm tính lại, nếu tình huống vẫn còn đúng như mẫu (`thMau`). Tình huống đã sửa tay thì giữ.
 - Tình huống ghi tầng 9 nghĩa là tầng trên cùng.
 - Nhà 1 tầng thì dùng vị trí `viTri1`.
 - Không có người ở lại thì tình huống ngoài giờ ghi `soNguoi` = 0 và chuyển xuống thành tình huống 2. Tình huống ở tầng trên dùng `ko` (kho hoặc khu phục vụ khách) thay cho phòng ngủ.
@@ -406,6 +416,24 @@ Mỗi loại hình trong `LOAI` có một bộ riêng trong `PHIEU.NGANH`:
 | quầy | cạnh quầy |
 | phía sau, kho | phía sau nhà |
 | trưng bày, bán hàng, phục vụ khách | phía trước nhà |
+
+**Nội dung tính theo từng cơ sở** (mục III, IV phương án; không còn đoạn viết chung cho mọi cơ sở):
+
+| Đoạn | Hàm | Đổi theo |
+|---|---|---|
+| Nhà ống, lối thoát | `ongNH`, `loiRa`, `coSau` | rộng ≤ 6 m và dài ≥ 2 lần rộng là nhà ống; `cauThang` có "lối ra phía sau", "cửa sau", "cửa hậu" (không có chữ "không có") là có lối ra phía sau |
+| Ban đêm | `demNH` | có người ngủ lại (`cn.o`, nhà trọ) hay đóng cửa; số người ngủ lại; nhiều tầng; đường hẹp |
+| Đường, xe chữa cháy | `xeTiepCan` | đường dưới 3,5 m: xe không vào được; 3,5–6 m: xe nhỏ, trung bình; từ 6 m: thuận lợi; có `giaoThong` thì in nguyên câu đó |
+| Nhiệt độ, sụp đổ | `nhietNH` | kết cấu mái tôn, khung thép; gác lửng |
+| Cháy lan | `lanNH` | nhóm hàng hóa; diện tích sàn; nhà ống |
+| Diễn biến từng tình huống | `dienBien`, `lanTH` | vị trí cháy (phòng ngủ, bếp, để xe, tủ điện, kho…); diện tích cháy so với sàn; tầng; gas, xăng, dung môi, pin lithium; ban đêm không người |
+| Công năng để ở, để xe, văn phòng, dịch vụ | `oNH` và mục d), đ), e) | nhà trọ hay nhà ở; số người ngủ lại; số xe; xe điện; số người làm việc; diện tích phục vụ khách |
+| Tình huống tai nạn, sự cố | `cnchTH` | ngành nghề; cửa cuốn; có gas |
+| Nội quy, nội quy điện | `nqNganh` | ngành nghề; có bếp gas; có xe điện |
+| Kế hoạch thực tập | | danh sách phương tiện thật của cơ sở; có gas thì thêm "khóa van bình gas" |
+| Số người từng nhiệm vụ | `nvTheo`, `apNv` | lực lượng tại chỗ (`luclg`): dưới 5 người, 5–9 người, từ 10 người. Chỉ đổi khi mục 11 còn để mặc định hoặc còn số phần mềm tự chia (`nvTu`) |
+
+Kiểm tra: dựng nhiều cơ sở khác ngành, khác kích thước trong trang (qua `PHIEU.toCS`), in `buildHS` + `buildPA`, rồi đếm đoạn văn (≥ 50 chữ) giống hệt nhau ở mọi hồ sơ. Đoạn còn giống nhau phải là chữ cố định của biểu mẫu (tiêu đề mục, căn cứ, điều khoản chung, các bước cứu nạn chung).
 
 Vùng cháy và người chữa cháy né các ký hiệu khác cùng tầng. Phiếu tự đặt đồ đạc (`them`) mà người chữa cháy của tình huống (không dời tay) bị đè, thì `tao-file-nhap.js` tự dời người chữa cháy quanh vùng cháy và báo trong `warn`.
 

@@ -356,17 +356,84 @@ const NGANH={
   ky:'Không có',khoi:'Khu vực kinh doanh, chứa hàng hóa ở tầng trệt (gỗ, giấy, vải, nhựa, bao bì); khi cháy sinh nhiều khói, khí độc',
   nhiet:'thiết bị điện hoạt động liên tục',dd:''}
 };
+/* Tình huống cứu nạn, cứu hộ và điều nội quy riêng theo ngành nghề (phần mềm hồ sơ dùng; mục cán bộ đã điền thì giữ).
+   s1, vt1, nn1: sập đổ (mục IV.2.1 Mẫu PC06) – vật bị sập đổ, vị trí ở tầng trệt, nguyên nhân;
+   cn2 {e, vt, nn, k}: tai nạn do phương tiện, thiết bị (mục IV.2.2) – sự cố, vị trí, nguyên nhân, kiểu cứu nạn: may = kẹt trong máy, de = vật đè, dien = điện giật;
+   ngành không có máy móc riêng: cửa chính là cửa cuốn thì dùng CN_CUON, không thì dùng dg (điện giật);
+   dv: mô tả khu vực phục vụ khách (mục III.1.e); nq: điều nội quy PCCC riêng; dien: điều nội quy sử dụng điện riêng */
+const CN_CUON={e:'cửa cuốn bị rơi tự do',vt:'cửa ra vào chính ở mặt tiền',nn:'cửa cuốn bị hỏng mô tơ, bộ tời, đứt cáp hoặc mất điện khi đang đóng, mở làm cửa rơi tự do, đè kẹt người đi qua phía dưới',k:'de'};
+const NGANH_THEM={
+ 'Cửa hàng tạp hóa':{s1:'kệ hàng hóa xếp cao',vt1:'khu vực chứa hàng hóa phía sau',nn1:'kệ hàng xếp quá tải, hàng hóa xếp cao không chằng buộc, chân kệ bị gỉ sét, gãy khi người lao động leo lên lấy hàng',
+  dg:{vt:'khu vực đặt tủ mát, tủ đông',nn:'tủ mát, tủ đông không được nối đất, dây điện bị hở, chuột cắn; người lao động chạm vào khi tay ướt, sàn ẩm ướt'},
+  nq:'Không xếp hàng hóa sát bóng đèn, ổ cắm, bảng điện, tủ điện; không để hàng hóa, xe máy chắn lối ra vào; không thắp nhang, đốt vàng mã gần hàng hóa dễ cháy; kiểm tra, tắt các thiết bị điện không cần thiết trước khi đóng cửa.',
+  dien:'Tủ mát, tủ đông, máy lạnh phải dùng ổ cắm, dây dẫn riêng có công suất phù hợp, không dùng ổ cắm nối dài; vệ sinh dàn nóng, không để hàng hóa, bao bì che kín máy nén của tủ.'},
+ 'Bán lẻ trái cây, thực phẩm':{s1:'thùng, sọt hàng xếp chồng cao',vt1:'khu vực chứa thùng, sọt hàng phía sau',nn1:'thùng, sọt hàng xếp chồng quá cao, không ổn định bị đổ khi bốc dỡ hàng, đè lên người lao động',
+  dg:{vt:'khu vực đặt tủ mát, tủ đông',nn:'tủ mát, tủ đông, máy nén lạnh không được nối đất, dây điện bị hở; khu vực bày bán thường xuyên ẩm ướt, người lao động chạm vào khi tay ướt'},
+  nq:'Không xếp thùng xốp, sọt nhựa, thùng carton sát tủ điện, máy nén lạnh, bóng đèn; không để hàng hóa chắn lối ra vào; dọn bao bì, thùng carton đã qua sử dụng hằng ngày.',
+  dien:'Tủ mát, tủ đông, máy nén lạnh phải dùng ổ cắm, dây dẫn riêng, được nối đất; dây điện, ổ cắm ở khu vực ẩm ướt phải đặt cao, có nắp che.'},
+ 'Bán lẻ quần áo, giày dép':{s1:'giá, kệ treo hàng gắn trên cao',vt1:'khu vực trưng bày hàng hóa',nn1:'giá treo, kệ hàng gắn trên tường, trên cao treo quá nhiều hàng, bu lông neo bị lỏng, gãy làm giá kệ và hàng hóa rơi xuống',
+  dg:{vt:'khu vực trưng bày, phòng thử đồ',nn:'đèn chiếu sáng, đèn rọi, dây điện đi nổi bị hở, rò điện ra giá treo kim loại'},
+  nq:'Không lắp đèn chiếu sáng, đèn rọi sát hàng vải, rèm; tắt bảng hiệu đèn led, đèn trang trí khi đóng cửa; rút phích bàn ủi, máy là hơi sau khi sử dụng; không treo hàng hóa che lối đi, cầu thang.',
+  dien:'Đèn chiếu sáng, đèn rọi, đèn trang trí phải cách hàng vải, rèm và vật liệu dễ cháy; không dùng đèn sợi đốt, đèn halogen sát hàng hóa.'},
+ 'Nhà hàng, quán ăn':{s1:'mái che, bạt che phía trước cơ sở',vt1:'khu vực phục vụ khách phía trước',nn1:'mưa to, gió lớn làm khung mái che, bạt che, bảng hiệu bị gãy, đổ sập xuống khu vực khách đang ngồi',
+  cn2:{e:'máy xay thịt, máy thái thực phẩm kẹp tay',vt:'khu vực bếp chế biến',nn:'người lao động đưa tay vào cối máy xay, lưỡi máy thái khi máy đang chạy hoặc vệ sinh, tháo lắp khi chưa ngắt điện',k:'may'},
+  dv:'khu vực phục vụ khách ăn uống và khu vực bếp chế biến',
+  nq:'Bình gas đặt ở nơi thông thoáng, xa nguồn nhiệt; khóa van bình gas sau khi sử dụng và khi hết giờ làm việc; không để chảo dầu đang đun mà không có người trông coi; thường xuyên vệ sinh dầu mỡ bám ở máy hút khói, ống thoát khói; không sử dụng bình gas không rõ nguồn gốc, dây dẫn gas bị nứt, hở.',
+  dien:'Tủ đông, tủ mát, máy hút khói, lò nướng điện phải dùng ổ cắm, dây dẫn riêng; dây điện, ổ cắm trong bếp phải đặt xa bếp nấu, nơi có hơi nước, dầu mỡ.'},
+ 'Quán cà phê, giải khát':{s1:'giàn trang trí, mái che, bảng hiệu',vt1:'khu vực phục vụ khách',nn1:'giàn trang trí, mái che, bảng hiệu lắp đặt lâu ngày, khung bị gỉ sét, gặp mưa to gió lớn bị đổ sập xuống khu vực khách ngồi',
+  cn2:{e:'máy xay đá, máy ép trái cây kẹp tay',vt:'khu vực quầy pha chế',nn:'nhân viên dùng tay ấn nguyên liệu vào máy khi máy đang chạy hoặc vệ sinh lưỡi dao khi chưa rút phích điện',k:'may'},
+  dv:'khu vực phục vụ khách và quầy pha chế',
+  nq:'Bố trí gạt tàn, không để khách hút thuốc gần rèm vải, đồ trang trí dễ cháy; tắt máy pha chế, máy xay, bình đun nước, đèn trang trí khi đóng cửa; không treo đèn dây, dây điện trang trí trên vật liệu dễ cháy.',
+  dien:'Máy pha cà phê, bình đun nước nóng, tủ mát dùng ổ cắm riêng có công suất phù hợp; đèn dây trang trí phải là loại dùng ngoài trời, có nguồn tắt riêng, tắt khi đóng cửa.'},
+ 'Cửa hàng điện thoại, điện máy':{s1:'tủ kính, kệ trưng bày',vt1:'khu vực trưng bày hàng hóa',nn1:'tủ kính, kệ trưng bày không neo cố định bị đổ khi di chuyển, lau dọn làm kính vỡ, đè lên người',
+  cn2:{e:'thiết bị đang sửa chữa bị rò điện gây điện giật',vt:'khu vực sửa chữa, kỹ thuật',nn:'sửa chữa thiết bị khi chưa ngắt nguồn điện, dụng cụ sửa chữa bị rò điện, dây dẫn bị hở',k:'dien'},
+  nq:'Không sạc pin, điện thoại, sạc dự phòng, xe điện qua đêm khi không có người trông coi; pin bị phồng, hư hỏng phải để riêng trong hộp kim loại, xa vật liệu dễ cháy; khu vực sửa chữa dùng máy hàn, máy khò nhiệt phải cách ly vật liệu dễ cháy và tắt máy ngay sau khi sử dụng.',
+  dien:'Khu vực sạc pin, sạc thiết bị phải có ổ cắm, dây dẫn riêng, đặt trên bề mặt không cháy; không sạc nhiều thiết bị trên cùng một ổ cắm nối dài.'},
+ 'Sửa chữa xe máy':{s1:'kệ chứa phụ tùng, săm lốp',vt1:'khu vực chứa phụ tùng, săm lốp',nn1:'kệ chứa phụ tùng, lốp xe xếp quá tải, quá cao, không neo vào tường bị đổ khi lấy hàng',
+  cn2:{e:'xe máy đang sửa chữa tuột khỏi bàn nâng, đè kẹt',vt:'khu vực sửa chữa xe',nn:'bàn nâng xe bị xì hơi, hỏng chốt khóa hoặc xe không được cố định chắc chắn khi nâng lên để sửa chữa',k:'de'},
+  nq:'Không hút thuốc, không dùng lửa trần trong khu vực sửa chữa; xăng tháo ra phải chứa trong can kim loại có nắp đậy kín, không để xăng hở; giẻ lau dính dầu bỏ vào thùng kim loại có nắp; không sạc ắc quy, xe điện qua đêm khi không có người trông coi; xe của khách để gọn, không chắn lối ra vào.',
+  dien:'Máy hàn, máy cắt, máy mài, máy bơm hơi phải có ổ cắm, cầu dao riêng, ngắt điện sau khi sử dụng; không đấu nối, sạc ắc quy gần nơi có xăng, dầu.'},
+ 'Vật liệu xây dựng, sơn':{s1:'vật liệu xây dựng, thùng sơn xếp chồng',vt1:'khu vực chứa vật liệu xây dựng, sơn',nn1:'gạch, xi măng, ống nước, thùng sơn xếp chồng quá cao, không ổn định bị đổ khi bốc xếp, đè lên người lao động',
+  cn2:{e:'máy lắc sơn, máy pha màu kẹp tay',vt:'khu vực pha màu sơn',nn:'người lao động mở nắp, cho tay vào máy lắc sơn khi máy chưa dừng hẳn, máy không có nắp che chắn',k:'may'},
+  nq:'Thùng sơn, dung môi, keo dán phải đậy kín nắp, xếp nơi thoáng mát, xa nguồn nhiệt, ổ cắm, công tắc; nghiêm cấm hút thuốc, dùng lửa trần trong khu vực chứa và pha màu sơn; lau sạch sơn, dung môi rơi vãi ngay.',
+  dien:'Đèn, công tắc, ổ cắm trong khu vực chứa sơn, dung môi phải đặt cao, xa thùng chứa; máy pha màu, máy lắc sơn được nối đất, ngắt điện khi không sử dụng.'},
+ 'Spa, cắt tóc, làm đẹp':{s1:'trần thạch cao, đèn trang trí',vt1:'khu vực phục vụ khách',nn1:'trần thạch cao bị thấm nước, đèn trang trí, quạt trần lắp đặt không chắc chắn rơi xuống trúng người đang làm dịch vụ',
+  cn2:{e:'máy sấy, máy xông hơi, máy hấp bị rò điện gây điện giật',vt:'khu vực phục vụ khách',nn:'thiết bị làm đẹp bị rò điện, dây điện bị hở trong khi tay, tóc của khách và nhân viên còn ướt',k:'dien'},
+  dv:'khu vực phục vụ khách (gội, sấy, làm tóc, chăm sóc da)',
+  nq:'Tắt, rút phích máy sấy, máy uốn, duỗi tóc, máy hấp, máy xông hơi, máy sấy khăn sau khi sử dụng và khi đóng cửa; không để keo xịt tóc, cồn, aceton gần nguồn nhiệt; không đốt nến thơm, đèn xông tinh dầu khi không có người trông coi.',
+  dien:'Máy sấy, máy uốn, duỗi tóc, máy hấp, máy xông hơi dùng ổ cắm riêng có nắp che, đặt xa bồn gội, nơi ẩm ướt; không dùng thiết bị điện khi tay còn ướt.'},
+ 'Nhà trọ, nhà nghỉ':{s1:'mái che, mái tôn khu vực để xe',vt1:'khu vực để xe ở tầng trệt',nn1:'mưa to, gió lớn làm mái che, mái tôn khu vực để xe bị tốc, gãy khung đổ sập xuống đè lên người đang lấy xe',
+  cn2:{e:'ổ cắm sạc xe điện bị rò điện gây điện giật',vt:'khu vực để, sạc xe điện ở tầng trệt',nn:'dây sạc, ổ cắm bị hở, ẩm ướt; người thuê tự câu mắc thêm ổ cắm để sạc xe điện',k:'dien'},
+  nq:'Không sạc xe máy điện, xe đạp điện qua đêm hoặc khi không có người trông coi; không đun nấu bằng bếp than, bếp củi, không thắp nhang, đốt vàng mã trong phòng trọ; không để xe, đồ đạc chắn lối đi, cầu thang; giữ cửa thoát hiểm trên ban công, lồng sắt luôn mở được từ bên trong.',
+  dien:'Người thuê không tự ý câu mắc thêm ổ cắm, dây điện, không sử dụng thiết bị điện công suất lớn vượt quá khả năng chịu tải của dây dẫn trong phòng; khu vực sạc xe điện có ổ cắm, aptomat riêng do chủ nhà lắp đặt.'},
+ 'Kho hàng':{s1:'dãy kệ hàng hóa xếp cao',vt1:'khu vực kho chứa hàng',nn1:'hàng hóa xếp quá tải trọng của kệ, xếp lệch; xe đẩy, xe nâng va quệt vào chân kệ làm kệ và hàng hóa đổ sập',
+  cn2:{e:'xe nâng tay, xe đẩy chở hàng bị lật, hàng hóa rơi đè kẹt',vt:'khu vực bốc xếp, soạn hàng',nn:'xe nâng, xe đẩy chở hàng quá tải, hàng xếp cao không chằng buộc, di chuyển nhanh qua chỗ sàn không bằng phẳng',k:'de'},
+  nq:'Hàng hóa xếp thành từng lô, có lối đi giữa các dãy hàng, không xếp sát đèn chiếu sáng, tủ điện; nghiêm cấm hút thuốc, dùng lửa trần trong kho; ngắt điện kho khi hết giờ làm việc; xe nâng, xe đẩy điện sạc ở khu vực riêng, có người trông coi.',
+  dien:'Đèn chiếu sáng trong kho phải có chụp bảo vệ, cách hàng hóa; cầu dao điện kho đặt ở ngoài cửa kho để ngắt điện khi hết giờ làm việc.'},
+ 'Văn phòng công ty':{s1:'trần thạch cao, máy lạnh treo tường',vt1:'khu vực văn phòng làm việc',nn1:'trần thạch cao bị thấm nước, khung treo trần lâu ngày bị gỉ sét sụp xuống đè lên người đang làm việc phía dưới',
+  dg:{vt:'khu vực tủ điện, ổ cắm của văn phòng',nn:'tự ý sửa chữa, đấu nối điện khi chưa ngắt nguồn; dây điện, ổ cắm nối dài bị hở, rò điện'},
+  nq:'Tắt máy tính, máy in, máy photocopy, máy lạnh, rút phích ổ cắm nối dài khi hết giờ làm việc; không để hồ sơ, giấy tờ sát thiết bị điện; không đun nấu trong phòng làm việc; giữ lối đi giữa các bàn làm việc và cầu thang thông thoáng.',
+  dien:'Không dùng ổ cắm nối dài cho thiết bị công suất lớn (máy photocopy, máy lạnh, bình nóng lạnh); phòng máy chủ, bộ lưu điện (UPS) phải thông thoáng, được kiểm tra định kỳ.'},
+ 'Khác':{s1:'mái che, bảng hiệu quảng cáo phía trước cơ sở',vt1:'khu vực mặt tiền, trước cửa ra vào',nn1:'mưa to, gió lớn làm mái che, bảng hiệu quảng cáo bị bung, gãy khung đổ sập xuống đè lên người đang ở phía dưới',
+  dg:{vt:'khu vực kinh doanh',nn:'thiết bị điện, dây dẫn điện bị hở, rò điện; người sử dụng chạm vào khi tay ướt hoặc tự ý sửa chữa khi chưa ngắt điện'},
+  nq:'',dien:''}
+};
+Object.keys(NGANH_THEM).forEach(k=>Object.assign(NGANH[k],NGANH_THEM[k]));
 const LY_CU=['Không có','Khu vực tầng trệt là nơi để, đậu xe máy, xe xăng, cất giữ, trưng bày hàng hóa, đồ thờ cúng được làm bằng giấy, nhựa... và các chất dễ cháy','Khu vực tầng trệt là nơi để, đậu xe máy, xe xăng'];
 const NHIET_CU=['ngọn lửa trần đun nấu (thắp nhang thờ cúng, hút thuốc vứt tàn, trẻ em nghịch lửa…), sự cố hệ thống điện, vi phạm quy định về PCCC khi sử dụng điện','ngọn lửa trần (đun nấu, thắp nhang thờ cúng, hút thuốc vứt tàn, trẻ em nghịch lửa…), sự cố hệ thống điện, thiết bị điện, vi phạm quy định về PCCC khi sử dụng điện'];
 const nganh=loai=>NGANH[loai]||NGANH['Khác'];
-/* 3 tình huống theo ngành nghề, số tầng và việc có người ở lại ban đêm; dem = số người ngủ lại */
-function thNganh(loai,nT,coO,dem){
-  const P=nganh(loai),k=P.ko||KO;nT=Math.max(1,Math.round(num(nT))||1);
+/* 3 tình huống theo ngành nghề, số tầng và việc có người ở lại ban đêm; dem = số người ngủ lại;
+   o.dt = diện tích một sàn (m²): diện tích đám cháy mẫu tính cho mặt bằng khoảng 80 m², co giãn theo mặt bằng thật, không quá 80% diện tích sàn;
+   o.nLV = số người làm việc: tình huống "đông người" trong giờ không ít hơn số người làm việc */
+function thNganh(loai,nT,coO,dem,o){
+  const P=nganh(loai),k=P.ko||KO;nT=Math.max(1,Math.round(num(nT))||1);o=o||{};const dt=num(o.dt),nLV=Math.round(num(o.nLV));
   const a=P.th.map(t=>{const r={...t};if(r.tang===9){if(!coO)Object.assign(r,{viTri:k.viTri,viTri1:k.viTri1,nguyenNhan:k.nguyenNhan,chatChay:k.chatChay,soNguoi:k.soNguoi||'01'});r.tang=nT}else r.tang=Math.min(r.tang,nT);
     if(nT<2&&r.viTri1)r.viTri=r.viTri1;delete r.viTri1;return r});
   const d=a.findIndex(t=>/ngoài giờ/.test(t.thoiDiem));
   if(d>=0){if(coO){const n=Math.round(num(dem));if(n>0)a[d].soNguoi=pad2(n)}
     else{a[d].soNguoi='0';if(d===0)[a[0],a[1]]=[a[1],a[0]]}}/* không ai ở lại: ban đêm không có người, tình huống đông người trong giờ là phức tạp nhất */
+  if(dt>0)a.forEach(t=>{const b=num(t.dienTich);if(b>0){const c=dt*.8,r=Math.round(b*Math.min(2.5,Math.max(.6,Math.sqrt(dt/80)))/5)*5;t.dienTich=String(Math.max(5,r>c?Math.floor(c/5)*5:r))}});
+  if(nLV>0)a.forEach(t=>{if(/đông/.test(t.thoiDiem||'')&&nLV>num(t.soNguoi))t.soNguoi=pad2(nLV)});
   return a;
 }
 const MAU_NN=new Set([...TH_MAU,...TH_TRO,TREN,KO].map(t=>t.nguyenNhan));Object.values(NGANH).forEach(P=>{P.th.forEach(t=>MAU_NN.add(t.nguyenNhan));if(P.ko)MAU_NN.add(P.ko.nguyenNhan)});
@@ -438,7 +505,7 @@ function toCS(x){
   (x.pt2||[]).forEach(r=>{if(has(r.ten)&&num(r.sl)>0)pt.push({ten:r.ten.trim(),dvt:'Cái',sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
   if(pt.length)cs.pt=pt;
   /* tình huống giả định: không vượt số tầng */
-  cs.th=thNganh(loai,T.length,!!x.cnO||hh==='luutru',x.soNguoiDem);/* theo ngành nghề, có cả trong và ngoài giờ làm việc */
+  cs.th=thNganh(loai,T.length,!!x.cnO||hh==='luutru',x.soNguoiDem,{dt:num(x.rong)*num(x.dai),nLV:x.soNguoiLV});/* theo ngành nghề, có cả trong và ngoài giờ làm việc */
   cs.phieuCS={ngayKhai:x.ngayKhai||today(),nguoiKhai:TEN(x.nguoiKhai||x.chuCoSo),xacNhan:!!x.camKet,ghiChu:ghiChu(x,pt.length)};
   return cs;
 }
@@ -493,7 +560,7 @@ async function giaiMa(txt){
   try{return JSON.parse(new TextDecoder().decode(u))}catch(e){throw loi('hong')}
 }
 const V=2;
-return {V,LOAI,PTL,KC,TH_MAU,TH_TRO,NGANH,thNganh,thLaMau,luuYNganh,laMauLY,nhietNganh,laMauNhiet,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn,toCS,ghiChu,b62,ub62,rutGon,moRong,maHoa,giaiMa};
+return {V,LOAI,PTL,KC,TH_MAU,TH_TRO,NGANH,CN_CUON,thNganh,thLaMau,luuYNganh,laMauLY,nhietNganh,laMauNhiet,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn,toCS,ghiChu,b62,ub62,rutGon,moRong,maHoa,giaiMa};
 })();
 /* PHIEU-CHUNG>> */
 const {LOAI,PTL,KC,TH_MAU,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn}=PHIEU;
