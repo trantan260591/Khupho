@@ -357,7 +357,16 @@ Ghi kiến nghị đúng điều thấy được:
 
 ## Tình huống, lưu ý theo ngành nghề (`NGANH` trong khối `PHIEU`)
 
-Mỗi loại hình trong `LOAI` có một bộ riêng trong `PHIEU.NGANH`:
+Mỗi loại hình trong `LOAI` có một bộ riêng trong `PHIEU.NGANH`.
+
+Thêm loại hình mới (ví dụ "Thiết bị điện, dây cáp điện" thêm khi cơ sở bán dây cáp điện phải chọn tạm "Vật liệu xây dựng, sơn"):
+
+- thêm vào `LOAI` của khối PHIEU trong `phieu-thong-tin.html`, `NGANH` và `NGANH_THEM`, rồi chạy `kiem-tra-dong-bo.js --chep`;
+- thêm vào `LOAI` riêng của phần mềm (trước khối PHIEU) cho khớp;
+- thêm một dòng vào `loaiTuChu` (đoán loại hình từ ngành nghề khi nhập phiếu Word), đặt sau dòng có chữ dễ lẫn (ví dụ "thiết bị điện tử" phải về điện thoại, điện máy);
+- mã phiếu `PCCC1Z[…]` lưu loại hình bằng chữ, nên thêm loại mới không làm hỏng phiếu cũ. Tệp nhập có loại hình mà bản phần mềm cũ chưa biết thì bản cũ dùng bộ "Khác" (không có đoạn riêng của ngành, không in sai).
+
+Mỗi bộ gồm:
 
 - `th`: 3 tình huống cháy;
 - `ky`, `khoi`, `no`, `kho`: 4 dòng lưu ý ở mục III.2;
@@ -426,7 +435,7 @@ Các bộ này nằm ở `NGANH_THEM` ngay sau `NGANH`. Ô mục 11 (`cnch.sapDo
 | Đường, xe chữa cháy | `xeTiepCan` | đường dưới 3,5 m: xe không vào được; 3,5–6 m: xe nhỏ, trung bình; từ 6 m: thuận lợi; có `giaoThong` thì in nguyên câu đó |
 | Nhiệt độ, sụp đổ | `nhietNH` | kết cấu mái tôn, khung thép; gác lửng |
 | Cháy lan | `lanNH` | nhóm hàng hóa; diện tích sàn; nhà ống |
-| Diễn biến từng tình huống | `dienBien`, `lanTH` | vị trí cháy (phòng ngủ, bếp, để xe, tủ điện, kho…); diện tích cháy so với sàn; tầng; gas, xăng, dung môi, pin lithium; ban đêm không người |
+| Diễn biến từng tình huống | `dienBien`, `lanTH` | vị trí cháy (bếp xét trước "sinh hoạt"; phòng ngủ, để xe, tủ điện, dây cáp, kho…); diện tích cháy so với sàn; tầng; gas, xăng, dung môi, pin lithium, dây cáp điện bọc nhựa PVC; ban đêm không người; có lối ra phía sau thì khói tràn ra cả lối sau |
 | Công năng để ở, để xe, văn phòng, dịch vụ | `oNH` và mục d), đ), e) | nhà trọ hay nhà ở; số người ngủ lại; số xe; xe điện; số người làm việc; diện tích phục vụ khách |
 | Tình huống tai nạn, sự cố | `cnchTH` | ngành nghề; cửa cuốn; có gas |
 | Nội quy, nội quy điện | `nqNganh` | ngành nghề; có bếp gas; có xe điện |

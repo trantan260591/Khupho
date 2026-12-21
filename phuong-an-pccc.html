@@ -308,6 +308,7 @@ const LOAI={
  'Nhà hàng, quán ăn':{nn:'Dịch vụ ăn uống',kd:'kinh doanh dịch vụ ăn uống',chat:'bàn ghế gỗ, nhựa, thực phẩm, dầu mỡ ăn, khí gas hóa lỏng (LPG), khăn, rèm vải, bao bì giấy',gas:1},
  'Quán cà phê, giải khát':{nn:'Dịch vụ phục vụ đồ uống',kd:'kinh doanh cà phê, giải khát',chat:'bàn ghế gỗ, nhựa, nệm ghế, rèm vải, đồ trang trí, bao bì giấy, ly nhựa'},
  'Cửa hàng điện thoại, điện máy':{nn:'Bán lẻ thiết bị điện, điện tử, điện thoại',kd:'kinh doanh thiết bị điện, điện tử',chat:'thiết bị điện, điện tử vỏ nhựa, pin lithium, thùng carton, xốp đóng gói, kệ tủ gỗ'},
+ 'Thiết bị điện, dây cáp điện':{nn:'Bán lẻ dây cáp điện, thiết bị điện, đèn chiếu sáng',kd:'kinh doanh dây cáp điện, thiết bị điện',chat:'dây cáp điện bọc nhựa PVC, thiết bị điện vỏ nhựa (công tắc, ổ cắm, cầu dao), bóng đèn, đèn LED, ống luồn dây điện bằng nhựa, thùng carton, bao bì nilon, kệ gỗ'},
  'Sửa chữa xe máy':{nn:'Bảo dưỡng, sửa chữa mô tô, xe máy',kd:'sửa chữa, bảo dưỡng xe máy',chat:'xăng, dầu, nhớt, săm lốp cao su, phụ tùng nhựa, giẻ lau dính dầu, xe máy của khách',xang:1},
  'Vật liệu xây dựng, sơn':{nn:'Bán lẻ vật liệu xây dựng, sơn',kd:'kinh doanh vật liệu xây dựng, sơn',chat:'sơn, dung môi, keo dán, ống nhựa, dây điện, gỗ, bao bì'},
  'Spa, cắt tóc, làm đẹp':{nn:'Dịch vụ cắt tóc, làm đẹp',kd:'kinh doanh dịch vụ làm đẹp',chat:'hóa mỹ phẩm (cồn, keo xịt tóc, thuốc nhuộm), khăn, ghế nệm, rèm vải, đồ trang trí nhựa'},
@@ -1697,8 +1698,8 @@ function oNH(cs){const tro=cs.hangHoa==='luutru',n=Math.round(num(cs.ngoaiGio)),
   return `<p>- Đặc điểm nguy hiểm cháy, nổ: ${tro?'các phòng cho thuê có giường, nệm, chăn màn, quần áo, đồ dùng sinh hoạt, thiết bị điện do nhiều người thuê sử dụng; người thuê tự đun nấu, sạc điện thoại, thiết bị điện trong phòng':'khu vực ở, sinh hoạt có giường, nệm, chăn màn, quần áo, tủ gỗ, đồ dùng sinh hoạt và các thiết bị tiêu thụ điện'}. Khi cháy tỏa ra nhiều khói, khí độc như: CO, CO2... ảnh hưởng tới sức khỏe và tính mạng con người, gây khó khăn cho công tác triển khai chữa cháy và thoát nạn.</p><p>- ${n>0?`Ban đêm có khoảng ${two(n)} người ngủ lại tại cơ sở`:'Ban đêm có người ngủ lại tại cơ sở'}${nT>1?', chủ yếu ở các tầng trên':''}${nT>1?'; khói theo cầu thang lan lên các tầng trên, cầu thang là đường thoát nạn duy nhất của các tầng trên nên dễ bị khói chặn':tro?', các phòng cho thuê liền kề nhau, cháy một phòng dễ lan sang phòng bên cạnh, khói tràn ra lối đi chung; người đang ngủ có thể bị khói, khí độc làm ngạt trước khi kịp thoát ra':', chỗ ngủ ở ngay trong khu vực kinh doanh, sát hàng hóa dễ cháy; người đang ngủ có thể bị khói, khí độc làm ngạt trước khi kịp thoát ra'}.</p><p>- Nhiệt độ cao còn có khả năng làm biến dạng cấu kiện công trình, sập đổ trần; đám cháy lan từ khu vực này sang khu vực khác qua lối đi, cầu thang, dây dẫn điện và lan toàn bộ cơ sở.</p><p>- Nguồn nhiệt có khả năng phát sinh gây cháy: ${tro?'đun nấu trong phòng, sạc xe điện, sạc điện thoại, thiết bị điện của người thuê':'đun nấu, thắp nhang, sạc điện thoại, sạc pin, thiết bị điện sinh hoạt'}.</p>`}
 /* đám cháy lan theo vật gì: theo vị trí phát sinh cháy của tình huống (phòng ngủ khác bếp, khác khu để xe) */
 function lanTH(cs,t){const v=norm(t.viTri||'');
+  if(/bep/.test(v))return cs.hangHoa==='anuong'?'dầu mỡ bám ở máy hút khói, ống thoát khói, thực phẩm khô, bao bì':'tủ bếp, dầu ăn, đồ dùng nhà bếp, thực phẩm khô, bao bì';/* "bếp, sinh hoạt" là bếp, không phải phòng ngủ */
   if(/phong ngu|sinh hoat|phong tro|phong cham soc/.test(v))return 'giường, nệm, chăn màn, rèm vải, đồ dùng sinh hoạt';
-  if(/bep/.test(v))return 'dầu mỡ bám ở máy hút khói, ống thoát khói, thực phẩm khô, bao bì';
   if(/de xe|xe may|xe cua khach/.test(v))return 'các xe để sát nhau (xăng trong bình, nhựa, cao su, pin)';
   if(/cong to|tu dien/.test(v))return 'dây dẫn điện, vật dụng để gần tủ điện';
   if(/phong may chu|thiet bi mang|ho so|van phong/.test(v))return VAN_LAN.vp;
@@ -1706,6 +1707,7 @@ function lanTH(cs,t){const v=norm(t.viTri||'');
   if(/sua chua/.test(v))return 'xăng dầu, giẻ lau dính dầu, phụ tùng nhựa, cao su';
   if(/khan|my pham/.test(v))return 'khăn, ga giường, hóa mỹ phẩm, bao bì';
   if(/son|dung moi|keo dan/.test(v))return 'sơn, dung môi, keo dán, bao bì';
+  if(/day cap|day dien|cuon day/.test(v))return 'lớp vỏ nhựa của các cuộn dây cáp điện xếp sát nhau, thùng carton, bao bì';
   if(/kho|chua hang|phia sau|thung|sot/.test(v))return 'hàng hóa, bao bì, thùng carton xếp chồng';
   return VAN_LAN[cs.hangHoa]||VAN_LAN.de}
 /* diễn biến đám cháy của từng tình huống: theo diện tích cháy so với mặt bằng, tầng, chất cháy, có người hay không */
@@ -1714,10 +1716,11 @@ function dienBien(cs,t,j,FL){const nT=FL.length,f=Math.min(t.tang||1,nT),S=num(c
   if(/gas/.test(x))a.push('bình gas bị nung nóng có nguy cơ nổ làm đám cháy bùng phát mạnh');
   if(/dung moi|chat pha son|son dau/.test(x))a.push('sơn, dung môi cháy chảy loang làm đám cháy lan rộng nhanh');
   else if(/xang/.test(x))a.push('xăng trong bình xe, can chứa bị cháy chảy loang làm đám cháy lan rộng nhanh');
+  if(/nhua pvc|day cap|cuon day/.test(x))a.push('vỏ nhựa PVC của dây cáp điện cháy tạo khói đen dày đặc và khí hydro clorua (HCl) rất độc, nhựa nóng chảy nhỏ giọt làm cháy lan xuống các cuộn dây phía dưới');
   if(/pin lithium/.test(x))a.push('pin lithium cháy có thể phát nổ, bắn tia lửa và tái cháy sau khi đã dập tắt');
   if(nT>1&&f<nT)a.push('khói, khí nóng theo cầu thang bốc lên các tầng trên gây ngạt cho người ở tầng trên');
   else if(nT>1)a.push(`người ở ${esc((FL[f-1]||'').toLowerCase())} phải thoát nạn xuống qua cầu thang`);
-  else a.push('khói, khí độc tích tụ trong nhà và tràn ra lối ra vào ở mặt tiền');
+  else a.push(`khói, khí độc tích tụ trong nhà và tràn ra ${coSau(cs)?'lối ra vào ở mặt tiền và lối ra phía sau':'lối ra vào ở mặt tiền'}`);
   if(dem&&has(t.soNguoi)&&!n)a.push('cơ sở đóng kín cửa, khi phá cửa tiếp cận, không khí tràn vào làm đám cháy bùng phát mạnh');
   if(/mái tôn|khung thép|tiền chế/i.test(cs.ketCau||''))a.push('mái tôn, khung thép bị nung nóng biến dạng, có nguy cơ sụp đổ');
   else if(j===0||(S>0&&d>=S*.6))a.push(cs.coLung?'cháy kéo dài làm trần, gác lửng bị nung nóng có nguy cơ sụp đổ':'cháy kéo dài làm trần, sàn bị nung nóng, nứt vỡ, có nguy cơ sụp đổ cục bộ');
@@ -2581,6 +2584,7 @@ const LOAI={
  'Nhà hàng, quán ăn':{nn:'Dịch vụ ăn uống',kd:'kinh doanh dịch vụ ăn uống',chat:'bàn ghế gỗ, nhựa, thực phẩm, dầu mỡ ăn, khí gas hóa lỏng (LPG), khăn, rèm vải, bao bì giấy',gas:1},
  'Quán cà phê, giải khát':{nn:'Dịch vụ phục vụ đồ uống',kd:'kinh doanh cà phê, giải khát',chat:'bàn ghế gỗ, nhựa, nệm ghế, rèm vải, đồ trang trí, bao bì giấy, ly nhựa'},
  'Cửa hàng điện thoại, điện máy':{nn:'Bán lẻ thiết bị điện, điện tử, điện thoại',kd:'kinh doanh thiết bị điện, điện tử',chat:'thiết bị điện, điện tử vỏ nhựa, pin lithium, thùng carton, xốp đóng gói, kệ tủ gỗ'},
+ 'Thiết bị điện, dây cáp điện':{nn:'Bán lẻ dây cáp điện, thiết bị điện, đèn chiếu sáng',kd:'kinh doanh dây cáp điện, thiết bị điện',chat:'dây cáp điện bọc nhựa PVC, thiết bị điện vỏ nhựa (công tắc, ổ cắm, cầu dao), bóng đèn, đèn LED, ống luồn dây điện bằng nhựa, thùng carton, bao bì nilon, kệ gỗ'},
  'Sửa chữa xe máy':{nn:'Bảo dưỡng, sửa chữa mô tô, xe máy',kd:'sửa chữa, bảo dưỡng xe máy',chat:'xăng, dầu, nhớt, săm lốp cao su, phụ tùng nhựa, giẻ lau dính dầu, xe máy của khách',xang:1},
  'Vật liệu xây dựng, sơn':{nn:'Bán lẻ vật liệu xây dựng, sơn',kd:'kinh doanh vật liệu xây dựng, sơn',chat:'sơn, dung môi, keo dán, ống nhựa, dây điện, gỗ, bao bì'},
  'Spa, cắt tóc, làm đẹp':{nn:'Dịch vụ cắt tóc, làm đẹp',kd:'kinh doanh dịch vụ làm đẹp',chat:'hóa mỹ phẩm (cồn, keo xịt tóc, thuốc nhuộm), khăn, ghế nệm, rèm vải, đồ trang trí nhựa'},
@@ -2693,6 +2697,13 @@ const NGANH={
   khoi:'Khu vực trưng bày, kho chứa thiết bị điện tử, pin lithium (vỏ nhựa, linh kiện, pin); khi cháy sinh nhiều khói, khí độc',
   no:'Nơi để, sạc pin lithium, sạc dự phòng, xe điện (pin quá nhiệt có thể phồng, nổ, tái cháy sau khi đã dập)',
   nhiet:'pin lithium, sạc dự phòng, thiết bị đang sạc điện; máy hàn, máy khò nhiệt sửa chữa',dd:'Lượng lớn pin lithium (điện thoại, sạc dự phòng, loa, đồng hồ) trưng bày và sạc thường xuyên, có cả qua đêm; pin bị lỗi, va đập, quá nhiệt có thể tự cháy, nổ; khu vực sửa chữa sử dụng máy hàn, máy khò nhiệt.'},
+ 'Thiết bị điện, dây cáp điện':{
+  th:[{viTri:'khu vực chứa dây cáp điện',thoiDiem:'02 giờ 00'+NG,nguyenNhan:'Cháy do chập điện tại ổ cắm, dây dẫn, đèn chiếu sáng gần nơi xếp các cuộn dây cáp điện, lửa bén vào lớp vỏ nhựa của dây',chatChay:'Cuộn dây cáp điện bọc nhựa PVC, thùng carton, bao bì nilon, kệ gỗ',dienTich:'20',soNguoi:'02',tang:1},
+   {viTri:'khu vực trưng bày, cắm thử thiết bị điện, đèn chiếu sáng',thoiDiem:'15 giờ 00'+TG,nguyenNhan:'Cháy do chập điện khi đấu nối, cắm thử bóng đèn, thiết bị điện cho khách; ổ cắm nối dài cắm nhiều thiết bị bị quá tải phát sinh tia lửa điện',chatChay:'Thiết bị điện vỏ nhựa, bóng đèn, đèn LED, hộp giấy, dây cáp điện bọc nhựa PVC',dienTich:'10',soNguoi:'03',tang:1},TREN],
+  ky:'Thiết bị điện, dây dẫn đang có điện (phải ngắt điện trước khi dùng nước chữa cháy)',
+  khoi:'Khu vực chứa, trưng bày dây cáp điện bọc nhựa PVC, thiết bị điện vỏ nhựa; khi cháy sinh khói đen dày đặc và khí độc (CO, hydro clorua – HCl) gây ngạt, bỏng đường hô hấp',
+  no:'Không có',
+  nhiet:'chập điện, tia lửa điện khi đấu nối, cắm thử bóng đèn, thiết bị điện cho khách; ổ cắm nối dài quá tải',dd:'Hàng hóa chủ yếu là các cuộn dây cáp điện bọc nhựa PVC xếp chồng cao, sát nhau; vỏ nhựa bị nung nóng cháy lan dọc theo cuộn dây, nhựa nóng chảy nhỏ giọt làm cháy lan xuống các cuộn phía dưới; khi cháy tạo khói đen dày đặc và khí hydro clorua (HCl) rất độc; các chồng dây nặng có thể đổ sập khi cháy.'},
  'Sửa chữa xe máy':{
   th:[{viTri:'khu vực để xe của khách',thoiDiem:'01 giờ 00'+NG,nguyenNhan:'Cháy do chập điện từ ắc quy, hệ thống điện xe máy, xe điện của khách để lại qua đêm hoặc sạc ắc quy, sạc xe điện qua đêm',chatChay:'Xe máy (xăng trong bình, nhựa, cao su), xe điện (pin lithium), săm lốp, dầu nhớt, giẻ lau dính dầu',dienTich:'30',soNguoi:'02',tang:1},
    {viTri:'khu vực sửa chữa xe',thoiDiem:'09 giờ 30'+TG,nguyenNhan:'Cháy do xăng rò rỉ khi tháo bình xăng, bộ chế hòa khí gặp tia lửa từ máy hàn, máy cắt, máy mài hoặc tia lửa điện khi đấu nối ắc quy',chatChay:'Xăng, dầu nhớt, giẻ lau dính dầu, săm lốp cao su, phụ tùng nhựa, xe máy',dienTich:'15',soNguoi:'03',tang:1},TREN],
@@ -2776,6 +2787,10 @@ const NGANH_THEM={
   cn2:{e:'thiết bị đang sửa chữa bị rò điện gây điện giật',vt:'khu vực sửa chữa, kỹ thuật',nn:'sửa chữa thiết bị khi chưa ngắt nguồn điện, dụng cụ sửa chữa bị rò điện, dây dẫn bị hở',k:'dien'},
   nq:'Không sạc pin, điện thoại, sạc dự phòng, xe điện qua đêm khi không có người trông coi; pin bị phồng, hư hỏng phải để riêng trong hộp kim loại, xa vật liệu dễ cháy; khu vực sửa chữa dùng máy hàn, máy khò nhiệt phải cách ly vật liệu dễ cháy và tắt máy ngay sau khi sử dụng.',
   dien:'Khu vực sạc pin, sạc thiết bị phải có ổ cắm, dây dẫn riêng, đặt trên bề mặt không cháy; không sạc nhiều thiết bị trên cùng một ổ cắm nối dài.'},
+ 'Thiết bị điện, dây cáp điện':{s1:'các cuộn dây cáp điện xếp chồng cao',vt1:'khu vực chứa dây cáp điện',nn1:'các cuộn dây cáp điện xếp chồng quá cao, không chắc chắn bị đổ khi lấy hàng, bốc xếp, đè lên người lao động',
+  cn2:{e:'cắm thử bóng đèn, thiết bị điện bị rò điện gây điện giật',vt:'khu vực trưng bày, cắm thử thiết bị điện',nn:'đấu nối, cắm thử thiết bị điện cho khách khi dây dẫn bị hở, tay ướt, chưa ngắt nguồn điện trước khi đấu nối',k:'dien'},
+  nq:'Các cuộn dây cáp điện xếp chồng vừa tầm, chắc chắn, cách xa bóng đèn, ổ cắm, tủ điện; chừa lối đi, không để hàng hóa che lấp lối thoát nạn, tủ điện, bình chữa cháy; nghiêm cấm hút thuốc, dùng lửa trong khu vực chứa dây cáp điện.',
+  dien:'Việc đấu nối, cắm thử bóng đèn, thiết bị điện cho khách chỉ thực hiện tại vị trí riêng có ổ cắm, cầu dao chống giật, do người có hiểu biết về điện thực hiện; ngắt điện ngay sau khi thử xong.'},
  'Sửa chữa xe máy':{s1:'kệ chứa phụ tùng, săm lốp',vt1:'khu vực chứa phụ tùng, săm lốp',nn1:'kệ chứa phụ tùng, lốp xe xếp quá tải, quá cao, không neo vào tường bị đổ khi lấy hàng',
   cn2:{e:'xe máy đang sửa chữa tuột khỏi bàn nâng, đè kẹt',vt:'khu vực sửa chữa xe',nn:'bàn nâng xe bị xì hơi, hỏng chốt khóa hoặc xe không được cố định chắc chắn khi nâng lên để sửa chữa',k:'de'},
   nq:'Không hút thuốc, không dùng lửa trần trong khu vực sửa chữa; xăng tháo ra phải chứa trong can kim loại có nắp đậy kín, không để xăng hở; giẻ lau dính dầu bỏ vào thùng kim loại có nắp; không sạc ắc quy, xe điện qua đêm khi không có người trông coi; xe của khách để gọn, không chắn lối ra vào.',
@@ -3144,6 +3159,7 @@ function loaiTuChu(s){const n=String(s||'').normalize('NFC').toLowerCase(),L=[
   [/tạp hóa|tạp hoá|bách hóa|bách hoá|minimart|siêu thị mini/,'Cửa hàng tạp hóa'],[/trái cây|hoa quả|thực phẩm|rau củ|thịt|hải sản/,'Bán lẻ trái cây, thực phẩm'],
   [/quần áo|giày|dép|thời trang|may mặc|túi xách/,'Bán lẻ quần áo, giày dép'],[/cà phê|cafe|coffee|giải khát|trà sữa|nước uống/,'Quán cà phê, giải khát'],
   [/nhà hàng|quán ăn|ăn uống|cơm|phở|bún|cháo|lẩu|nướng|bánh mì/,'Nhà hàng, quán ăn'],[/điện thoại|điện máy|điện tử|máy tính|vi tính|laptop|camera|computer/,'Cửa hàng điện thoại, điện máy'],
+  [/dây cáp|cáp điện|dây điện|thiết bị điện|vật tư điện|điện nước|bóng đèn|đèn led|công tắc|ổ cắm/,'Thiết bị điện, dây cáp điện'],
   [/sửa (chữa )?xe|xe máy|rửa xe|phụ tùng xe|vỏ xe|lốp xe/,'Sửa chữa xe máy'],[/vật liệu|sơn|sắt thép|xi măng|gạch/,'Vật liệu xây dựng, sơn'],
   [/spa|tóc|làm đẹp|nail|làm móng|thẩm mỹ/,'Spa, cắt tóc, làm đẹp'],[/nhà trọ|phòng trọ|nhà nghỉ|khách sạn|lưu trú|homestay/,'Nhà trọ, nhà nghỉ'],
   [/kho hàng|kho chứa|\bkho\b/,'Kho hàng'],[/văn phòng|công ty/,'Văn phòng công ty']];
