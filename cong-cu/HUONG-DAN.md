@@ -35,11 +35,42 @@ Mẫu nhà trọ: `cong-cu/vi-du/phieu-nha-tro.json`. Cơ sở giả: nhà 5 × 
    - người chữa cháy đứng gần bình chữa cháy;
    - không đặt đám cháy chắn lối ra.
 4. **Chạy công cụ.** Sửa đến khi không còn chồng lấn. Xem từng ảnh `sd_*.png`.
-5. **Gửi** tệp `.json` (và `tronbo.pdf` nếu cần) cho người dùng. Nói rõ chỗ nào là ước lượng để họ kéo chỉnh trong thẻ "3. Vẽ sơ đồ".
-6. **Sửa lần sau.** Sửa đúng phiếu cũ rồi chạy lại.
+5. **Soát hồ sơ trước khi gửi: bắt buộc, lần nào cũng làm** (người dùng yêu cầu). Xem mục "Soát hồ sơ trước khi gửi" ngay dưới đây.
+6. **Gửi** tệp `.json` và `tronbo.pdf` cho người dùng. Nói rõ chỗ nào là ước lượng để họ kéo chỉnh trong thẻ "3. Vẽ sơ đồ", và chỗ nào bước soát còn báo "cần xem lại" mà chưa sửa được (vì sao).
+7. **Sửa lần sau.** Sửa đúng phiếu cũ rồi chạy lại.
    - Phiếu giữ `cs.id`: lần chạy đầu công cụ tự ghi vào.
    - Nhờ đó tệp mới **thay** cơ sở cũ khi nhập, không sinh bản trùng.
    - Nhắc người dùng: những gì họ tự sửa trong phần mềm sau lần nhập trước sẽ bị thay.
+
+### Soát hồ sơ trước khi gửi
+
+Người dùng yêu cầu: **mỗi lần làm hồ sơ đều soát lại thật kỹ**. Không gửi tệp khi chưa làm đủ các bước dưới đây.
+
+**A. Soát tự động.** Công cụ in mục `SOÁT HỒ SƠ` ở cuối, ghi vào `soat.txt` trong thư mục kết quả. Lỗi phải sửa thì mã thoát = 1.
+
+- *Lỗi phải sửa*: dãy 12 chữ số (giống số định danh, CCCD), email; chữ lỗi `undefined`, `NaN`, `null`, `[object`; tình huống ghi tầng lớn hơn số tầng nhà; diện tích cháy lớn hơn một sàn; sơ đồ tình huống chưa có đám cháy đúng tầng; tai nạn, sự cố ghi sai tầng.
+- *Cần xem lại*: câu lặp trong cùng đoạn; chữ không hợp cơ sở (người ngủ, phòng ngủ khi không có người ở; gas khi không dùng gas; dầu mỡ, máy hút khói khi không nấu ăn; "tóc" ở spa chăm sóc da; thang máy, tầng hầm khi nhà không có); số bình, nội quy, đèn EXIT, đèn sự cố, họng nước ở bảng thống kê khác số ký hiệu trên sơ đồ tổng mặt bằng; tình huống ngoài giờ mà có người khi cơ sở không có người ở, trong giờ mà 0 người; thiếu tình huống ngoài giờ; ký hiệu trong nhà vẽ ra ngoài khung; mục còn thiếu thông tin làm in ra chỗ chấm (không tính chỗ để trống theo mẫu trong `GHI_TAY`).
+- Sửa hết "lỗi phải sửa". Mỗi dòng "cần xem lại" thì sửa, hoặc ghi rõ lý do giữ trong tin nhắn gửi người dùng.
+
+**B. Đọc bằng mắt.** Chạy với `--pdf`, rồi `pdftotext -layout tronbo.pdf` và đọc **hết** từ bìa đến trang ảnh, không đọc lướt. Soát:
+
+1. Bìa, mục lục: tên, địa chỉ, ngành nghề, người đứng đầu; số tờ trong mục lục khớp số trang in.
+2. PC01: quy mô, diện tích, số tầng, bảng phương tiện (số lượng, vị trí đúng tầng), số người được phân công.
+3. Quyết định, phân công: tên, chức danh, số điện thoại khớp phiếu; không có số định danh.
+4. Nội quy, nội quy điện: điều riêng của ngành đúng ngành của cơ sở.
+5. Kế hoạch, biên bản thực tập: tình huống thực tập, số người khớp nhau (kế hoạch "dự kiến N người", biên bản "tổng số N người").
+6. Phương án PC06: vị trí, đặc điểm, chất cháy, nguồn nhiệt; từng tình huống (vị trí, tầng, giờ, nguyên nhân, chất cháy, diễn biến, số người) hợp với cơ sở thật; tình huống ngoài giờ không có người phải có đoạn báo tin, người về mở cửa; tai nạn, sự cố đúng kiểu (điện giật khác kẹt máy).
+7. Không còn chữ của ngành khác hoặc của mẫu chung không hợp (kho hàng, bếp, gas, can xăng, phòng ngủ…).
+
+**C. Xem sơ đồ đúng như bản in.** Xem `sd_*.png`; thêm `pdftoppm -f <trang> -l <trang> -r 55 -png tronbo.pdf` cho các trang sơ đồ và trang ảnh: hướng Bắc đúng với hướng mặt tiền; lối thoát nạn hướng ra lối ra thật; đám cháy không chắn lối ra; người chữa cháy gần bình; ảnh đúng chú thích.
+
+**D. Chạy lại bộ kiểm tra cũ** khi có sửa phần mềm:
+
+- `node cong-cu/so-sanh-ho-so.js <thư mục>` trước và sau khi sửa (8 cơ sở giả khác ngành), so từng tệp: chỉ những đoạn cố ý sửa được đổi;
+- chạy lại công cụ trên `cong-cu/vi-du/*.json` và các phiếu thật còn trong thư mục tạm: số trang, ký hiệu chồng, cảnh báo, kết quả soát không đổi ngoài chỗ cố ý sửa;
+- `node cong-cu/kiem-tra-dong-bo.js`.
+
+**E. Báo người dùng** bằng tiếng Việt: các lỗi đã sửa, các chỗ còn ước lượng hoặc cần cơ sở xác nhận.
 
 ### Khi người dùng gửi phiếu cơ sở tự điền
 

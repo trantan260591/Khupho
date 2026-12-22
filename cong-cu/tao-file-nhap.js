@@ -226,6 +226,49 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
     return{ten:cur.ten,diaChi:fullAddr(cur),tang:floors(cur),kt:cur.rong+' x '+cur.dai+' m',huong:cur.huong,
       anh:(cur.anh.matTien?1:0)+(cur.anh.banDo?1:0)+cur.anh.khac.length,soKyHieu:cur.obj.length,
       soDo:L.map(d=>d.name),canhBao:lintCS(cur),chongLan:chongLan(cur)}});
+  /* ---------- soát hồ sơ: đọc lại toàn bộ chữ in ra và đối chiếu với sơ đồ (xem HUONG-DAN.md, mục "Soát hồ sơ trước khi gửi") ---------- */
+  info.soat=await q.evaluate(()=>{const c=cur,E=[],W=[];
+    const div=document.createElement('div');div.innerHTML=buildHS(c)+buildPA(c);
+    const ps=[...div.querySelectorAll('p,li,td')].filter(e=>!e.querySelector('p,td,table,li')).map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+    const txt=ps.join('\n'),N=norm(txt),cut=s=>s.length>90?s.slice(0,90)+'…':s;
+    /* 1. thông tin cá nhân không được in: số định danh (12 số), email */
+    for(const m of new Set([...txt.matchAll(/(?<!\d)\d{12}(?!\d)/g)].map(m=>m[0])))E.push(`Có dãy 12 chữ số (giống số định danh, CCCD): ${m}`);
+    for(const m of new Set([...txt.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)].map(m=>m[0])))E.push(`Có địa chỉ email: ${m}`);
+    /* 2. chữ lỗi của chương trình */
+    for(const w of ['undefined','NaN','[object','null'])if(new RegExp('(^|[^A-Za-z])'+w.replace('[','\\[')+'([^A-Za-z]|$)').test(txt))E.push(`Có chữ lỗi "${w}" trong hồ sơ`);
+    /* 3. câu lặp lại trong cùng một đoạn */
+    for(const p of ps){const seen=new Set();for(const s of p.split(/(?<=[.;:])\s+/).map(s=>s.replace(/^[-+]\s*/,'').trim()).filter(s=>s.length>=30)){if(seen.has(s))W.push(`Câu lặp lại trong cùng đoạn: "${cut(s)}"`);seen.add(s)}}
+    /* 4. chữ không hợp với cơ sở (ngành khác, chỗ ở, gas, thang máy, tầng hầm) */
+    const kN=PHIEU.nganhKey(c.loaiHinh,c.nganhNghe),dl=norm(JSON.stringify({a:c.congNang,b:c.cauThang,d:c.nguonNhiet,e:c.chatChay,f:c.th,g:c.cn,h:c.ghiChu}));
+    const tim=(re,s)=>{const p=ps.find(p=>re.test(norm(p)));if(p)W.push(`${s}: "${cut(p)}"`)};
+    if(!coNguoiO(c))tim(/dang ngu\b|phong ngu\b|ngu lai\b|chan man\b/,'Có chữ về người ngủ, phòng ngủ nhưng cơ sở không có người ở lại');
+    if(!coGas(c))tim(/binh gas|bep gas/,'Có chữ về gas nhưng cơ sở không dùng gas');
+    if(!/\bbep\b|nau an|dun nau/.test(dl)&&!(c.hangHoa==='anuong'&&!/spa|toc|lam dep/.test(norm(c.loaiHinh||''))))tim(/dau mo|may hut khoi|ong thoat khoi/,'Có chữ về dầu mỡ, máy hút khói nhưng cơ sở không nấu ăn');
+    if(kN==='Spa, chăm sóc da'){const p=ps.find(p=>/tóc/i.test(p));if(p)W.push(`Spa chăm sóc da mà có chữ "tóc": "${cut(p)}"`)}
+    if(!/thang may/.test(dl))tim(/thang may/,'Có chữ về thang máy, kiểm tra cơ sở có thang máy không');
+    if(!/ham/.test(norm(floors(c).join(' '))))tim(/tang ham/,'Có chữ về tầng hầm nhưng cơ sở không có tầng hầm');
+    /* 5. số phương tiện ở bảng thống kê so với ký hiệu trên sơ đồ tổng mặt bằng */
+    const pt=(c.pt||[]).filter(r=>has(r.ten)&&num(r.sl)>0),sl=re=>pt.filter(r=>re.test(norm(r.ten))).reduce((a,r)=>a+Math.round(num(r.sl)),0);
+    const kh=ts=>c.obj.filter(o=>ts.includes(o.t)&&(o.L==='p'||o.L==='b'||!o.L)).length;
+    for(const[ten,a,b]of[['Bình chữa cháy',sl(/^binh|binh (bot|co2|khi|chua chay)/),kh(['bc','bco2','bnuoc','binh'])],['Nội quy, tiêu lệnh',Math.max(sl(/noi quy/),sl(/tieu lenh/)),kh(['nq'])],['Đèn chỉ dẫn thoát nạn (EXIT)',sl(/den chi dan|chi dan thoat nan|exit|den thoat nan/),kh(['exit'])],['Đèn chiếu sáng sự cố',sl(/su co/),kh(['den'])],['Họng nước chữa cháy',sl(/hong nuoc|tu chua chay/),kh(['hong'])]])
+      if(a!==b)W.push(`${ten}: bảng thống kê ghi ${a}, sơ đồ tổng mặt bằng vẽ ${b} ký hiệu`);
+    /* 6. tình huống cháy: tầng, giờ, số người, diện tích, đám cháy trên sơ đồ */
+    const nT=nFloors(c),S=num(c.rong)*num(c.dai);
+    (c.th||[]).forEach((t,j)=>{const n=Math.round(num(t.soNguoi))||0,f=t.tang||1,TH=`Tình huống cháy ${j+1}`;
+      if(f>nT)E.push(`${TH} ghi tầng ${f}, nhà chỉ có ${nT} tầng`);
+      if(laDem(t)&&n>0&&!coNguoiO(c))W.push(`${TH} xảy ra ngoài giờ mà có ${n} người, trong khi cơ sở không có người ở lại`);
+      if(!laDem(t)&&has(t.soNguoi)&&!n)W.push(`${TH} xảy ra trong giờ làm việc mà ghi 0 người`);
+      if(S>0&&num(t.dienTich)>S)E.push(`${TH}: diện tích cháy ${t.dienTich} m² lớn hơn diện tích một sàn ${Math.round(S)} m²`);
+      if(!c.obj.some(o=>o.L==='h'+j&&o.t==='vc'&&(o.f||1)===f))E.push(`Sơ đồ ${TH.toLowerCase()} chưa có đám cháy ở ${(floors(c)[f-1]||'tầng '+f).toLowerCase()}`)});
+    if(c.th&&c.th.length&&!c.th.some(t=>laDem(t)))W.push('Chưa có tình huống cháy ngoài giờ làm việc (NĐ 105/2025 yêu cầu cả trong và ngoài giờ)');
+    if(c.cnch&&(c.cnch.tang||1)>nT)E.push(`Tình huống tai nạn, sự cố ghi tầng ${c.cnch.tang}, nhà chỉ có ${nT} tầng`);
+    /* 7. ký hiệu bên trong nhà mà vẽ ra ngoài khung nhà */
+    for(const o of c.obj)if(['bc','bco2','bnuoc','binh','exit','den','nq','hong','vc','nguoi','nannhan','sapdo'].includes(o.t)&&(o.x<-0.01||o.x>1.01||o.y<-0.01||o.y>1.01))W.push(`Ký hiệu ${o.t} (lớp ${o.L||'?'}, tầng ${o.f||1}) nằm ngoài khung nhà`);
+    /* 8. chỗ chấm "……" do thiếu thông tin cơ sở (không tính chỗ để trống theo mẫu để ghi tay) */
+    const {dem}=timTrong(c),thieu=[];for(const[k,n]of dem)if(!GHI_TAY.has(k))thieu.push(`${nhanTrong(k)||k} (${n} chỗ)`);
+    for(const[k,l]of MISS)if(!has(getP(c,k)))thieu.push(l);
+    if(thieu.length)W.push('Còn thiếu thông tin, in ra chỗ chấm: '+thieu.join('; '));
+    return {E:[...new Set(E)],W:[...new Set(W)],doan:ps.length}});
   /* ---------- 3. ảnh xem trước từng sơ đồ ---------- */
   const shots=await q.evaluate(()=>diagList(cur).map(d=>d.name));
   await q.setViewportSize({width:1414,height:960});
@@ -246,7 +289,10 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
   await b.close();
 
   console.log('Tệp nhập:',file,`(${(fs.statSync(file).size/1024).toFixed(0)} KB)`);
-  const {chongLan:_c,...tom}=info;console.log(JSON.stringify(tom,null,1));
+  const {chongLan:_c,soat:S,...tom}=info;console.log(JSON.stringify(tom,null,1));
+  const soatTxt=[`SOÁT HỒ SƠ (${S.doan} đoạn văn):`,S.E.length?'LỖI PHẢI SỬA:\n- '+S.E.join('\n- '):'Không có lỗi phải sửa.',S.W.length?'CẦN XEM LẠI:\n- '+S.W.join('\n- '):'Không có chỗ cần xem lại.'].join('\n');
+  fs.writeFileSync(path.join(OUT,'soat.txt'),soatTxt+'\n');console.log('\n'+soatTxt);
+  if(S.E.length)process.exitCode=1;
   if(info.chongLan.length)console.log('\nKÝ HIỆU CHỒNG LÊN NHAU (dời lại trong phiếu):\n- '+info.chongLan.join('\n- '));
   if(res.warn.length)console.log('\nCẢNH BÁO TỪ PHIẾU:\n- '+res.warn.join('\n- '));
   if(errs.length){console.log('\nLỖI TRANG:\n- '+errs.join('\n- '));process.exitCode=1}
