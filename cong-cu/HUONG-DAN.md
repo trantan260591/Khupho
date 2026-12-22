@@ -378,6 +378,13 @@ Mỗi bộ gồm:
 - `nq`: một điều nội quy PCCC riêng của ngành (chèn làm Điều 6, các điều sau lùi số);
 - `dien`: một điều nội quy sử dụng điện riêng (Điều 7).
 
+**Bộ phụ chọn theo ngành nghề (`nganhKey`).** Một loại hình có thể có bộ phụ nằm trong `NGANH`, `NGANH_THEM` nhưng không có trong `LOAI` (cơ sở không chọn được trong danh sách). Hiện có `'Spa, chăm sóc da'`: loại hình "Spa, cắt tóc, làm đẹp" mà ngành nghề ghi chăm sóc da, spa, thẩm mỹ, massage, phun xăm, điêu khắc, triệt lông, laser, và không có tóc, gội, nail, móng, thì dùng bộ spa (giường, rèm vải, mỹ phẩm, máy xông hơi, máy laser); không thì dùng bộ tiệm tóc (máy sấy tóc, keo xịt tóc). "tóc" so trên chữ có dấu để "tốc độ" không bị nhận là tóc.
+
+- `PHIEU.nganhKey(loai, nganhNghe)` trả tên bộ dùng; `PHIEU.chatLoai(loai, nganhNghe)` trả chất cháy theo bộ đó. Phần mềm (`nganhCS`, `thMau`, `apNganh`, nút gợi ý chất cháy, nhập phiếu) và `tao-file-nhap.js` đều đi qua hai hàm này.
+- Đổi ngành nghề ở mục 1 thì phần mềm tự đổi tình huống, lưu ý, nguồn nhiệt sang bộ mới, nếu chúng vẫn còn đúng như mẫu. Phần đã sửa tay thì giữ.
+- `lanTH` (đám cháy lan theo vật gì) xét vị trí: làm tóc, gội đầu (ghế gội, khăn, keo xịt tóc) trước, rồi phòng chăm sóc da (giường, rèm vải ngăn giường, mỹ phẩm), rồi phòng ngủ; lễ tân, tiếp khách, tư vấn là quầy, sofa, kệ trưng bày. `vanLan` (câu cháy lan chung ở mục III) với spa, tiệm tóc không ghi dầu mỡ, máy hút khói như quán ăn dù cùng nhóm `anuong`.
+- Thêm bộ phụ khác: thêm vào `NGANH`, `NGANH_THEM` và một nhánh trong `nganhKey`; không thêm vào `LOAI`.
+
 Các bộ này nằm ở `NGANH_THEM` ngay sau `NGANH`. Ô mục 11 (`cnch.sapDo`, `cnch.viTri`, `cnch.nguyenNhan`, `cnch.gio2`, `cnch.suCo2`, `cnch.viTri2`, `cnch.nguyenNhan2`, `cnch.soNguoi2`) để trống thì in theo ngành; điền thì in theo ô.
 
 **Quy định phải theo.** NĐ 105/2025 Điều 15 khoản 1 điểm d và chú thích (3) của mẫu PC06 yêu cầu giả định cháy **cả trong và ngoài giờ làm việc**. Vì vậy mỗi bộ có ít nhất một tình huống ngoài giờ (ban đêm). Thời điểm ghi kèm nhãn "(trong giờ làm việc)" hoặc "(ngoài giờ làm việc)".

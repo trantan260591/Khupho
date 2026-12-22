@@ -85,7 +85,7 @@ const anh={matTien:readImg(A.matTien),banDo:readImg(A.banDo),khac:(A.khac||[]).m
     if(!('hangHoa' in (phieu.cs||{})))c.hangHoa=hhTheoLoai(c.loaiHinh,c.hangHoa);/* như khi chọn loại hình trong phần mềm */
     if(danhGia(c).pl2&&!laCo(c.nguyHiem)&&!('nguyHiem' in (phieu.cs||{})))c.nguyHiem='Có';/* thuộc Phụ lục II NĐ 105: PC07 quản lý */
     if(!has(c.nganhNghe))c.nganhNghe=(LOAI[c.loaiHinh]||{}).nn||'';
-    if(!has(c.chatChay))c.chatChay=(LOAI[c.loaiHinh]||{}).chat||'';
+    if(!has(c.chatChay))c.chatChay=PHIEU.chatLoai(c.loaiHinh,c.nganhNghe);
     apNganh(c);/* tình huống, lưu ý, nguồn nhiệt theo ngành nghề – chỉ thay mục còn để mẫu (phiếu tự ghi "th" thì giữ) */
     /* ảnh */
     const toUrl=async im=>{if(!im)return null;const bin=atob(im.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return compress(new Blob([u],{type:im.type}))};
