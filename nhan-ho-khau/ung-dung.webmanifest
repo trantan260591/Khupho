@@ -1,0 +1,17 @@
+{
+  "name": "Quản lý nhân hộ khẩu",
+  "short_name": "Nhân hộ khẩu",
+  "description": "Quản lý hộ, nhân khẩu và làm báo cáo cư trú hằng tháng. Dữ liệu nằm trên máy, đã mã hóa.",
+  "lang": "vi",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f3f2",
+  "theme_color": "#7a1f2b",
+  "icons": [
+    { "src": "bieu-tuong-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "bieu-tuong-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "bieu-tuong-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
