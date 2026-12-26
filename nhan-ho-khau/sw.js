@@ -1,5 +1,5 @@
 /* Giữ phần mềm nhân hộ khẩu dùng được khi mất mạng. Chỉ quản lý thư mục này. */
-const BAN = 'af0c7c2794ef';
+const BAN = 'd15e49dec71a';
 const KHO = 'nhan-ho-khau-' + BAN, TEP = ['./', 'ung-dung.webmanifest', 'bieu-tuong.svg', 'bieu-tuong-180.png', 'bieu-tuong-192.png', 'bieu-tuong-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(KHO).then(c => c.addAll(TEP.map(t => new Request(t, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('nhan-ho-khau-') && x !== KHO).map(x => caches.delete(x)))).then(() => self.clients.claim())));

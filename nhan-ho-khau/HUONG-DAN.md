@@ -2,13 +2,22 @@
 
 Phần mềm một tệp (`index.html`), chạy trên điện thoại và máy tính, không cần mạng sau lần mở đầu. Dữ liệu chỉ nằm trên máy người dùng, luôn ở dạng mã hóa.
 
+## Màn hình
+
+Giao diện làm theo phần mềm cũ của người dùng (màu xanh than, thẻ hộ bấm mở, nút **+** vàng, tấm trượt từ dưới lên). Giữ đúng kiểu này khi sửa.
+
+- **Trang chính**: các ô thống kê, ô tìm, nút lọc theo diện, danh sách hộ. Bấm vào hộ để xem từng người, cạnh mỗi người có 👁️ chi tiết, ✏️ sửa, 🗑️ xóa.
+- **Đầu trang**: 💾 sao lưu, 📊 xuất nhập Excel, 📄 báo cáo CT12, KV8, CV777, 🔑 đổi mật khẩu, 🔒 khóa.
+- **Hàng nút dưới ô tìm**: ⚠️ Đối tượng chú ý, 🔍 Đã xác minh (bật tắt để lọc), 🔄 Biến động, 🧾 Kiểm tra dữ liệu, ⚙️ Cài đặt, 📖 Hướng dẫn.
+
 ## Dùng hằng ngày
 
 1. **Lần đầu trên mỗi máy**: nhập mã kích hoạt, đặt mật khẩu riêng cho máy. Mã kích hoạt không có trong kho này.
-2. **Có thay đổi** (sinh, mất, chuyển đến, chuyển đi, tạm trú, gia hạn, tạm vắng, tách hộ, đổi chủ hộ…): vào Biến động, bấm Ghi biến động. Ghi nhầm thì mở dòng đó và bấm Hủy biến động.
-3. **Sửa chỗ ghi sai**: mở người đó, bấm Sửa thông tin.
-4. **Cuối kỳ**: vào Báo cáo, xử lý các dòng cảnh báo, bấm vào số tăng, giảm để kiểm tên từng người, nhập các số khác (lưu trú, kiểm tra, vi phạm), Xuất Excel báo cáo, rồi Chốt kỳ.
-5. **Hai máy**: vào Sao lưu, chuyển máy. Tạo file ở máy này, chọn file đó ở máy kia để gộp. Hai máy không tự nối với nhau.
+2. **Có thay đổi** (sinh, mất, chuyển đến, chuyển đi, tạm trú, gia hạn, tạm vắng, tách hộ, đổi chủ hộ…): bấm nút **+** rồi chọn Thêm hộ mới, Thêm 1 nhân khẩu hoặc Ghi biến động. Người đi hẳn, qua đời thì bấm 🗑️ và chọn lý do. Ghi nhầm thì vào 🔄 Biến động, mở dòng đó và bấm Hủy biến động này.
+3. **Sửa chỗ ghi sai**: bấm ✏️ cạnh tên người. Địa chỉ, số HSCT sửa ở 🏠 Chi tiết hộ.
+4. **Cuối kỳ**: bấm 📄, xử lý các dòng cảnh báo, bấm vào số tăng, giảm để kiểm tên từng người, nhập các số khác (lưu trú, kiểm tra, vi phạm), 📊 Xuất file, rồi Chốt kỳ.
+5. **Hai máy**: bấm 💾. Tạo file ở máy này, chọn file đó ở máy kia để gộp. Hai máy không tự nối với nhau.
+6. **Đối tượng chú ý, xác minh từ đơn vị khác**: bấm ✏️ ở người đó, cuối biểu mẫu. Tên trường giữ như phần mềm cũ (`p.hs`, `p.xm`). Phần này lưu mã hóa cùng dữ liệu, không ghi vào file Excel xuất ra.
 
 ## Cách tính báo cáo
 
