@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="vi" class="chuaChay">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#b71c1c">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>Phiếu thông tin cơ sở – lập hồ sơ PCCC</title>
+<style>
+:root{--pri:#b71c1c;--bg:#eef1f5;--line:#d5dae1;--txt:#1f2933;--mut:#5b6470;--in:#b9c0ca}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:16px;line-height:1.45;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header{background:var(--pri);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top))}
+header h1{margin:0;font-size:19px;line-height:1.3;max-width:760px;margin:0 auto}
+header p{margin:4px auto 0;font-size:14px;opacity:.92;max-width:760px}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 2px;font-size:17px;color:var(--pri)}
+.hint{font-size:13.5px;color:var(--mut);margin:3px 0 0}
+.card>.hint{margin-bottom:4px}
+.f{display:block;margin:14px 0 0}
+.f>.l{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+.req{color:var(--pri)}
+input,select,textarea{font:inherit;font-size:16px;border:1px solid var(--in);border-radius:8px;padding:10px 11px;width:100%;background:#fff;color:inherit;-webkit-appearance:none;appearance:none}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:34px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #f3b3ad;border-color:var(--pri)}
+input[type=checkbox],input[type=radio]{-webkit-appearance:auto;appearance:auto}
+input[type=date]{-webkit-appearance:auto;appearance:auto;min-height:46px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:15.5px}
+.chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--pri)}
+.rad{display:flex;flex-wrap:wrap;gap:8px}
+.rad label{display:flex;align-items:center;gap:7px;border:1px solid var(--in);border-radius:22px;padding:8px 14px;font-size:15px;background:#fff;cursor:pointer}
+.rad input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
+.rad label.on{border-color:var(--pri);background:#fdecea}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.row2>.f{min-width:0}
+button{font:inherit;font-size:15.5px;border:1px solid var(--in);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;color:inherit}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+button.sm{font-size:14px;padding:7px 11px}
+button.del{color:#b71c1c;border-color:#f3b3ad;background:#fff}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -2px 8px rgba(0,0,0,.07)}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar .st{flex:1;font-size:13.5px;color:var(--mut);min-width:0;line-height:1.3}
+.bar .st b{color:var(--txt)}
+.ptr{border-top:1px solid #eef0f3;padding:9px 0}
+.ptr:first-of-type{border-top:0}
+.ptr .a{display:flex;gap:10px;align-items:center}
+.ptr .a span{flex:1;font-size:15px}
+.ptr .a input{width:78px;text-align:center;flex:none}
+.ptr .b{margin-top:6px}
+.drow{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.drow .t{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14.5px;color:var(--mut)}
+.drow input,.drow select{margin-top:7px}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.acts button{width:100%;text-align:left}
+.note{background:#fff8e1;border:1px solid #f1d48a;border-radius:10px;padding:10px 12px;font-size:14.5px;margin-top:10px}
+.ok{background:#e8f5e9;border-color:#a5d6a7}
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.modal .box{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.modal h3{margin:0 0 8px;font-size:17px;color:var(--pri)}
+.modal textarea{min-height:240px;font-size:14px}
+.miss a{color:var(--pri)}
+ol.buoc{margin:12px 0 0;padding-left:22px}
+ol.buoc>li{margin:0 0 12px;font-size:15.5px;line-height:1.45}
+ol.buoc button{width:100%;margin-top:8px;text-align:center}
+#maTxt{min-height:110px;font-size:12px;word-break:break-all;margin-top:8px}
+details.khac{margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+details.khac summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2933;color:#fff;padding:10px 16px;border-radius:20px;font-size:14.5px;z-index:30;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+[hidden]{display:none!important}
+/* Khi phần chạy của phiếu chưa chạy (iPhone mở tệp ở chế độ xem trước): chỉ hiện lời hướng dẫn */
+#chuaChay{display:none;margin:0 0 12px;font-size:16px;line-height:1.5}
+#chuaChay a{color:var(--pri);font-weight:600;word-break:break-all}
+.chuaChay #chuaChay{display:block}
+.chuaChay #gioiThieu,.chuaChay #secGui,.chuaChay .bar{display:none}
+@media (min-width:700px){.modal{align-items:center}.modal .box{border-radius:16px}}
+#print{display:none}
+
+/* ===== BẢN IN ===== */
+@media print{
+  @page{size:A4;margin:14mm 14mm 14mm 20mm}
+  body{background:#fff;padding:0;font-family:"Times New Roman",Times,serif;font-size:12.5pt;line-height:1.35;color:#000}
+  header,main,.bar,.modal,.toast{display:none!important}
+  #print{display:block}
+  .pt{text-align:center;font-weight:bold;font-size:15pt;margin:0}
+  .ps{text-align:center;font-style:italic;margin:2px 0 8px}
+  .pn{font-size:10.5pt;font-style:italic;text-align:center;margin:0 0 6px}
+  #print h3{font-size:12.5pt;margin:10px 0 3px;text-transform:uppercase;break-after:avoid;page-break-after:avoid}
+  table.kv{width:100%;border-collapse:collapse}
+  table.kv td{vertical-align:top;padding:2px 0}
+  table.kv td.k{width:42%;padding-right:6px}
+  .v{border-bottom:1px dotted #000;min-height:1.35em;display:block}
+  .v.b{font-weight:bold}
+  .dl{border-bottom:1px dotted #000;height:1.45em}
+  table.g{width:100%;border-collapse:collapse;margin-top:3px}
+  table.g th,table.g td{border:1px solid #000;padding:3px 5px;vertical-align:top;font-size:11.5pt}
+  table.g th{font-weight:bold;text-align:center}
+  table.g td.c{text-align:center}
+  table.g tr{break-inside:avoid;page-break-inside:avoid}
+  .op{white-space:nowrap;margin-right:14px;display:inline-block}
+  .box{break-inside:avoid;page-break-inside:avoid;margin-top:4px}
+  .box svg{width:100%;height:auto;display:block}
+  .ky{display:flex;justify-content:flex-end;margin-top:14px;break-inside:avoid;page-break-inside:avoid}
+  .mai{margin-top:12px;font-size:8.5pt;color:#333;break-inside:avoid;page-break-inside:avoid;border-top:1px solid #999;padding-top:4px}
+  .mac{font-family:"Courier New",Courier,monospace;font-size:7pt;line-height:1.25;word-break:break-all;margin-top:2px}
+  .ky div{text-align:center;width:58%}
+  .sec{break-inside:auto}
+  .pb{break-before:page;page-break-before:always}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>PHIẾU THÔNG TIN CƠ SỞ<br><span style="font-weight:normal;font-size:15px">phục vụ lập hồ sơ phòng cháy, chữa cháy và cứu nạn, cứu hộ</span></h1>
+</header>
+<main id="app">
+  <div class="note" id="chuaChay">
+    <b>⚠ Điện thoại đang mở phiếu ở chế độ xem trước nên chưa điền được.</b><br>
+    Thường gặp trên iPhone khi bấm vào tệp phiếu gửi qua Zalo: máy chỉ cho xem, không hiện các ô để điền.<br><br>
+    <b>Cách mở để điền:</b> bấm vào đường link dưới đây, máy sẽ mở phiếu bằng trình duyệt:<br>
+    <a href="https://trantan260591.github.io/Khupho/phieu-thong-tin.html">https://trantan260591.github.io/Khupho/phieu-thong-tin.html</a><br><br>
+    Nếu bấm không mở được, hãy nhắn cán bộ gửi <b>đường link</b> của phiếu (không gửi tệp).
+  </div>
+  <div class="note" id="trongApp" hidden style="margin:0 0 12px"></div>
+  <div class="card" id="gioiThieu">
+    <p style="margin:0">Anh/chị điền các mục dưới đây. Mục có dấu <b class="req">*</b> là bắt buộc, mục nào không biết thì để trống.</p>
+    <p class="hint">Phiếu <b>tự lưu trên điện thoại này</b>, có thể điền dần, tắt đi mở lại vẫn còn. Điền xong bấm <b>“Gửi cho cán bộ”</b> ở cuối trang. Thông tin chỉ nằm trên máy của anh/chị cho tới khi anh/chị tự gửi đi.</p>
+  </div>
+  <div id="form"></div>
+  <div class="card" id="secGui">
+    <h2>9. Gửi phiếu</h2>
+    <p class="hint">Điền xong, bấm “Gửi cho cán bộ”. Phiếu được chép thành <b>một tin nhắn</b>, anh/chị dán vào Zalo gửi cho cán bộ là xong.</p>
+    <div class="acts">
+      <button class="pri" data-act="gui">📤 Gửi cho cán bộ</button>
+      <button data-act="in">🖨 In phiếu đã điền / lưu PDF</button>
+      <button data-act="inTrong">📄 In phiếu trống (để điền tay)</button>
+      <button class="del" data-act="moi">🗑 Xóa phiếu này, làm phiếu mới</button>
+    </div>
+  </div>
+</main>
+<div class="bar"><div class="in"><div class="st" id="st"></div><button class="pri" data-act="gui">📤 Gửi cho cán bộ</button></div></div>
+
+<div class="modal" id="mGui" hidden><div class="box">
+  <h3>Gửi phiếu cho cán bộ</h3>
+  <div id="guiMiss"></div>
+  <ol class="buoc">
+    <li>Bấm nút dưới đây để <b>chép phiếu</b> thành một tin nhắn.
+      <button class="pri" data-act="chepMa" id="bChepMa" disabled>Đang chuẩn bị phiếu…</button>
+      <div id="chepKq"></div>
+    </li>
+    <li>Mở <b>Zalo</b>, vào khung chat với cán bộ.</li>
+    <li><b>Giữ tay</b> vào ô nhập tin nhắn → chọn <b>Dán</b> → bấm <b>Gửi</b>.</li>
+  </ol>
+  <p class="hint" style="margin-top:0">Tin nhắn có một đoạn mã dài, đó là toàn bộ phiếu. Anh/chị không cần đọc hay sửa đoạn mã, cứ dán và gửi nguyên cả tin nhắn.</p>
+  <button data-act="shareMa" id="bShareMa" hidden style="width:100%">📤 Hoặc gửi bằng nút Chia sẻ của điện thoại</button>
+  <details class="khac"><summary>Cách khác (nếu cán bộ dặn)</summary>
+    <div class="acts">
+      <button data-act="share" id="bShare">📎 Gửi phiếu dạng tệp qua Zalo, email…</button>
+      <button data-act="taiVe" id="bTaiVe">💾 Lưu phiếu dạng tệp về máy</button>
+      <button data-act="chep">📝 Chép bản chữ dễ đọc (không có mã)</button>
+    </div>
+    <p class="hint" id="guiInfo"></p>
+  </details>
+  <div id="guiOk"></div>
+  <div style="margin-top:12px;text-align:right"><button data-act="dong">Đóng</button></div>
+</div></div>
+
+<div class="modal" id="mChep" hidden><div class="box">
+  <h3>Nội dung phiếu dạng chữ</h3>
+  <p class="hint" id="chepMsg"></p>
+  <textarea id="chepTxt"></textarea>
+  <div style="margin-top:10px;display:flex;gap:10px;justify-content:flex-end"><button data-act="chepLai">Chép lại</button><button data-act="dong">Đóng</button></div>
+</div></div>
+
+<div class="toast" id="toast" hidden></div>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* <<PHIEU-CHUNG  Khối này có Y HỆT ở phieu-thong-tin.html và phuong-an-pccc.html: sửa ở một nơi thì chép sang nơi kia
+   (kiểm tra: node cong-cu/kiem-tra-dong-bo.js). Gồm danh mục, giá trị mặc định của phiếu, cách chuyển phiếu thành hồ sơ
+   của phần mềm (toCS) và mã gửi bằng tin nhắn. */
+const PHIEU=(()=>{
+/* Danh mục (LOAI giữ khớp với LOAI riêng của phần mềm) */
+const LOAI={
+ 'Cửa hàng tạp hóa':{nn:'Bán lẻ hàng tạp hóa, đồ dùng gia đình',kd:'kinh doanh mua bán lẻ hàng tạp hóa',chat:'hàng hóa tiêu dùng (bánh kẹo, mì gói, dầu ăn, nước giải khát, đồ nhựa gia dụng, giấy, bao bì carton, túi nilon...), kệ trưng bày bằng gỗ, xe máy'},
+ 'Bán lẻ trái cây, thực phẩm':{nn:'Bán lẻ trái cây, thực phẩm',kd:'kinh doanh mua bán lẻ trái cây',chat:'thùng carton, sọt nhựa, bao bì, túi nilon, bàn ghế, xe máy'},
+ 'Bán lẻ quần áo, giày dép':{nn:'Bán lẻ hàng may mặc, giày, dép, hàng da và giả da',kd:'kinh doanh mua bán lẻ quần áo, giày dép',chat:'quần áo, vải, giày dép, túi xách (vải, da, nhựa, cao su), bao bì nilon, carton, ma-nơ-canh nhựa, kệ tủ gỗ'},
+ 'Nhà hàng, quán ăn':{nn:'Dịch vụ ăn uống',kd:'kinh doanh dịch vụ ăn uống',chat:'bàn ghế gỗ, nhựa, thực phẩm, dầu mỡ ăn, khí gas hóa lỏng (LPG), khăn, rèm vải, bao bì giấy',gas:1},
+ 'Quán cà phê, giải khát':{nn:'Dịch vụ phục vụ đồ uống',kd:'kinh doanh cà phê, giải khát',chat:'bàn ghế gỗ, nhựa, nệm ghế, rèm vải, đồ trang trí, bao bì giấy, ly nhựa'},
+ 'Cửa hàng điện thoại, điện máy':{nn:'Bán lẻ thiết bị điện, điện tử, điện thoại',kd:'kinh doanh thiết bị điện, điện tử',chat:'thiết bị điện, điện tử vỏ nhựa, pin lithium, thùng carton, xốp đóng gói, kệ tủ gỗ'},
+ 'Thiết bị điện, dây cáp điện':{nn:'Bán lẻ dây cáp điện, thiết bị điện, đèn chiếu sáng',kd:'kinh doanh dây cáp điện, thiết bị điện',chat:'dây cáp điện bọc nhựa PVC, thiết bị điện vỏ nhựa (công tắc, ổ cắm, cầu dao), bóng đèn, đèn LED, ống luồn dây điện bằng nhựa, thùng carton, bao bì nilon, kệ gỗ'},
+ 'Sửa chữa xe máy':{nn:'Bảo dưỡng, sửa chữa mô tô, xe máy',kd:'sửa chữa, bảo dưỡng xe máy',chat:'xăng, dầu, nhớt, săm lốp cao su, phụ tùng nhựa, giẻ lau dính dầu, xe máy của khách',xang:1},
+ 'Vật liệu xây dựng, sơn':{nn:'Bán lẻ vật liệu xây dựng, sơn',kd:'kinh doanh vật liệu xây dựng, sơn',chat:'sơn, dung môi, keo dán, ống nhựa, dây điện, gỗ, bao bì'},
+ 'Spa, cắt tóc, làm đẹp':{nn:'Dịch vụ cắt tóc, làm đẹp',kd:'kinh doanh dịch vụ làm đẹp',chat:'hóa mỹ phẩm (cồn, keo xịt tóc, thuốc nhuộm), khăn, ghế nệm, rèm vải, đồ trang trí nhựa'},
+ 'Nhà trọ, nhà nghỉ':{nn:'Dịch vụ lưu trú ngắn ngày',kd:'kinh doanh dịch vụ lưu trú',chat:'giường, nệm, chăn màn, rèm vải, tủ gỗ, đồ dùng cá nhân, xe máy, xe điện'},
+ 'Kho hàng':{nn:'Kho bãi, lưu giữ hàng hóa',kd:'kho chứa hàng hóa',chat:'hàng hóa xếp chồng (bao bì giấy, carton, nhựa, vải...), pallet gỗ',kho:1},
+ 'Văn phòng công ty':{nn:'Hoạt động văn phòng',kd:'văn phòng làm việc',chat:'bàn ghế, tủ hồ sơ, giấy tờ, máy vi tính, thiết bị văn phòng',vp:1},
+ 'Khác':{nn:'',kd:'kinh doanh',chat:'hàng hóa, vật dụng, trang thiết bị phục vụ kinh doanh và sinh hoạt (gỗ, giấy, vải, nhựa...)'}
+};
+/* [mã, tên ghi vào hồ sơ, đơn vị, tên hiện cho cơ sở] */
+const PTL=[
+ ['bb4','Bình bột chữa cháy xách tay loại 4kg','Bình','Bình bột chữa cháy 4kg'],
+ ['bb8','Bình bột chữa cháy xách tay loại 8kg','Bình','Bình bột chữa cháy 8kg'],
+ ['co3','Bình khí CO2 chữa cháy xách tay loại 3kg','Bình','Bình khí CO2 3kg'],
+ ['co5','Bình khí CO2 chữa cháy xách tay loại 5kg','Bình','Bình khí CO2 5kg'],
+ ['bn','Bình chữa cháy gốc nước','Bình','Bình chữa cháy gốc nước'],
+ ['exit','Đèn chỉ dẫn thoát nạn','Cái','Đèn chỉ dẫn thoát nạn (đèn EXIT)'],
+ ['den','Đèn chiếu sáng sự cố','Cái','Đèn sự cố (tự sáng khi mất điện)'],
+ ['bc','Thiết bị báo cháy độc lập (đầu báo khói)','Cái','Đầu báo cháy, báo khói'],
+ ['nq','Nội quy, tiêu lệnh PCCC','Cái','Nội quy, tiêu lệnh PCCC'],
+ ['bang','Bảng chỉ dẫn PCCC','Cái','Biển, bảng chỉ dẫn PCCC'],
+ ['bua','Búa tạ','Cái','Búa'],
+ ['xb','Xà beng','Cái','Xà beng'],
+ ['kim','Kìm cắt cộng lực','Cái','Kìm cộng lực'],
+ ['mn','Mặt nạ phòng độc','Cái','Mặt nạ phòng độc'],
+ ['thang','Thang','Cái','Thang (thang nhôm, thang dây)'],
+ ['chan','Chăn chữa cháy','Cái','Chăn chữa cháy (chăn chiên)'],
+ ['cang','Cáng cứu thương','Cái','Cáng cứu thương'],
+ ['tui','Túi cứu thương','Cái','Túi sơ cứu, cứu thương'],
+ ['denpin','Đèn pin','Cái','Đèn pin']
+];
+const KC=[['tường gạch, sàn bê tông cốt thép','Nhà xây: tường gạch, sàn bê tông'],['tường gạch, mái tôn','Tường gạch, mái tôn'],['khung thép, mái tôn','Khung thép, mái tôn'],['khac','Khác']];
+
+/* Tiện ích */
+const has=v=>String(v??'').trim()!=='';
+const num=s=>parseFloat(String(s??'').replace(',','.'))||0;
+const vn=x=>String(x).replace('.',',');/* số thập phân viết dấu phẩy */
+const pad2=n=>{n=String(n).trim();return /^\d$/.test(n)?'0'+n:n};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();
+const cap1=s=>{s=String(s||'').trim();return s?s[0].toLocaleUpperCase('vi')+s.slice(1):s};
+const low1=s=>{s=String(s||'').trim();return s&&!/^[A-ZÀ-Ỹ]{2}/.test(s)?s[0].toLocaleLowerCase('vi')+s.slice(1):s};
+const UP=s=>String(s||'').trim().toLocaleUpperCase('vi');
+const TEN=s=>String(s||'').trim().replace(/\s+/g,' ').split(' ').map(w=>w?w[0].toLocaleUpperCase('vi')+w.slice(1).toLocaleLowerCase('vi'):w).join(' ');
+const uid=()=>'pcs'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const dmy=s=>{const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+const duongTen=s=>String(s||'').trim().replace(/^(đường|duong)\s+/i,'');
+const duongDayDu=s=>{s=String(s||'').trim();if(!s)return '';return /^(đường|hẻm|hem|ngõ|ngách|kiệt|phố|quốc lộ|tỉnh lộ|hương lộ|tỉnh lộ)/i.test(s)?s:'đường '+s};
+const sach=s=>low1(String(s||'').trim().replace(/^(dùng làm|dùng để|để làm|dùng|làm)\s+/i,'').replace(/[.。]+$/,''));
+function blank(){return{id:uid(),created:Date.now(),updated:Date.now(),tinhTp:'Thành phố Hồ Chí Minh',pccc:'khong',ketCau:KC[0][0],cnKd:true,cnO:true,soCauThang:'1',cauThangLoai:'bằng bê tông cốt thép',cuaChinh:'cửa cuốn',cuaSau:'',bep:'',banGas:'khong',huong:'',xeVao:'',truNuoc:'',pt:{},pt2:[],doi:[{hoTen:'',sdt:'',qh:'Chủ cơ sở'},{hoTen:'',sdt:'',qh:'Người nhà'},{hoTen:'',sdt:'',qh:'Nhân viên'}],ngayKhai:today()}}
+/* ===== Các tầng ===== */
+function tangs(x){
+  const n=Math.min(10,Math.max(1,Math.round(num(x.soTang))||1));
+  const a=[{k:'tret',t:'Tầng trệt'}];if(x.coLung)a.push({k:'lung',t:'Tầng lửng'});
+  for(let i=1;i<n;i++)a.push({k:'lau'+i,t:n-1===1?'Tầng lầu':'Tầng lầu '+i});
+  return a;
+}
+const tangsIn=x=>[...tangs(x),...(x.sanThuong?[{k:'st',t:'Sân thượng'}]:[])];
+
+/* ===== Chuyển thành hồ sơ của phần mềm ===== */
+const TH_MAU=[
+ {viTri:'khu vực kinh doanh buôn bán',thoiDiem:'20 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Do bắt lửa từ tàn thuốc lá, đèn dầu, nến... và lửa từ các nguồn khác',chatChay:'Vật dụng sinh hoạt, hàng hóa, xe máy, xe đạp, xe điện',dienTich:'30',soNguoi:'02',tang:1},
+ {viTri:'khu vực chứa hàng hóa phía sau',thoiDiem:'14 giờ 00 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện tại ổ cắm, dây dẫn điện',chatChay:'Hàng hóa, bao bì, thùng carton',dienTich:'20',soNguoi:'02',tang:1},
+ {viTri:'khu vực phòng ngủ, sinh hoạt',thoiDiem:'10 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện (quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng...)',chatChay:'quạt máy, cục sạc dự phòng, các thiết bị điện đa dụng, chăn màn, quần áo',dienTich:'30',soNguoi:'02',tang:2}];
+/* nhà trọ, nhà nghỉ: tình huống theo kiểu cháy hay gặp (xe sạc điện ở tầng trệt chặn lối ra; phòng trọ tầng trên; công tơ, tủ điện chung) */
+const TH_TRO=[
+ {viTri:'khu vực để xe máy ở tầng trệt',thoiDiem:'01 giờ 30 ngày X tháng Y năm N',nguyenNhan:'Cháy do sự cố chập điện khi sạc pin xe máy điện, xe đạp điện qua đêm',chatChay:'Xe máy, xe điện (xăng, pin lithium, nhựa, cao su), vật dụng để ở khu để xe',dienTich:'30',soNguoi:'02',tang:1},
+ {viTri:'phòng trọ ở tầng trên',thoiDiem:'21 giờ 00 ngày X tháng Y năm N',nguyenNhan:'Cháy do chập điện tại ổ cắm, dây dẫn, thiết bị điện (sạc điện thoại, quạt, ấm siêu tốc) hoặc sơ suất khi đun nấu trong phòng',chatChay:'Giường, nệm, chăn màn, quần áo, tủ gỗ, đồ dùng sinh hoạt',dienTich:'15',soNguoi:'02',tang:2},
+ {viTri:'khu vực công tơ điện, tủ điện gần lối ra vào',thoiDiem:'14 giờ 00 ngày X tháng Y năm N',nguyenNhan:'Cháy do quá tải, chập điện tại công tơ, dây dẫn điện chung',chatChay:'Dây điện, vỏ nhựa công tơ, vật dụng để gần tủ điện',dienTich:'10',soNguoi:'02',tang:1}];
+/* Tình huống giả định, lưu ý an toàn, nguồn nhiệt theo ngành nghề. NĐ 105/2025 Điều 15 khoản 1 điểm d và hướng dẫn (3) Mẫu PC06:
+   giả định cháy TRONG và NGOÀI giờ làm việc, tại nơi tập trung đông người, khu vực có nguy hiểm về cháy, nổ; tình huống 1 phức tạp nhất.
+   tang: 1 = tầng trệt, 9 = tầng trên cùng; viTri1 = vị trí khi nhà chỉ có 01 tầng; ko = thay tình huống ở tầng trên khi không có người ở lại */
+const NGAY=' ngày X tháng Y năm N',TG=NGAY+' (trong giờ làm việc)',NG=NGAY+' (ngoài giờ làm việc)';
+const TREN={viTri:'khu vực phòng ngủ, sinh hoạt',thoiDiem:'12 giờ 30'+TG,nguyenNhan:'Cháy do chập điện tại ổ cắm, dây dẫn điện, sạc điện thoại, sạc dự phòng, quạt máy, máy lạnh hoạt động liên tục',chatChay:'Giường, nệm, chăn màn, quần áo, tủ gỗ, thiết bị điện',dienTich:'20',soNguoi:'01',tang:9};
+const KO={viTri:'khu vực chứa hàng, đồ dùng ở tầng trên',viTri1:'khu vực phía sau nhà',nguyenNhan:'Cháy do chập điện tại ổ cắm, dây dẫn điện, đèn chiếu sáng ở khu vực ít người qua lại, phát hiện chậm',chatChay:'Hàng hóa dự trữ, bao bì, thùng carton, đồ dùng',soNguoi:'01'};
+const KHOI_XE='khu vực để xe máy (xăng, nhựa, cao su)';
+const NGANH={
+ 'Cửa hàng tạp hóa':{
+  th:[{viTri:'khu vực trưng bày, bán hàng',thoiDiem:'01 giờ 30'+NG,nguyenNhan:'Cháy do chập điện tại tủ mát, tủ đông chạy liên tục qua đêm hoặc ổ cắm, dây dẫn điện quá tải',chatChay:'Hàng hóa tiêu dùng (bánh kẹo, mì gói, dầu ăn, đồ nhựa, giấy, bao bì carton, túi nilon), kệ gỗ, xe máy để trong nhà',dienTich:'30',soNguoi:'02',tang:1},
+   {viTri:'khu vực chứa hàng hóa phía sau',thoiDiem:'15 giờ 00'+TG,nguyenNhan:'Cháy do tàn thuốc lá, nhang thắp bàn thờ rơi vào bao bì, thùng carton hoặc chập điện tại ổ cắm, dây dẫn điện',chatChay:'Hàng hóa, bao bì, thùng carton, túi nilon, kệ gỗ',dienTich:'20',soNguoi:'02',tang:1},TREN],
+  ky:'Không có',khoi:'Khu vực trưng bày, chứa hàng hóa ở tầng trệt (hàng nhựa, túi nilon, xốp, bao bì, dầu ăn); khi cháy sinh nhiều khói, khí độc',
+  nhiet:'tủ mát, tủ đông, máy lạnh hoạt động liên tục',dd:'Hàng hóa đa dạng, xếp dày trên kệ và sát lối đi; tủ mát, tủ đông chạy liên tục cả ngày đêm; ban đêm cửa đóng kín, hàng hóa và xe máy để ở tầng trệt nằm ngay trên lối ra duy nhất.'},
+ 'Bán lẻ trái cây, thực phẩm':{
+  th:[{viTri:'khu vực bày bán, tủ mát',thoiDiem:'01 giờ 00'+NG,nguyenNhan:'Cháy do chập điện tại tủ mát, tủ đông, máy nén lạnh chạy liên tục qua đêm hoặc ổ cắm, dây dẫn điện quá tải',chatChay:'Thùng carton, sọt nhựa, thùng xốp, túi nilon, kệ gỗ, tủ mát (vỏ nhựa, mút xốp cách nhiệt), xe máy',dienTich:'25',soNguoi:'02',tang:1},
+   {viTri:'khu vực chứa thùng carton, sọt nhựa phía sau',thoiDiem:'14 giờ 00'+TG,nguyenNhan:'Cháy do tàn thuốc lá, nhang thắp hoặc chập điện tại ổ cắm, dây dẫn điện gần nơi chứa bao bì',chatChay:'Thùng carton, sọt nhựa, thùng xốp, bao bì, túi nilon',dienTich:'15',soNguoi:'02',tang:1},TREN],
+  ky:'Không có',khoi:'Khu vực chứa thùng xốp, sọt nhựa, túi nilon và tủ mát, tủ đông (mút xốp cách nhiệt); khi cháy sinh nhiều khói, khí độc',
+  nhiet:'tủ mát, tủ đông, máy nén lạnh hoạt động liên tục',dd:'Thùng xốp, sọt nhựa, túi nilon, thùng carton chứa hàng để nhiều, xếp chồng; tủ mát, tủ đông, máy nén lạnh chạy liên tục cả ngày đêm.'},
+ 'Bán lẻ quần áo, giày dép':{
+  th:[{viTri:'khu vực trưng bày quần áo, giày dép',thoiDiem:'00 giờ 30'+NG,nguyenNhan:'Cháy do chập điện tại đèn chiếu sáng, đèn rọi, đèn trang trí đặt sát hàng vải hoặc bảng hiệu đèn led không tắt qua đêm',chatChay:'Quần áo, vải, giày dép, túi xách (vải, da, giả da, cao su), ma-nơ-canh nhựa, kệ tủ gỗ, rèm vải',dienTich:'40',soNguoi:'02',tang:1},
+   {viTri:'khu vực kho chứa hàng, phòng thử đồ',thoiDiem:'16 giờ 00'+TG,nguyenNhan:'Cháy do bàn ủi hơi, máy là quần áo quên tắt hoặc chập điện tại ổ cắm, dây dẫn điện',chatChay:'Quần áo, vải, bao bì nilon, thùng carton, rèm vải',dienTich:'15',soNguoi:'04',tang:1},TREN],
+  ky:'Không có',khoi:'Khu vực trưng bày, kho chứa quần áo, giày dép (vải sợi tổng hợp, da, giả da, cao su, nhựa, nilon); khi cháy lan rất nhanh, sinh nhiều khói đen, khí độc',
+  nhiet:'đèn chiếu sáng, đèn rọi, đèn trang trí đặt gần hàng vải; bàn ủi hơi',dd:'Hàng vải, sợi tổng hợp, da, giả da treo dày trên giá, móc và trần; cháy lan theo bề mặt rất nhanh, sinh nhiều khói đen, khí độc; nhiều đèn chiếu sáng, đèn rọi đặt gần hàng.'},
+ 'Nhà hàng, quán ăn':{
+  th:[{viTri:'khu vực bếp nấu',thoiDiem:'18 giờ 30'+NGAY+' (trong giờ làm việc, đông khách)',nguyenNhan:'Cháy do rò rỉ khí gas tại van, dây dẫn bình gas gặp lửa bếp; dầu mỡ trong chảo quá nhiệt bốc cháy lan lên máy hút khói, ống thoát khói bám dầu mỡ',chatChay:'Khí gas hóa lỏng (LPG), dầu mỡ ăn, thực phẩm, bàn ghế gỗ, nhựa, khăn, rèm vải',dienTich:'20',soNguoi:'10',tang:1},
+   {viTri:'khu vực bếp, kho chứa thực phẩm',thoiDiem:'02 giờ 00'+NG,nguyenNhan:'Cháy do chập điện tại tủ đông, tủ mát chạy liên tục qua đêm hoặc than, củi trong bếp chưa được dập tắt hết sau khi đóng cửa',chatChay:'Dầu mỡ ăn, thực phẩm khô, bao bì, bàn ghế, bình gas',dienTich:'20',soNguoi:'02',tang:1},TREN],
+  ko:{viTri:'khu vực phục vụ khách ở tầng trên',viTri1:'khu vực phục vụ khách',nguyenNhan:'Cháy do lẩu, bếp gas mini, bếp cồn phục vụ tại bàn ăn hoặc chập điện tại máy lạnh, đèn trang trí',chatChay:'Bàn ghế, khăn trải bàn, rèm vải, đồ trang trí, cồn khô, bình gas mini',soNguoi:'10'},
+  ky:'Dầu mỡ ăn tại khu vực bếp (khi đang cháy không dùng nước để dập vì gây bắn, bùng cháy mạnh; dùng nắp đậy, chăn chữa cháy hoặc bình bột)',
+  khoi:'Khu vực bếp (dầu mỡ, gas) và khu vực phục vụ khách (bàn ghế nhựa, nệm, rèm vải, đồ trang trí); khi cháy sinh nhiều khói, khí độc',
+  no:'Khu vực bếp và nơi đặt bình gas hóa lỏng (LPG): khí gas rò rỉ tích tụ ở chỗ thấp có thể gây cháy, nổ',
+  nhiet:'bếp gas, bếp than, bếp nướng chế biến món ăn; lẩu, bếp gas mini, bếp cồn tại bàn ăn; dầu mỡ quá nhiệt',dd:'Khu vực bếp thường xuyên sử dụng lửa trần (bếp gas, bếp than), dầu mỡ ở nhiệt độ cao, máy hút khói và ống thoát khói bám dầu mỡ; giờ cao điểm tập trung đông khách, nhiều người không thông thuộc lối thoát nạn.'},
+ 'Quán cà phê, giải khát':{
+  th:[{viTri:'khu vực phục vụ khách',thoiDiem:'19 giờ 30'+NGAY+' (trong giờ làm việc, đông khách)',nguyenNhan:'Cháy do chập điện tại máy lạnh, đèn trang trí, dây điện đi nổi hoặc tàn thuốc lá của khách rơi vào nệm ghế, rèm vải',chatChay:'Bàn ghế gỗ, nhựa, nệm ghế, rèm vải, đồ trang trí, cây giả, bao bì giấy, ly nhựa',dienTich:'30',soNguoi:'10',tang:1},
+   {viTri:'khu vực quầy pha chế',thoiDiem:'23 giờ 30'+NG,nguyenNhan:'Cháy do chập điện tại máy pha cà phê, máy xay, tủ mát, tủ đông, bình đun nước nóng không tắt khi đóng cửa',chatChay:'Quầy gỗ, ly nhựa, bao bì giấy, đường, cà phê, thiết bị điện vỏ nhựa',dienTich:'15',soNguoi:'02',tang:1},TREN],
+  ko:{viTri:'khu vực phục vụ khách ở tầng trên',viTri1:'khu vực kho chứa nguyên liệu, bao bì phía sau',nguyenNhan:'Cháy do chập điện tại máy lạnh, đèn trang trí, dây điện đi nổi hoặc tàn thuốc lá của khách',chatChay:'Bàn ghế, nệm ghế, rèm vải, đồ trang trí, bao bì giấy',soNguoi:'08'},
+  ky:'Không có',khoi:'Khu vực phục vụ khách (nệm ghế, rèm vải, đồ trang trí bằng nhựa, xốp); khi cháy sinh nhiều khói, khí độc',
+  nhiet:'máy pha cà phê, máy xay, tủ mát, đèn trang trí, dây điện đi nổi; tàn thuốc lá của khách',dd:'Buổi tối và cuối tuần tập trung đông khách; trang trí nhiều bằng vật liệu dễ cháy (rèm vải, cây giả, đèn dây); khách hút thuốc tại chỗ; thiết bị pha chế, tủ mát hoạt động liên tục.'},
+ 'Cửa hàng điện thoại, điện máy':{
+  th:[{viTri:'khu vực trưng bày, sạc pin',thoiDiem:'02 giờ 00'+NG,nguyenNhan:'Cháy do pin lithium của điện thoại, sạc dự phòng, loa, xe điện đang sạc qua đêm bị phồng, chập, quá nhiệt gây cháy, nổ',chatChay:'Thiết bị điện tử vỏ nhựa, pin lithium, sạc dự phòng, thùng carton, xốp đóng gói, kệ tủ gỗ, xe máy',dienTich:'25',soNguoi:'02',tang:1},
+   {viTri:'khu vực sửa chữa, kỹ thuật',thoiDiem:'10 giờ 00'+TG,nguyenNhan:'Cháy do máy hàn, máy khò nhiệt sửa chữa để gần vật liệu dễ cháy hoặc pin lithium bị đâm thủng, đoản mạch khi tháo lắp',chatChay:'Pin lithium, linh kiện điện tử, vỏ nhựa, cồn vệ sinh, giấy, bao bì',dienTich:'10',soNguoi:'03',tang:1},TREN],
+  ky:'Thiết bị điện, điện tử đang có điện (phải ngắt điện trước khi dùng nước chữa cháy)',
+  khoi:'Khu vực trưng bày, kho chứa thiết bị điện tử, pin lithium (vỏ nhựa, linh kiện, pin); khi cháy sinh nhiều khói, khí độc',
+  no:'Nơi để, sạc pin lithium, sạc dự phòng, xe điện (pin quá nhiệt có thể phồng, nổ, tái cháy sau khi đã dập)',
+  nhiet:'pin lithium, sạc dự phòng, thiết bị đang sạc điện; máy hàn, máy khò nhiệt sửa chữa',dd:'Lượng lớn pin lithium (điện thoại, sạc dự phòng, loa, đồng hồ) trưng bày và sạc thường xuyên, có cả qua đêm; pin bị lỗi, va đập, quá nhiệt có thể tự cháy, nổ; khu vực sửa chữa sử dụng máy hàn, máy khò nhiệt.'},
+ 'Thiết bị điện, dây cáp điện':{
+  th:[{viTri:'khu vực chứa dây cáp điện',thoiDiem:'02 giờ 00'+NG,nguyenNhan:'Cháy do chập điện tại ổ cắm, dây dẫn, đèn chiếu sáng gần nơi xếp các cuộn dây cáp điện, lửa bén vào lớp vỏ nhựa của dây',chatChay:'Cuộn dây cáp điện bọc nhựa PVC, thùng carton, bao bì nilon, kệ gỗ',dienTich:'20',soNguoi:'02',tang:1},
+   {viTri:'khu vực trưng bày, cắm thử thiết bị điện, đèn chiếu sáng',thoiDiem:'15 giờ 00'+TG,nguyenNhan:'Cháy do chập điện khi đấu nối, cắm thử bóng đèn, thiết bị điện cho khách; ổ cắm nối dài cắm nhiều thiết bị bị quá tải phát sinh tia lửa điện',chatChay:'Thiết bị điện vỏ nhựa, bóng đèn, đèn LED, hộp giấy, dây cáp điện bọc nhựa PVC',dienTich:'10',soNguoi:'03',tang:1},TREN],
+  ky:'Thiết bị điện, dây dẫn đang có điện (phải ngắt điện trước khi dùng nước chữa cháy)',
+  khoi:'Khu vực chứa, trưng bày dây cáp điện bọc nhựa PVC, thiết bị điện vỏ nhựa; khi cháy sinh khói đen dày đặc và khí độc (CO, hydro clorua – HCl) gây ngạt, bỏng đường hô hấp',
+  no:'Không có',
+  nhiet:'chập điện, tia lửa điện khi đấu nối, cắm thử bóng đèn, thiết bị điện cho khách; ổ cắm nối dài quá tải',dd:'Hàng hóa chủ yếu là các cuộn dây cáp điện bọc nhựa PVC xếp chồng cao, sát nhau; vỏ nhựa bị nung nóng cháy lan dọc theo cuộn dây, nhựa nóng chảy nhỏ giọt làm cháy lan xuống các cuộn phía dưới; khi cháy tạo khói đen dày đặc và khí hydro clorua (HCl) rất độc; các chồng dây nặng có thể đổ sập khi cháy.'},
+ 'Sửa chữa xe máy':{
+  th:[{viTri:'khu vực để xe của khách',thoiDiem:'01 giờ 00'+NG,nguyenNhan:'Cháy do chập điện từ ắc quy, hệ thống điện xe máy, xe điện của khách để lại qua đêm hoặc sạc ắc quy, sạc xe điện qua đêm',chatChay:'Xe máy (xăng trong bình, nhựa, cao su), xe điện (pin lithium), săm lốp, dầu nhớt, giẻ lau dính dầu',dienTich:'30',soNguoi:'02',tang:1},
+   {viTri:'khu vực sửa chữa xe',thoiDiem:'09 giờ 30'+TG,nguyenNhan:'Cháy do xăng rò rỉ khi tháo bình xăng, bộ chế hòa khí gặp tia lửa từ máy hàn, máy cắt, máy mài hoặc tia lửa điện khi đấu nối ắc quy',chatChay:'Xăng, dầu nhớt, giẻ lau dính dầu, săm lốp cao su, phụ tùng nhựa, xe máy',dienTich:'15',soNguoi:'03',tang:1},TREN],
+  ky:'Xăng, dầu, nhớt (nhẹ hơn nước, không phun nước trực tiếp vào xăng dầu đang cháy vì làm cháy lan rộng; dùng bình bột, cát, chăn chữa cháy)',
+  khoi:'Khu vực để xe, sửa chữa xe (xăng, dầu nhớt, săm lốp cao su, nhựa); khi cháy sinh nhiều khói đen, khí độc',
+  no:'Khu vực sửa chữa, nơi chứa xăng, dầu, nhớt và nơi để xe (hơi xăng tích tụ gặp tia lửa có thể gây cháy, nổ)',
+  nhiet:'tia lửa từ máy hàn, máy cắt, máy mài kim loại; tia lửa điện khi đấu nối, sạc ắc quy, sạc xe điện; xăng rò rỉ khi sửa chữa',dd:'Thường xuyên tháo lắp bình xăng, bộ chế hòa khí làm xăng rò rỉ; sử dụng máy hàn, máy cắt, máy mài phát sinh tia lửa; nhiều xe của khách (có xăng trong bình, có xe điện) để chật kín tầng trệt, kể cả ban đêm; giẻ lau dính dầu dễ tự bốc cháy.'},
+ 'Vật liệu xây dựng, sơn':{
+  th:[{viTri:'khu vực kho chứa sơn, dung môi, keo dán',thoiDiem:'02 giờ 00'+NG,nguyenNhan:'Cháy do chập điện tại ổ cắm, dây dẫn, đèn chiếu sáng gần nơi chứa sơn, dung môi; hơi dung môi rò rỉ từ thùng chứa bắt lửa',chatChay:'Sơn, dung môi (xăng thơm, chất pha sơn), keo dán, ống nhựa, dây điện, gỗ, bao bì',dienTich:'30',soNguoi:'02',tang:1},
+   {viTri:'khu vực trưng bày, pha màu sơn',thoiDiem:'15 giờ 00'+TG,nguyenNhan:'Cháy do hút thuốc lá, bật lửa hoặc tia lửa điện từ máy pha màu, máy lắc sơn khi hơi dung môi bay ra lúc pha, sang chiết sơn',chatChay:'Sơn, dung môi, keo dán, bao bì, thùng carton, kệ gỗ',dienTich:'15',soNguoi:'03',tang:1},TREN],
+  ky:'Sơn dầu, dung môi, keo dán (nhẹ hơn nước, không phun nước trực tiếp vào chất lỏng đang cháy; dùng bình bột, bình khí CO2, cát)',
+  khoi:'Khu vực chứa sơn, dung môi, keo dán, ống nhựa, dây điện; khi cháy sinh nhiều khói đen, khí rất độc',
+  no:'Khu vực chứa, pha màu sơn, dung môi, keo dán (hơi dung môi tích tụ có thể tạo môi trường nguy hiểm nổ)',
+  nhiet:'tia lửa điện từ máy pha màu, máy lắc sơn, công tắc, ổ cắm gần nơi chứa sơn, dung môi; hút thuốc lá',dd:'Chứa nhiều chất lỏng dễ cháy (sơn dầu, dung môi, keo dán) có hơi dễ bắt lửa; khi cháy tốc độ cháy nhanh, nhiệt độ cao, thùng chứa có thể bục, nổ làm chất lỏng cháy chảy loang.'},
+ 'Spa, cắt tóc, làm đẹp':{
+  th:[{viTri:'khu vực phục vụ khách (gội, sấy, làm tóc, chăm sóc da)',thoiDiem:'16 giờ 00'+NGAY+' (trong giờ làm việc, có khách)',nguyenNhan:'Cháy do chập điện tại máy sấy tóc, máy uốn, duỗi tóc, máy hấp, máy xông hơi hoạt động liên tục; tia lửa gặp hơi keo xịt tóc, cồn, aceton',chatChay:'Hóa mỹ phẩm (keo xịt tóc, cồn, aceton, thuốc nhuộm), khăn, ghế nệm, rèm vải, đồ trang trí nhựa',dienTich:'20',soNguoi:'05',tang:1},
+   {viTri:'khu vực máy sấy khăn, tủ hấp khăn, kho hóa mỹ phẩm',thoiDiem:'23 giờ 00'+NG,nguyenNhan:'Cháy do máy sấy khăn, tủ hấp khăn, máy giặt không tắt sau khi đóng cửa hoặc chập điện tại ổ cắm, dây dẫn điện',chatChay:'Khăn, ga giường, hóa mỹ phẩm, bao bì, kệ gỗ',dienTich:'10',soNguoi:'02',tang:1},TREN],
+  ko:{viTri:'khu vực phòng chăm sóc khách ở tầng trên',viTri1:'khu vực phòng chăm sóc khách phía sau',nguyenNhan:'Cháy do chập điện tại máy xông hơi, đèn hồng ngoại, máy hấp hoặc nến thơm, đèn xông tinh dầu để gần khăn, rèm vải',chatChay:'Giường, nệm, khăn, rèm vải, tinh dầu, hóa mỹ phẩm',soNguoi:'03'},
+  ky:'Không có',khoi:'Khu vực phục vụ khách, kho hóa mỹ phẩm (keo xịt tóc, cồn, khăn, ghế nệm, rèm vải); khi cháy sinh nhiều khói, khí độc',
+  no:'Nơi để bình keo xịt tóc, cồn, aceton, chai xịt có khí nén (dễ cháy, nổ khi gặp nhiệt)',
+  kho:'Phòng chăm sóc khách kín, khách đang nằm, ngồi làm dịch vụ (gội đầu, chăm sóc da) khó di chuyển nhanh khi có cháy',
+  nhiet:'máy sấy tóc, máy uốn, duỗi tóc, máy hấp, máy xông hơi, đèn hồng ngoại; nến thơm, đèn xông tinh dầu',dd:'Nhiều thiết bị sinh nhiệt (máy sấy, uốn, duỗi, hấp, xông hơi) hoạt động liên tục; hóa mỹ phẩm dễ cháy (keo xịt, cồn, aceton); khách đang nằm, ngồi làm dịch vụ, phòng kín, khó thoát nạn nhanh.'},
+ 'Spa, chăm sóc da':{/* biến thể của 'Spa, cắt tóc, làm đẹp' khi ngành nghề chỉ chăm sóc da, không làm tóc, móng (xem nganhKey); không có trong LOAI */
+  chat:'mỹ phẩm (sữa rửa mặt, toner, serum, kem dưỡng; nhiều loại có chứa cồn), cồn sát khuẩn, khăn bông, ga, nệm giường chăm sóc da, rèm vải ngăn giường, ghế nệm, bông gòn, đồ trang trí nhựa',
+  th:[{viTri:'phòng chăm sóc da (giường chăm sóc, máy xông hơi, máy chăm sóc da)',thoiDiem:'15 giờ 00'+NGAY+' (trong giờ làm việc, có khách)',nguyenNhan:'Cháy do chập điện tại máy xông hơi mặt, máy chăm sóc da, đèn LED chiếu mặt hoặc ổ cắm nối dài cắm nhiều thiết bị hoạt động liên tục; lửa bén vào rèm vải ngăn giường, khăn, nệm',chatChay:'Rèm vải, khăn bông, nệm giường, ghế nệm, mỹ phẩm (có loại chứa cồn), bông gòn, bao bì',dienTich:'20',soNguoi:'05',tang:2},
+   {viTri:'khu vực tủ hấp khăn, tủ tiệt trùng dụng cụ, kệ để khăn, mỹ phẩm',thoiDiem:'23 giờ 00'+NG,nguyenNhan:'Cháy do tủ hấp khăn, tủ tiệt trùng dụng cụ, máy sấy khăn không tắt sau khi đóng cửa hoặc chập điện tại ổ cắm, dây dẫn điện',chatChay:'Khăn, ga giường, mỹ phẩm, bao bì, kệ gỗ',dienTich:'10',soNguoi:'02',tang:1},
+   {viTri:'khu vực lễ tân, tiếp khách',thoiDiem:'18 giờ 30'+TG,nguyenNhan:'Cháy do chập điện tại đèn LED trang trí, máy tính, ổ cắm ở quầy lễ tân hoặc tàn nhang ở bàn thờ rơi vào vật dễ cháy',chatChay:'Ghế sofa, ghế nệm, quầy, kệ trưng bày mỹ phẩm, giấy, bao bì, đồ trang trí',dienTich:'15',soNguoi:'04',tang:1}],
+  ko:{viTri:'phòng chăm sóc da ở tầng trên',viTri1:'phòng chăm sóc da phía sau',nguyenNhan:'Cháy do chập điện tại máy xông hơi, máy chăm sóc da, đèn LED hoặc nến thơm, đèn xông tinh dầu để gần khăn, rèm vải',chatChay:'Giường, nệm, khăn, rèm vải, tinh dầu, mỹ phẩm',soNguoi:'03'},
+  ky:'Không có',khoi:'Phòng chăm sóc da (giường, nệm, khăn, rèm vải ngăn giường), nơi để khăn, mỹ phẩm; khi cháy sinh nhiều khói, khí độc',
+  no:'Nơi để cồn sát khuẩn, chai xịt khoáng, xịt khử mùi có khí nén (dễ cháy, nổ khi gặp nhiệt)',
+  kho:'Khách đang nằm chăm sóc da (đắp mặt nạ, xông hơi, nằm trong rèm che) khó phát hiện cháy và di chuyển nhanh khi có cháy',
+  nhiet:'máy xông hơi mặt, máy chăm sóc da, máy laser, đèn LED chăm sóc da, tủ hấp khăn, tủ tiệt trùng dụng cụ; nến thơm, đèn xông tinh dầu',dd:'Nhiều thiết bị điện sinh nhiệt (máy xông hơi, máy chăm sóc da, máy laser, tủ hấp khăn) hoạt động liên tục gần rèm vải, khăn, nệm giường; mỹ phẩm, cồn sát khuẩn dễ cháy; khách đang nằm làm dịch vụ, có khi đắp mặt nạ, nằm trong rèm che, khó phát hiện cháy và thoát nạn nhanh.'},
+ 'Nhà trọ, nhà nghỉ':{
+  th:[{viTri:'khu vực để xe máy ở tầng trệt',thoiDiem:'01 giờ 30'+NGAY+' (ngoài giờ làm việc, người thuê đang ngủ)',nguyenNhan:'Cháy do sự cố chập điện khi sạc pin xe máy điện, xe đạp điện qua đêm',chatChay:'Xe máy, xe điện (xăng, pin lithium, nhựa, cao su), vật dụng để ở khu để xe',dienTich:'30',soNguoi:'02',tang:1},
+   {viTri:'phòng trọ ở tầng trên',viTri1:'phòng trọ phía sau',thoiDiem:'21 giờ 00'+NG,nguyenNhan:'Cháy do chập điện tại ổ cắm, dây dẫn, thiết bị điện (sạc điện thoại, quạt, ấm siêu tốc) hoặc sơ suất khi đun nấu trong phòng',chatChay:'Giường, nệm, chăn màn, quần áo, tủ gỗ, đồ dùng sinh hoạt',dienTich:'15',soNguoi:'02',tang:9},
+   {viTri:'khu vực công tơ điện, tủ điện gần lối ra vào',thoiDiem:'14 giờ 00'+TG,nguyenNhan:'Cháy do quá tải, chập điện tại công tơ, dây dẫn điện chung',chatChay:'Dây điện, vỏ nhựa công tơ, vật dụng để gần tủ điện',dienTich:'10',soNguoi:'02',tang:1}],
+  ky:'Không có',khoi:'Khu vực để xe ở tầng trệt (xe máy, xe điện, pin lithium) và các phòng trọ (nệm, chăn màn, đồ dùng sinh hoạt); khói, khí độc lan theo cầu thang lên các tầng trên',
+  no:'Khu vực để, sạc xe máy điện, xe đạp điện ở tầng trệt (pin lithium, xăng trong bình xe)',
+  kho:'Các phòng trọ đóng kín cửa ở tầng trên khi người thuê đang ngủ, lối thoát nạn duy nhất đi qua khu vực để xe',
+  nhiet:'sạc xe điện, xe đạp điện qua đêm; đun nấu, sạc điện thoại, thiết bị điện trong phòng trọ',dd:'Nhiều người thuê ở, phần lớn là người đi làm, ngủ đêm tại cơ sở; xe máy, xe điện để và sạc tập trung ở tầng trệt, ngay lối ra duy nhất; người thuê tự đun nấu, sử dụng thiết bị điện trong phòng.'},
+ 'Kho hàng':{
+  th:[{viTri:'khu vực kho chứa hàng hóa',thoiDiem:'02 giờ 00'+NG,nguyenNhan:'Cháy do chập điện tại hệ thống chiếu sáng, dây dẫn điện, ổ cắm trong kho không được ngắt điện khi hết giờ làm việc',chatChay:'Hàng hóa xếp chồng (bao bì giấy, carton, nhựa, vải...), pallet gỗ, màng co nilon',dienTich:'50',soNguoi:'01',tang:1},
+   {viTri:'khu vực bốc xếp, soạn hàng',thoiDiem:'10 giờ 00'+TG,nguyenNhan:'Cháy do tàn thuốc lá của người bốc xếp, tia lửa từ xe nâng, xe đẩy điện hoặc chập điện tại máy dán thùng, máy quấn màng co',chatChay:'Hàng hóa, bao bì carton, màng co nilon, pallet gỗ',dienTich:'30',soNguoi:'04',tang:1},TREN],
+  ko:{viTri:'khu vực kho chứa hàng ở tầng trên',viTri1:'khu vực góc trong của kho',nguyenNhan:'Cháy do chập điện tại đèn chiếu sáng, dây dẫn điện ở khu vực ít người qua lại, phát hiện chậm',chatChay:'Hàng hóa xếp chồng, bao bì carton, pallet gỗ',soNguoi:'01'},
+  ky:'Không có',khoi:'Toàn bộ khu vực kho chứa hàng hóa xếp chồng (bao bì giấy, carton, nhựa, màng co nilon); khi cháy sinh rất nhiều khói, khí độc, nhiệt độ cao',
+  kho:'Các dãy hàng xếp cao, lối đi giữa các dãy hàng hẹp, nhiều khói, khó tiếp cận',
+  nhiet:'hệ thống điện chiếu sáng, xe nâng, xe đẩy điện, máy dán thùng, máy quấn màng co; hút thuốc khi bốc xếp',dd:'Khối lượng hàng hóa dễ cháy lớn, xếp chồng cao, lối đi hẹp; ngoài giờ làm việc không có người, cháy phát hiện chậm, cháy lan nhanh sang các nhà liền kề.'},
+ 'Văn phòng công ty':{
+  th:[{viTri:'khu vực văn phòng làm việc',thoiDiem:'09 giờ 30'+NGAY+' (trong giờ làm việc, đông người)',nguyenNhan:'Cháy do chập điện tại máy photocopy, máy in, máy lạnh, ổ cắm nối dài quá tải',chatChay:'Bàn ghế, tủ hồ sơ, giấy tờ, máy vi tính, thiết bị văn phòng, rèm, vách ngăn',dienTich:'30',soNguoi:'10',tang:1},
+   {viTri:'khu vực phòng máy chủ, thiết bị mạng, kho hồ sơ',thoiDiem:'22 giờ 00'+NG,nguyenNhan:'Cháy do chập điện tại thiết bị mạng, bộ lưu điện (UPS), máy tính, máy lạnh để chạy qua đêm',chatChay:'Hồ sơ, giấy tờ, thiết bị điện tử, ắc quy bộ lưu điện, tủ kệ',dienTich:'15',soNguoi:'01',tang:1},TREN],
+  ko:{viTri:'khu vực văn phòng ở tầng trên',viTri1:'khu vực phòng họp, kho hồ sơ phía sau',nguyenNhan:'Cháy do chập điện tại máy lạnh, máy tính, ổ cắm nối dài quá tải',chatChay:'Bàn ghế, tủ hồ sơ, giấy tờ, máy vi tính, rèm, vách ngăn',soNguoi:'05'},
+  ky:'Thiết bị điện, điện tử, phòng máy chủ (phải ngắt điện trước khi dùng nước chữa cháy; ưu tiên dùng bình khí CO2)',
+  khoi:'Khu vực kho hồ sơ, giấy tờ và thiết bị văn phòng; khi cháy sinh nhiều khói, khí độc',
+  nhiet:'máy photocopy, máy in, máy vi tính, máy lạnh, bộ lưu điện, ổ cắm nối dài',dd:'Trong giờ làm việc tập trung nhiều người; nhiều thiết bị điện hoạt động cùng lúc, dùng ổ cắm nối dài; hồ sơ, giấy tờ để nhiều; một số thiết bị chạy liên tục ngoài giờ làm việc.'},
+ 'Khác':{
+  th:[{viTri:'khu vực kinh doanh',thoiDiem:'01 giờ 30'+NG,nguyenNhan:'Cháy do chập điện tại thiết bị điện, ổ cắm, dây dẫn điện quá tải hoặc xe máy, xe điện để trong nhà bị chập điện',chatChay:'Hàng hóa, vật dụng, kệ tủ, xe máy, xe điện để trong nhà',dienTich:'30',soNguoi:'02',tang:1},
+   {viTri:'khu vực chứa hàng hóa phía sau',thoiDiem:'14 giờ 00'+TG,nguyenNhan:'Cháy do tàn thuốc lá, nhang thắp hoặc chập điện tại ổ cắm, dây dẫn điện',chatChay:'Hàng hóa, bao bì, thùng carton',dienTich:'20',soNguoi:'02',tang:1},TREN],
+  ky:'Không có',khoi:'Khu vực kinh doanh, chứa hàng hóa ở tầng trệt (gỗ, giấy, vải, nhựa, bao bì); khi cháy sinh nhiều khói, khí độc',
+  nhiet:'thiết bị điện hoạt động liên tục',dd:''}
+};
+/* Tình huống cứu nạn, cứu hộ và điều nội quy riêng theo ngành nghề (phần mềm hồ sơ dùng; mục cán bộ đã điền thì giữ).
+   s1, vt1, nn1: sập đổ (mục IV.2.1 Mẫu PC06) – vật bị sập đổ, vị trí ở tầng trệt, nguyên nhân;
+   cn2 {e, vt, nn, k}: tai nạn do phương tiện, thiết bị (mục IV.2.2) – sự cố, vị trí, nguyên nhân, kiểu cứu nạn: may = kẹt trong máy, de = vật đè, dien = điện giật;
+   ngành không có máy móc riêng: cửa chính là cửa cuốn thì dùng CN_CUON, không thì dùng dg (điện giật);
+   dv: mô tả khu vực phục vụ khách (mục III.1.e); nq: điều nội quy PCCC riêng; dien: điều nội quy sử dụng điện riêng */
+const CN_CUON={e:'cửa cuốn bị rơi tự do',vt:'cửa ra vào chính ở mặt tiền',nn:'cửa cuốn bị hỏng mô tơ, bộ tời, đứt cáp hoặc mất điện khi đang đóng, mở làm cửa rơi tự do, đè kẹt người đi qua phía dưới',k:'de'};
+const NGANH_THEM={
+ 'Cửa hàng tạp hóa':{s1:'kệ hàng hóa xếp cao',vt1:'khu vực chứa hàng hóa phía sau',nn1:'kệ hàng xếp quá tải, hàng hóa xếp cao không chằng buộc, chân kệ bị gỉ sét, gãy khi người lao động leo lên lấy hàng',
+  dg:{vt:'khu vực đặt tủ mát, tủ đông',nn:'tủ mát, tủ đông không được nối đất, dây điện bị hở, chuột cắn; người lao động chạm vào khi tay ướt, sàn ẩm ướt'},
+  nq:'Không xếp hàng hóa sát bóng đèn, ổ cắm, bảng điện, tủ điện; không để hàng hóa, xe máy chắn lối ra vào; không thắp nhang, đốt vàng mã gần hàng hóa dễ cháy; kiểm tra, tắt các thiết bị điện không cần thiết trước khi đóng cửa.',
+  dien:'Tủ mát, tủ đông, máy lạnh phải dùng ổ cắm, dây dẫn riêng có công suất phù hợp, không dùng ổ cắm nối dài; vệ sinh dàn nóng, không để hàng hóa, bao bì che kín máy nén của tủ.'},
+ 'Bán lẻ trái cây, thực phẩm':{s1:'thùng, sọt hàng xếp chồng cao',vt1:'khu vực chứa thùng, sọt hàng phía sau',nn1:'thùng, sọt hàng xếp chồng quá cao, không ổn định bị đổ khi bốc dỡ hàng, đè lên người lao động',
+  dg:{vt:'khu vực đặt tủ mát, tủ đông',nn:'tủ mát, tủ đông, máy nén lạnh không được nối đất, dây điện bị hở; khu vực bày bán thường xuyên ẩm ướt, người lao động chạm vào khi tay ướt'},
+  nq:'Không xếp thùng xốp, sọt nhựa, thùng carton sát tủ điện, máy nén lạnh, bóng đèn; không để hàng hóa chắn lối ra vào; dọn bao bì, thùng carton đã qua sử dụng hằng ngày.',
+  dien:'Tủ mát, tủ đông, máy nén lạnh phải dùng ổ cắm, dây dẫn riêng, được nối đất; dây điện, ổ cắm ở khu vực ẩm ướt phải đặt cao, có nắp che.'},
+ 'Bán lẻ quần áo, giày dép':{s1:'giá, kệ treo hàng gắn trên cao',vt1:'khu vực trưng bày hàng hóa',nn1:'giá treo, kệ hàng gắn trên tường, trên cao treo quá nhiều hàng, bu lông neo bị lỏng, gãy làm giá kệ và hàng hóa rơi xuống',
+  dg:{vt:'khu vực trưng bày, phòng thử đồ',nn:'đèn chiếu sáng, đèn rọi, dây điện đi nổi bị hở, rò điện ra giá treo kim loại'},
+  nq:'Không lắp đèn chiếu sáng, đèn rọi sát hàng vải, rèm; tắt bảng hiệu đèn led, đèn trang trí khi đóng cửa; rút phích bàn ủi, máy là hơi sau khi sử dụng; không treo hàng hóa che lối đi, cầu thang.',
+  dien:'Đèn chiếu sáng, đèn rọi, đèn trang trí phải cách hàng vải, rèm và vật liệu dễ cháy; không dùng đèn sợi đốt, đèn halogen sát hàng hóa.'},
+ 'Nhà hàng, quán ăn':{s1:'mái che, bạt che phía trước cơ sở',vt1:'khu vực phục vụ khách phía trước',nn1:'mưa to, gió lớn làm khung mái che, bạt che, bảng hiệu bị gãy, đổ sập xuống khu vực khách đang ngồi',
+  cn2:{e:'máy xay thịt, máy thái thực phẩm kẹp tay',vt:'khu vực bếp chế biến',nn:'người lao động đưa tay vào cối máy xay, lưỡi máy thái khi máy đang chạy hoặc vệ sinh, tháo lắp khi chưa ngắt điện',k:'may'},
+  dv:'khu vực phục vụ khách ăn uống và khu vực bếp chế biến',
+  nq:'Bình gas đặt ở nơi thông thoáng, xa nguồn nhiệt; khóa van bình gas sau khi sử dụng và khi hết giờ làm việc; không để chảo dầu đang đun mà không có người trông coi; thường xuyên vệ sinh dầu mỡ bám ở máy hút khói, ống thoát khói; không sử dụng bình gas không rõ nguồn gốc, dây dẫn gas bị nứt, hở.',
+  dien:'Tủ đông, tủ mát, máy hút khói, lò nướng điện phải dùng ổ cắm, dây dẫn riêng; dây điện, ổ cắm trong bếp phải đặt xa bếp nấu, nơi có hơi nước, dầu mỡ.'},
+ 'Quán cà phê, giải khát':{s1:'giàn trang trí, mái che, bảng hiệu',vt1:'khu vực phục vụ khách',nn1:'giàn trang trí, mái che, bảng hiệu lắp đặt lâu ngày, khung bị gỉ sét, gặp mưa to gió lớn bị đổ sập xuống khu vực khách ngồi',
+  cn2:{e:'máy xay đá, máy ép trái cây kẹp tay',vt:'khu vực quầy pha chế',nn:'nhân viên dùng tay ấn nguyên liệu vào máy khi máy đang chạy hoặc vệ sinh lưỡi dao khi chưa rút phích điện',k:'may'},
+  dv:'khu vực phục vụ khách và quầy pha chế',
+  nq:'Bố trí gạt tàn, không để khách hút thuốc gần rèm vải, đồ trang trí dễ cháy; tắt máy pha chế, máy xay, bình đun nước, đèn trang trí khi đóng cửa; không treo đèn dây, dây điện trang trí trên vật liệu dễ cháy.',
+  dien:'Máy pha cà phê, bình đun nước nóng, tủ mát dùng ổ cắm riêng có công suất phù hợp; đèn dây trang trí phải là loại dùng ngoài trời, có nguồn tắt riêng, tắt khi đóng cửa.'},
+ 'Cửa hàng điện thoại, điện máy':{s1:'tủ kính, kệ trưng bày',vt1:'khu vực trưng bày hàng hóa',nn1:'tủ kính, kệ trưng bày không neo cố định bị đổ khi di chuyển, lau dọn làm kính vỡ, đè lên người',
+  cn2:{e:'thiết bị đang sửa chữa bị rò điện gây điện giật',vt:'khu vực sửa chữa, kỹ thuật',nn:'sửa chữa thiết bị khi chưa ngắt nguồn điện, dụng cụ sửa chữa bị rò điện, dây dẫn bị hở',k:'dien'},
+  nq:'Không sạc pin, điện thoại, sạc dự phòng, xe điện qua đêm khi không có người trông coi; pin bị phồng, hư hỏng phải để riêng trong hộp kim loại, xa vật liệu dễ cháy; khu vực sửa chữa dùng máy hàn, máy khò nhiệt phải cách ly vật liệu dễ cháy và tắt máy ngay sau khi sử dụng.',
+  dien:'Khu vực sạc pin, sạc thiết bị phải có ổ cắm, dây dẫn riêng, đặt trên bề mặt không cháy; không sạc nhiều thiết bị trên cùng một ổ cắm nối dài.'},
+ 'Thiết bị điện, dây cáp điện':{s1:'các cuộn dây cáp điện xếp chồng cao',vt1:'khu vực chứa dây cáp điện',nn1:'các cuộn dây cáp điện xếp chồng quá cao, không chắc chắn bị đổ khi lấy hàng, bốc xếp, đè lên người lao động',
+  cn2:{e:'cắm thử bóng đèn, thiết bị điện bị rò điện gây điện giật',vt:'khu vực trưng bày, cắm thử thiết bị điện',nn:'đấu nối, cắm thử thiết bị điện cho khách khi dây dẫn bị hở, tay ướt, chưa ngắt nguồn điện trước khi đấu nối',k:'dien'},
+  nq:'Các cuộn dây cáp điện xếp chồng vừa tầm, chắc chắn, cách xa bóng đèn, ổ cắm, tủ điện; chừa lối đi, không để hàng hóa che lấp lối thoát nạn, tủ điện, bình chữa cháy; nghiêm cấm hút thuốc, dùng lửa trong khu vực chứa dây cáp điện.',
+  dien:'Việc đấu nối, cắm thử bóng đèn, thiết bị điện cho khách chỉ thực hiện tại vị trí riêng có ổ cắm, cầu dao chống giật, do người có hiểu biết về điện thực hiện; ngắt điện ngay sau khi thử xong.'},
+ 'Sửa chữa xe máy':{s1:'kệ chứa phụ tùng, săm lốp',vt1:'khu vực chứa phụ tùng, săm lốp',nn1:'kệ chứa phụ tùng, lốp xe xếp quá tải, quá cao, không neo vào tường bị đổ khi lấy hàng',
+  cn2:{e:'xe máy đang sửa chữa tuột khỏi bàn nâng, đè kẹt',vt:'khu vực sửa chữa xe',nn:'bàn nâng xe bị xì hơi, hỏng chốt khóa hoặc xe không được cố định chắc chắn khi nâng lên để sửa chữa',k:'de'},
+  nq:'Không hút thuốc, không dùng lửa trần trong khu vực sửa chữa; xăng tháo ra phải chứa trong can kim loại có nắp đậy kín, không để xăng hở; giẻ lau dính dầu bỏ vào thùng kim loại có nắp; không sạc ắc quy, xe điện qua đêm khi không có người trông coi; xe của khách để gọn, không chắn lối ra vào.',
+  dien:'Máy hàn, máy cắt, máy mài, máy bơm hơi phải có ổ cắm, cầu dao riêng, ngắt điện sau khi sử dụng; không đấu nối, sạc ắc quy gần nơi có xăng, dầu.'},
+ 'Vật liệu xây dựng, sơn':{s1:'vật liệu xây dựng, thùng sơn xếp chồng',vt1:'khu vực chứa vật liệu xây dựng, sơn',nn1:'gạch, xi măng, ống nước, thùng sơn xếp chồng quá cao, không ổn định bị đổ khi bốc xếp, đè lên người lao động',
+  cn2:{e:'máy lắc sơn, máy pha màu kẹp tay',vt:'khu vực pha màu sơn',nn:'người lao động mở nắp, cho tay vào máy lắc sơn khi máy chưa dừng hẳn, máy không có nắp che chắn',k:'may'},
+  nq:'Thùng sơn, dung môi, keo dán phải đậy kín nắp, xếp nơi thoáng mát, xa nguồn nhiệt, ổ cắm, công tắc; nghiêm cấm hút thuốc, dùng lửa trần trong khu vực chứa và pha màu sơn; lau sạch sơn, dung môi rơi vãi ngay.',
+  dien:'Đèn, công tắc, ổ cắm trong khu vực chứa sơn, dung môi phải đặt cao, xa thùng chứa; máy pha màu, máy lắc sơn được nối đất, ngắt điện khi không sử dụng.'},
+ 'Spa, cắt tóc, làm đẹp':{s1:'trần thạch cao, đèn trang trí',vt1:'khu vực phục vụ khách',nn1:'trần thạch cao bị thấm nước, đèn trang trí, quạt trần lắp đặt không chắc chắn rơi xuống trúng người đang làm dịch vụ',
+  cn2:{e:'máy sấy, máy xông hơi, máy hấp bị rò điện gây điện giật',vt:'khu vực phục vụ khách',nn:'thiết bị làm đẹp bị rò điện, dây điện bị hở trong khi tay, tóc của khách và nhân viên còn ướt',k:'dien'},
+  dv:'khu vực phục vụ khách (gội, sấy, làm tóc, chăm sóc da)',
+  nq:'Tắt, rút phích máy sấy, máy uốn, duỗi tóc, máy hấp, máy xông hơi, máy sấy khăn sau khi sử dụng và khi đóng cửa; không để keo xịt tóc, cồn, aceton gần nguồn nhiệt; không đốt nến thơm, đèn xông tinh dầu khi không có người trông coi.',
+  dien:'Máy sấy, máy uốn, duỗi tóc, máy hấp, máy xông hơi dùng ổ cắm riêng có nắp che, đặt xa bồn gội, nơi ẩm ướt; không dùng thiết bị điện khi tay còn ướt.'},
+ 'Spa, chăm sóc da':{s1:'trần thạch cao, đèn chiếu sáng, thanh treo rèm',vt1:'phòng chăm sóc da',nn1:'trần thạch cao bị thấm nước, đèn, thanh treo rèm lắp đặt không chắc chắn rơi xuống trúng khách đang nằm làm dịch vụ',
+  cn2:{e:'máy xông hơi, máy chăm sóc da bị rò điện gây điện giật',vt:'phòng chăm sóc da',nn:'máy xông hơi, máy chăm sóc da bị rò điện, dây điện bị hở trong khi da mặt, tay của khách và nhân viên còn ướt',k:'dien'},
+  dv:'phòng chăm sóc da (giường chăm sóc, máy xông hơi, máy chăm sóc da)',
+  nq:'Tắt, rút phích máy xông hơi, máy chăm sóc da, đèn LED, tủ hấp khăn, tủ tiệt trùng dụng cụ sau khi sử dụng và khi đóng cửa; không để cồn, mỹ phẩm, khăn, rèm vải gần nguồn nhiệt; không đốt nến thơm, đèn xông tinh dầu khi không có người trông coi; giữ lối đi giữa các giường chăm sóc thông thoáng.',
+  dien:'Máy xông hơi, máy chăm sóc da, máy laser dùng ổ cắm riêng có nắp che, không cắm chung ổ cắm nối dài; đặt xa nơi ẩm ướt, xa rèm vải; không dùng thiết bị điện khi tay còn ướt.'},
+ 'Nhà trọ, nhà nghỉ':{s1:'mái che, mái tôn khu vực để xe',vt1:'khu vực để xe ở tầng trệt',nn1:'mưa to, gió lớn làm mái che, mái tôn khu vực để xe bị tốc, gãy khung đổ sập xuống đè lên người đang lấy xe',
+  cn2:{e:'ổ cắm sạc xe điện bị rò điện gây điện giật',vt:'khu vực để, sạc xe điện ở tầng trệt',nn:'dây sạc, ổ cắm bị hở, ẩm ướt; người thuê tự câu mắc thêm ổ cắm để sạc xe điện',k:'dien'},
+  nq:'Không sạc xe máy điện, xe đạp điện qua đêm hoặc khi không có người trông coi; không đun nấu bằng bếp than, bếp củi, không thắp nhang, đốt vàng mã trong phòng trọ; không để xe, đồ đạc chắn lối đi, cầu thang; giữ cửa thoát hiểm trên ban công, lồng sắt luôn mở được từ bên trong.',
+  dien:'Người thuê không tự ý câu mắc thêm ổ cắm, dây điện, không sử dụng thiết bị điện công suất lớn vượt quá khả năng chịu tải của dây dẫn trong phòng; khu vực sạc xe điện có ổ cắm, aptomat riêng do chủ nhà lắp đặt.'},
+ 'Kho hàng':{s1:'dãy kệ hàng hóa xếp cao',vt1:'khu vực kho chứa hàng',nn1:'hàng hóa xếp quá tải trọng của kệ, xếp lệch; xe đẩy, xe nâng va quệt vào chân kệ làm kệ và hàng hóa đổ sập',
+  cn2:{e:'xe nâng tay, xe đẩy chở hàng bị lật, hàng hóa rơi đè kẹt',vt:'khu vực bốc xếp, soạn hàng',nn:'xe nâng, xe đẩy chở hàng quá tải, hàng xếp cao không chằng buộc, di chuyển nhanh qua chỗ sàn không bằng phẳng',k:'de'},
+  nq:'Hàng hóa xếp thành từng lô, có lối đi giữa các dãy hàng, không xếp sát đèn chiếu sáng, tủ điện; nghiêm cấm hút thuốc, dùng lửa trần trong kho; ngắt điện kho khi hết giờ làm việc; xe nâng, xe đẩy điện sạc ở khu vực riêng, có người trông coi.',
+  dien:'Đèn chiếu sáng trong kho phải có chụp bảo vệ, cách hàng hóa; cầu dao điện kho đặt ở ngoài cửa kho để ngắt điện khi hết giờ làm việc.'},
+ 'Văn phòng công ty':{s1:'trần thạch cao, máy lạnh treo tường',vt1:'khu vực văn phòng làm việc',nn1:'trần thạch cao bị thấm nước, khung treo trần lâu ngày bị gỉ sét sụp xuống đè lên người đang làm việc phía dưới',
+  dg:{vt:'khu vực tủ điện, ổ cắm của văn phòng',nn:'tự ý sửa chữa, đấu nối điện khi chưa ngắt nguồn; dây điện, ổ cắm nối dài bị hở, rò điện'},
+  nq:'Tắt máy tính, máy in, máy photocopy, máy lạnh, rút phích ổ cắm nối dài khi hết giờ làm việc; không để hồ sơ, giấy tờ sát thiết bị điện; không đun nấu trong phòng làm việc; giữ lối đi giữa các bàn làm việc và cầu thang thông thoáng.',
+  dien:'Không dùng ổ cắm nối dài cho thiết bị công suất lớn (máy photocopy, máy lạnh, bình nóng lạnh); phòng máy chủ, bộ lưu điện (UPS) phải thông thoáng, được kiểm tra định kỳ.'},
+ 'Khác':{s1:'mái che, bảng hiệu quảng cáo phía trước cơ sở',vt1:'khu vực mặt tiền, trước cửa ra vào',nn1:'mưa to, gió lớn làm mái che, bảng hiệu quảng cáo bị bung, gãy khung đổ sập xuống đè lên người đang ở phía dưới',
+  dg:{vt:'khu vực kinh doanh',nn:'thiết bị điện, dây dẫn điện bị hở, rò điện; người sử dụng chạm vào khi tay ướt hoặc tự ý sửa chữa khi chưa ngắt điện'},
+  nq:'',dien:''}
+};
+Object.keys(NGANH_THEM).forEach(k=>Object.assign(NGANH[k],NGANH_THEM[k]));
+const LY_CU=['Không có','Khu vực tầng trệt là nơi để, đậu xe máy, xe xăng, cất giữ, trưng bày hàng hóa, đồ thờ cúng được làm bằng giấy, nhựa... và các chất dễ cháy','Khu vực tầng trệt là nơi để, đậu xe máy, xe xăng'];
+const NHIET_CU=['ngọn lửa trần đun nấu (thắp nhang thờ cúng, hút thuốc vứt tàn, trẻ em nghịch lửa…), sự cố hệ thống điện, vi phạm quy định về PCCC khi sử dụng điện','ngọn lửa trần (đun nấu, thắp nhang thờ cúng, hút thuốc vứt tàn, trẻ em nghịch lửa…), sự cố hệ thống điện, thiết bị điện, vi phạm quy định về PCCC khi sử dụng điện'];
+const nganh=loai=>NGANH[loai]||NGANH['Khác'];
+/* spa chỉ chăm sóc da (ngành nghề có chăm sóc da, spa, thẩm mỹ… mà không có tóc, móng): dùng nội dung 'Spa, chăm sóc da' thay cho nội dung tiệm tóc */
+const nganhKey=(loai,nn)=>{const t=norm(nn||'');return loai==='Spa, cắt tóc, làm đẹp'&&/cham soc da|\bda mat\b|\bspa\b|tham my|massage|phun xam|dieu khac|triet long|\blaser\b/.test(t)&&!(/tóc|gội|nail|móng/i.test(nn)||(/^[\x00-\x7f]*$/.test(nn)&&/\btoc\b|goi dau|\bmong\b/.test(t)))?'Spa, chăm sóc da':loai};/* "tóc" so trên chữ có dấu (tránh nhầm "tốc", "tộc"); chữ không dấu thì so "toc" */
+const chatLoai=(loai,nn)=>(NGANH[nganhKey(loai,nn)]||{}).chat||(LOAI[loai]||{}).chat||'';
+/* 3 tình huống theo ngành nghề, số tầng và việc có người ở lại ban đêm; dem = số người ngủ lại;
+   o.dt = diện tích một sàn (m²): diện tích đám cháy mẫu tính cho mặt bằng khoảng 80 m², co giãn theo mặt bằng thật, không quá 80% diện tích sàn;
+   o.nLV = số người làm việc: tình huống "đông người" trong giờ không ít hơn số người làm việc */
+function thNganh(loai,nT,coO,dem,o){
+  const P=nganh(loai),k=P.ko||KO;nT=Math.max(1,Math.round(num(nT))||1);o=o||{};const dt=num(o.dt),nLV=Math.round(num(o.nLV));
+  const a=P.th.map(t=>{const r={...t};if(r.tang===9){if(!coO)Object.assign(r,{viTri:k.viTri,viTri1:k.viTri1,nguyenNhan:k.nguyenNhan,chatChay:k.chatChay,soNguoi:k.soNguoi||'01'});r.tang=nT}else r.tang=Math.min(r.tang,nT);
+    if(nT<2&&r.viTri1)r.viTri=r.viTri1;delete r.viTri1;return r});
+  const d=a.findIndex(t=>/ngoài giờ/.test(t.thoiDiem));
+  if(d>=0){if(coO){const n=Math.round(num(dem));if(n>0)a[d].soNguoi=pad2(n)}
+    else{a[d].soNguoi='0';if(d===0)[a[0],a[1]]=[a[1],a[0]]}}/* không ai ở lại: ban đêm không có người, tình huống đông người trong giờ là phức tạp nhất */
+  if(dt>0)a.forEach(t=>{const b=num(t.dienTich);if(b>0){const c=dt*.8,r=Math.round(b*Math.min(2.5,Math.max(.6,Math.sqrt(dt/80)))/5)*5;t.dienTich=String(Math.max(5,r>c?Math.floor(c/5)*5:r))}});
+  if(nLV>0)a.forEach(t=>{if(/đông/.test(t.thoiDiem||'')&&nLV>num(t.soNguoi))t.soNguoi=pad2(nLV)});
+  return a;
+}
+const MAU_NN=new Set([...TH_MAU,...TH_TRO,TREN,KO].map(t=>t.nguyenNhan));Object.values(NGANH).forEach(P=>{P.th.forEach(t=>MAU_NN.add(t.nguyenNhan));if(P.ko)MAU_NN.add(P.ko.nguyenNhan)});
+/* tình huống còn để nguyên mẫu (chưa ai sửa) thì được thay theo ngành nghề */
+const thLaMau=th=>Array.isArray(th)&&th.length>0&&th.every(t=>t&&MAU_NN.has(t.nguyenNhan));
+const luuYNganh=loai=>{const P=nganh(loai);return{kyNuoc:P.ky||'Không có',khoiDoc:P.khoi,no:P.no||'',khoTiepCan:P.kho||''}};
+const MAU_LY=new Set(LY_CU);Object.keys(NGANH).forEach(l=>Object.values(luuYNganh(l)).forEach(v=>v&&MAU_LY.add(v)));
+const laMauLY=v=>!has(v)||MAU_LY.has(String(v).trim());
+const nhietNganh=loai=>`ngọn lửa trần (đun nấu, thắp nhang thờ cúng, hút thuốc vứt tàn, trẻ em nghịch lửa…), ${nganh(loai).nhiet}, sự cố hệ thống điện, thiết bị điện, vi phạm quy định về PCCC khi sử dụng điện`;
+const laMauNhiet=v=>!has(v)||NHIET_CU.includes(String(v).trim())||Object.keys(NGANH).some(l=>nhietNganh(l)===String(v).trim());
+const LEFT={Nam:'Tay',Bac:'Dong',Dong:'Nam',Tay:'Bac'},OPP={Nam:'Bac',Bac:'Nam',Dong:'Tay',Tay:'Dong'},TEN_H={Nam:'Nam',Bac:'Bắc',Dong:'Đông',Tay:'Tây'};
+function toCS(x){
+  const loai=LOAI[x.loaiHinh]?x.loaiHinh:'Khác',L=LOAI[loai],T=tangs(x),H=x.huong||'Nam',cs={};
+  const set=(k,v)=>{if(v!==undefined&&v!==null&&v!=='')cs[k]=v};
+  cs.id=x.id;cs.created=x.created;cs.updated=Date.now();cs.nguon='phieu-co-so';
+  set('ten',UP(x.ten));cs.loaiHinh=loai;set('nganhNghe',(x.nganhNghe||'').trim()||L.nn);
+  set('diaChi',(x.diaChi||'').trim());set('phuongXa',(x.phuongXa||'').trim());set('tinhTp',(x.tinhTp||'').trim());
+  set('namHD',(x.namHD||'').trim());set('chuCoSo',UP(x.chuCoSo));set('sdt',(x.sdt||'').trim());set('quanLy',(x.quanLy||'').trim());
+  if(x.pccc==='co')cs.thamDuyet=has(x.pcccSo)?x.pcccSo.trim():'Có';
+  if(num(x.rong)>0)cs.rong=String(num(x.rong));if(num(x.dai)>0)cs.dai=String(num(x.dai));
+  if(num(x.soTang)>0)cs.soTang=String(Math.round(num(x.soTang)));cs.coLung=!!x.coLung;
+  set('ketCau',x.ketCau==='khac'?(x.ketCauKhac||'').trim():x.ketCau);
+  /* công năng từng tầng */
+  if(T.some(t=>has(x['cn_'+t.k]))||(x.sanThuong&&has(x.cn_st))){
+    const ln=T.map((t,i)=>{const v=sach(x['cn_'+t.k])||(i===0?'nơi trông giữ xe, '+L.kd:'nơi sinh hoạt, nghỉ ngơi');return i===0?`01 ${t.t.toLowerCase()} dùng làm ${v}`:`${t.t} dùng làm ${v}`});
+    if(x.sanThuong&&has(x.cn_st))ln.push('Sân thượng dùng làm '+sach(x.cn_st));
+    cs.congNang=ln.join('\n');
+  }
+  /* cầu thang, lối thoát */
+  const cua=x.cuaChinh&&x.cuaChinh!=='khac'?x.cuaChinh:'cửa ra vào';
+  let ct=T.length>1?`${pad2(Math.max(1,Math.round(num(x.soCauThang))||1))} cầu thang bộ${x.cauThangLoai?' '+x.cauThangLoai:''}${has(x.cauThangViTri)?' (vị trí: '+x.cauThangViTri.trim()+')':''} thông từ tầng trệt lên các tầng trên để đi lại và thoát nạn khi có sự cố xảy ra`:'Nhà 01 tầng, không có cầu thang';
+  ct+=`; lối ra vào chính bằng ${cua} ở mặt tiền, thông ra ${has(x.duong)?duongDayDu(x.duong):'đường phía trước'}`;
+  if(x.cuaSau==='co')ct+='; lối ra phía sau: '+(has(x.cuaSauMoTa)?x.cuaSauMoTa.trim():'có');else if(x.cuaSau==='khong')ct+='; không có lối ra phía sau';
+  cs.cauThang=ct;
+  /* công năng, người */
+  const anU=/nha hang|quan (?!ao|ly)|ca phe|giai khat|spa|cat toc|lam dep/.test(norm(loai));/* ăn uống, làm đẹp: phục vụ khách tại chỗ ("quan " không tính "quần áo") */
+  cs.cn={kd:!!x.cnKd,o:!!x.cnO,kho:!!x.cnKho||!!L.kho,xe:!!x.cnXe,vp:!!x.cnVp||!!L.vp,dv:!!x.cnDv||!!L.gas||anU};cs.nhaO=!!x.cnO;
+  set('khoMoTa',(x.khoMoTa||'').trim());set('soNguoiLV',has(x.soNguoiLV)?String(Math.round(num(x.soNguoiLV))):'');
+  cs.soXeMay=x.cnXe?(has(x.soXeMay)?String(Math.round(num(x.soXeMay))):'2'):'0';
+  let hh=/nha tro|nha nghi|luu tru|khach san/.test(norm(loai))?'luutru':anU?'anuong':/sua chua|sua xe|bao duong|rua xe/.test(norm(loai))?'suaxe':L.vp?'vp':L.kho?'khoC':'de';/* sửa xe: mục 29 Phụ lục I, không phải cửa hàng xăng dầu */if(x.banGas==='co')hh='gas';cs.hangHoa=hh;
+  const kN=nganhKey(loai,cs.nganhNghe);set('chatChay',(x.chatChay||'').trim()||chatLoai(loai,cs.nganhNghe));
+  const N=nganh(kN),nN=norm(N.nhiet),gas=x.bep==='gas'||x.bep==='ca2',lua=['hút thuốc vứt tàn'];if(x.banTho)lua.unshift('thắp nhang thờ cúng');if(gas&&!nN.includes('bep gas'))lua.unshift('bếp gas đun nấu');else if(x.bep==='dien'||(gas&&nN.includes('bep gas')))lua.unshift('đun nấu');
+  cs.nguonNhiet=`ngọn lửa trần (${lua.join(', ')}…), ${N.nhiet}, sự cố hệ thống điện, thiết bị điện${x.xeDien&&!nN.includes('xe dien')?', sạc xe điện, pin lithium':''}, vi phạm quy định về PCCC khi sử dụng điện`;
+  /* vị trí, giáp ranh */
+  cs.huong=H;set('duong',duongTen(x.duong));if(num(x.rongDuong)>0)cs.rongDuong=vn(num(x.rongDuong));set('duongChinh',(x.duongChinh||'').trim());
+  const g={Bac:'',Dong:'',Nam:'',Tay:''};g[H]=has(x.duong)?cap1(duongDayDu(x.duong)):'';g[LEFT[H]]=g[OPP[LEFT[H]]]=g[OPP[H]]='Nhà dân';cs.giap=g;/* phiếu không hỏi giáp ranh: ba phía còn lại tạm ghi nhà dân, như sơ đồ của phần mềm */
+  if(x.xeVao==='khong')cs.giaoThong=`${cap1(has(x.duong)?duongDayDu(x.duong):'đường trước cơ sở')}${num(x.rongDuong)>0?' rộng khoảng '+vn(num(x.rongDuong))+'m':''}, xe chữa cháy không vào được tới trước cơ sở, phải dừng ở tuyến đường lớn gần nhất và triển khai đường vòi vào.`;
+  /* nguồn nước */
+  const bon=has(x.bonNuoc)||has(x.bonNuocViTri);
+  cs.nuoc=[{loai:'trong',ten:bon?'Bồn nước sinh hoạt':'Nguồn nước sinh hoạt',luuLuong:num(x.bonNuoc)>0?Math.round(num(x.bonNuoc))+' lít':'',viTri:(x.bonNuocViTri||'').trim(),kc:'',luuY:''}];
+  if(x.truNuoc==='co')cs.nuoc.push({loai:'ngoai',ten:'Trụ nước chữa cháy',luuLuong:'14 l/s',viTri:(x.truNuocViTri||'').trim(),kc:has(x.truNuocKc)?String(Math.round(num(x.truNuocKc))):'',luuY:'Xe và máy bơm chữa cháy lấy nước được'});
+  else if(x.truNuoc!=='khong')cs.nuoc.push({loai:'ngoai',ten:'Trụ nước',luuLuong:'14 l/s',viTri:'',kc:'',luuY:'Xe và máy bơm chữa cháy lấy nước được'});
+  if(num(x.bonNuoc)>0)cs.nuocBe=`Cơ sở có 01 bồn chứa nước sinh hoạt dung tích khoảng ${Math.round(num(x.bonNuoc))} lít${has(x.bonNuocViTri)?' ('+x.bonNuocViTri.trim()+')':''}, có thể dùng phục vụ công tác chữa cháy khi cần thiết.`;
+  cs.aoHo=has(x.aoHo)?x.aoHo.trim():'Không';
+  /* lưu ý an toàn */
+  const ly=luuYNganh(kN),nNo=norm(ly.no),no=[];if(has(ly.no))no.push(low1(ly.no));
+  if(x.cnXe&&!nNo.includes('de xe'))no.push('khu vực để xe máy ở tầng trệt (xe có xăng trong bình)');if(gas&&!nNo.includes('gas'))no.push('khu vực bếp có sử dụng bình gas'+(has(x.bepViTri)?' ('+x.bepViTri.trim()+')':''));if(x.banGas==='co')no.push('khu vực chứa gas, xăng dầu để bán');if(x.chatNH)no.push('nơi cất giữ '+(has(x.chatNHMoTa)?x.chatNHMoTa.trim():'chất dễ cháy nổ'));if(x.xeDien&&!nNo.includes('xe dien'))no.push('nơi để, sạc xe điện, pin lithium');
+  const kho=[];if(has(ly.khoTiepCan))kho.push(low1(ly.khoTiepCan));if(x.longSat)kho.push('ban công, cửa sổ có khung sắt bảo vệ bịt kín, khó tiếp cận cứu người từ bên ngoài');if(x.xeVao==='khong')kho.push('xe chữa cháy không vào được tới trước cơ sở');
+  cs.luuY={kyNuoc:ly.kyNuoc,khoiDoc:ly.khoiDoc+(x.cnXe&&!/xe/.test(norm(ly.khoiDoc))?'; khu vực để xe máy ở tầng trệt (xăng, nhựa, cao su)':''),no:no.length?cap1(no.join('; ')):'Không có',khoTiepCan:kho.length?cap1(kho.join('; ')):'Không có'};
+  /* đội, phương tiện */
+  let ds=(x.doi||[]).filter(r=>has(r.hoTen));if(!ds.length&&has(x.chuCoSo))ds=[{hoTen:x.chuCoSo,sdt:x.sdt}];
+  if(ds.length)cs.doi=ds.map((r,i)=>({hoTen:TEN(r.hoTen),chucDanh:i===0?'Đội trưởng':'Đội viên',sdt:(r.sdt||'').trim(),noiCT:''}));
+  /* lực lượng có thể huy động: trong giờ = số người làm việc (không khai thì số người kê tên), ngoài giờ = số người ngủ lại ban đêm; thực tập dự kiến đủ số người làm việc */
+  const nLV=Math.round(num(x.soNguoiLV))||ds.length;
+  if(nLV>0){cs.trongGio=pad2(nLV);cs.tt={soNguoi:pad2(nLV)}}
+  if(x.cnO&&num(x.soNguoiDem)>0)cs.ngoaiGio=pad2(Math.round(num(x.soNguoiDem)));
+  const pt=[],P=x.pt||{};
+  PTL.forEach(([k,ten,dvt])=>{const r=P[k];if(r&&num(r.sl)>0)pt.push({ten,dvt,sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
+  (x.pt2||[]).forEach(r=>{if(has(r.ten)&&num(r.sl)>0)pt.push({ten:r.ten.trim(),dvt:'Cái',sl:pad2(Math.round(num(r.sl))),viTri:has(r.viTri)?r.viTri.trim():'Trong cơ sở',ghiChu:'',kyHieu:''})});
+  if(pt.length)cs.pt=pt;
+  /* tình huống giả định: không vượt số tầng */
+  cs.th=thNganh(kN,T.length,!!x.cnO||hh==='luutru',x.soNguoiDem,{dt:num(x.rong)*num(x.dai),nLV:x.soNguoiLV});/* theo ngành nghề, có cả trong và ngoài giờ làm việc */
+  cs.phieuCS={ngayKhai:x.ngayKhai||today(),nguoiKhai:TEN(x.nguoiKhai||x.chuCoSo),xacNhan:!!x.camKet,ghiChu:ghiChu(x,pt.length)};
+  return cs;
+}
+function ghiChu(x,nPt){
+  const g=[],A=(l,v)=>{if(has(v))g.push(l+': '+String(v).trim())};
+  if(has(x.namSinh)||has(x.noiO))g.push('Chủ cơ sở: '+[has(x.namSinh)?'năm sinh '+x.namSinh.trim():'',has(x.noiO)?'nơi ở: '+x.noiO.trim():''].filter(Boolean).join('; ')+'.');
+  if(!x.huong)g.push('Hướng mặt tiền: cơ sở không rõ – tạm để hướng Nam; cần xác định lại hướng.');
+  if(x.xeVao==='khongro')g.push('Xe chữa cháy vào tới trước nhà: cơ sở không rõ.');
+  if(x.truNuoc==='khong')g.push('Trụ nước chữa cháy gần nhà: cơ sở khai không có.');else if(x.truNuoc!=='co')g.push('Trụ nước chữa cháy gần nhà: cơ sở không rõ – cần xác định.');
+  A('Giờ mở cửa',x.gioMo);if(x.cnO)A('Số người ngủ lại ban đêm',x.soNguoiDem);
+  if(x.bep)g.push('Nấu ăn: '+({gas:'bếp gas',dien:'bếp điện, bếp từ',ca2:'bếp gas và bếp điện',khong:'không nấu ăn trong nhà'}[x.bep])+(has(x.bepViTri)?' – '+x.bepViTri.trim():''));
+  if(x.banTho)g.push('Có bàn thờ, thắp nhang.');if(x.xeDien)g.push('Có xe điện / sạc pin lớn trong nhà.');
+  if(x.banGas==='co')g.push('Cơ sở có bán gas, xăng dầu – kiểm tra lại diện quản lý.');if(x.chatNH)A('Cất giữ chất dễ cháy nổ',x.chatNHMoTa||'có');
+  A('Tủ điện, CB tổng',x.tuDien);A('Cửa chính',x.cuaChinh==='khac'?'khác':x.cuaChinh);
+  if(x.cuaSau==='co')A('Lối ra phía sau',x.cuaSauMoTa||'có');else if(x.cuaSau==='khong')g.push('Không có lối ra phía sau.');
+  if(x.longSat)g.push('Ban công, cửa sổ có lồng sắt bịt kín.');if(x.sanThuong)g.push('Có sân thượng'+(has(x.cn_st)?' – '+x.cn_st.trim():'')+'.');
+  if(x.ketCau!==KC[0][0])g.push('Kết cấu: '+(x.ketCau==='khac'?(x.ketCauKhac||'khác'):x.ketCau)+' – cần xác định lại bậc chịu lửa.');
+  if(x.pccc==='co')A('Văn bản thẩm duyệt / nghiệm thu PCCC (kiểm tra lại)',x.pcccSo||'có');
+  if(!nPt)g.push('Phương tiện PCCC: cơ sở khai CHƯA CÓ – danh sách phương tiện đang để mức tối thiểu mặc định, cần hướng dẫn cơ sở trang bị.');
+  A('Ghi chú của cơ sở',x.ghiChu);
+  if(!x.camKet)g.push('Người khai chưa đánh dấu ô xác nhận thông tin.');
+  return g;
+}
+/* ----- Mã gửi bằng tin nhắn: chỉ gửi những mục khác mặc định, nén (nếu máy hỗ trợ), viết bằng chữ cái và chữ số để Zalo không đổi ký tự ----- */
+const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function b62(u){const g=[0];for(const by of [1,...u]){let c=by;for(let j=0;j<g.length;j++){c+=g[j]*256;g[j]=c%62;c=Math.floor(c/62)}while(c){g.push(c%62);c=Math.floor(c/62)}}let s='';for(let j=g.length-1;j>=0;j--)s+=B62[g[j]];return s}
+function ub62(s){const g=[0];for(const ch of s){let c=B62.indexOf(ch);if(c<0)throw new Error('ký tự lạ');for(let j=0;j<g.length;j++){c+=g[j]*62;g[j]=c&255;c=c>>8}while(c){g.push(c&255);c=c>>8}}g.reverse();if(g[0]!==1)throw new Error('mã hỏng');return new Uint8Array(g.slice(1))}
+async function quaLuong(u,S){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer())}
+function rutGon(x){
+  const B=blank(),L=LOAI[x.loaiHinh]||{},o={id:x.id,created:x.created,ngayKhai:x.ngayKhai||today()};
+  for(const k in x){
+    if(k in o||k==='updated'||k==='daGui')continue;const v=x[k];
+    if(!(k in B)&&(v===undefined||v===null||v===''||v===false))continue;
+    if((k==='chatChay'&&String(v).trim()===L.chat)||(k==='nganhNghe'&&String(v).trim()===L.nn))continue;
+    if(JSON.stringify(v)!==JSON.stringify(B[k]))o[k]=v;
+  }
+  return o;
+}
+const moRong=o=>({...blank(),...o});
+async function maHoa(x){
+  const js=JSON.stringify({p:2,f:rutGon(x)}),u=new TextEncoder().encode(js);
+  try{if(typeof CompressionStream==='function'&&typeof DecompressionStream==='function'){const z=await quaLuong(u,new CompressionStream('deflate'));const lai=new TextDecoder().decode(await quaLuong(ub62(b62(z)),new DecompressionStream('deflate')));if(lai===js)return 'PCCC1Z['+b62(z)+']'}}catch(e){}
+  return 'PCCC1J['+b62(u)+']';
+}
+/* trả về {p,f} hoặc {p,cs}; ném lỗi có mã: thieu, sai, cu, hong */
+async function giaiMa(txt){
+  const m=String(txt||'').match(/PCCC1([ZJ])\s*\[([0-9A-Za-z\s]*)(\])?/);if(!m)return null;
+  const loi=c=>{const e=new Error(c);e.ma=c;return e};
+  if(!m[3])throw loi('thieu');
+  let u;try{u=ub62(m[2].replace(/\s+/g,''))}catch(e){throw loi('sai')}
+  if(m[1]==='Z'){if(typeof DecompressionStream!=='function')throw loi('cu');try{u=await quaLuong(u,new DecompressionStream('deflate'))}catch(e){throw loi('hong')}}
+  try{return JSON.parse(new TextDecoder().decode(u))}catch(e){throw loi('hong')}
+}
+const V=2;
+return {V,LOAI,PTL,KC,TH_MAU,TH_TRO,NGANH,CN_CUON,nganhKey,chatLoai,thNganh,thLaMau,luuYNganh,laMauLY,nhietNganh,laMauNhiet,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn,toCS,ghiChu,b62,ub62,rutGon,moRong,maHoa,giaiMa};
+})();
+/* PHIEU-CHUNG>> */
+const {LOAI,PTL,KC,TH_MAU,LEFT,OPP,TEN_H,has,num,vn,pad2,norm,cap1,low1,UP,TEN,uid,today,dmy,duongTen,duongDayDu,sach,blank,tangs,tangsIn}=PHIEU;
+const toCS=()=>PHIEU.toCS(d),ghiChu=nPt=>PHIEU.ghiChu(d,nPt);
+
+/* ===== Tiện ích ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
+
+/* ===== Lưu nháp trên máy (IndexedDB, dự phòng localStorage) ===== */
+const KV={
+  db:null,
+  /* có máy mở bộ nhớ mãi không xong: quá 1,5 giây thì dùng localStorage để phiếu vẫn hiện */
+  open(){return new Promise((res,rej)=>{let xong=0;const t=setTimeout(()=>{xong=1;rej(new Error('quá giờ'))},1500);try{const r=indexedDB.open('phieu_tt_pccc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{clearTimeout(t);if(xong)return;this.db=r.result;res()};r.onerror=()=>{clearTimeout(t);rej(r.error)}}catch(e){clearTimeout(t);rej(e)}})},
+  ls(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('phieu_tt_pccc')||'null');localStorage.setItem('phieu_tt_pccc',JSON.stringify(v))}catch(e){return null}},
+  get(){return new Promise(res=>{if(!this.db){res(this.ls());return}try{const q=this.db.transaction('p').objectStore('p').get('cur');q.onsuccess=()=>res(q.result||this.ls());q.onerror=()=>res(this.ls())}catch(e){res(this.ls())}})},
+  put(v){return new Promise(res=>{if(!this.db){this.ls(v);res();return}try{const tx=this.db.transaction('p','readwrite');tx.objectStore('p').put(v,'cur');tx.oncomplete=()=>res();tx.onerror=()=>{this.ls(v);res()}}catch(e){this.ls(v);res()}})}
+};
+let d=null,saveT=null;
+function save(now){clearTimeout(saveT);d.updated=Date.now();lamMaIn();if(now)return KV.put(d);saveT=setTimeout(()=>KV.put(d),350)}
+/* mã phiếu in ở cuối bản in: cán bộ chép cả tệp PDF dán vào ô "Dán nhanh" là nạp đủ phiếu */
+let MA_IN='',maT=null;
+function lamMaIn(){clearTimeout(maT);maT=setTimeout(()=>{PHIEU.maHoa(d).then(m=>{MA_IN=m}).catch(()=>{})},400)}
+
+/* ===== Nội dung phiếu ===== */
+const R=(k,l,o={})=>({k,l,...o});
+const yn=[['khong','Không'],['co','Có']];
+const S=[
+ {t:'1. Thông tin cơ sở',f:[
+  R('ten','Tên cơ sở',{req:1,ph:'VD: HỘ KINH DOANH TẠP HÓA AN BÌNH',hint:'Ghi như trên giấy đăng ký kinh doanh (nếu có), hoặc tên trên biển hiệu.'}),
+  R('loaiHinh','Loại hình kinh doanh',{type:'sel',opts:[['','— Chọn loại gần đúng nhất —'],...Object.keys(LOAI).map(k=>[k,k])],pr:'line'}),
+  R('nganhNghe','Mặt hàng, dịch vụ cụ thể',{ph:'VD: bán lẻ điện thoại, sửa chữa máy tính'}),
+  R('diaChi','Số nhà, tên đường',{req:1,ph:'VD: 123 Nguyễn Văn Lượng'}),
+  R('phuongXa','Phường / xã',{req:1,ph:'VD: Phường Gò Vấp'}),
+  R('tinhTp','Tỉnh / thành phố'),
+  R('namHD','Năm bắt đầu kinh doanh tại địa chỉ này',{type:'int',ph:'VD: 2020'}),
+  R('pccc','Nhà đã được cơ quan PCCC thẩm duyệt thiết kế hoặc nghiệm thu chưa?',{type:'rad',opts:[['khong','Chưa / Không'],['co','Có']],hint:'Nhà phố, cửa hàng nhỏ thường là “Chưa”.'}),
+  R('pcccSo','Ghi số, ngày của văn bản thẩm duyệt / nghiệm thu',{show:x=>x.pccc==='co',bl:'Nếu có: số, ngày văn bản'})
+ ]},
+ {t:'2. Thông tin chủ cơ sở',hint:'Người đứng đầu cơ sở, người đứng tên hộ kinh doanh.',f:[
+  R('chuCoSo','Họ và tên chủ cơ sở',{req:1,ph:'VD: NGUYỄN VĂN AN'}),
+  R('namSinh','Năm sinh',{type:'int',half:1,ph:'VD: 1980'}),
+  R('sdt','Số điện thoại',{req:1,type:'tel',half:1,ph:'VD: 0909 123 456'}),
+  R('noiO','Nơi ở hiện nay',{ph:'VD: tại cơ sở / 45 Lê Lợi, Phường …'}),
+  R('quanLy','Người trực tiếp quản lý cơ sở (nếu khác chủ cơ sở)',{ph:'Họ và tên'})
+ ]},
+ {t:'3. Nhà, công trình',f:[
+  R('rong','Chiều ngang mặt tiền (mét)',{req:1,type:'dec',ph:'VD: 4,5',half:1}),
+  R('dai','Chiều dài vào hết nhà (mét)',{req:1,type:'dec',ph:'VD: 18',half:1}),
+  R('soTang','Số tầng, tính cả tầng trệt',{req:1,type:'int',ph:'VD: 3',pin:1,hint:'Không tính tầng lửng và sân thượng. VD: nhà 1 trệt 2 lầu = 3 tầng.'}),
+  R('coLung','Có tầng lửng',{type:'chk'}),
+  R('sanThuong','Có sân thượng',{type:'chk'}),
+  R('ketCau','Kết cấu nhà',{type:'sel',opts:KC}),
+  R('ketCauKhac','Ghi rõ kết cấu',{show:x=>x.ketCau==='khac',bl:'Nếu khác: ghi rõ'}),
+  {blk:'cn'},
+  R('soCauThang','Số cầu thang bộ',{type:'int',half:1,show:x=>tangs(x).length>1}),
+  R('cauThangLoai','Cầu thang làm',{type:'sel',half:1,opts:[['bằng bê tông cốt thép','Bê tông'],['bằng sắt','Sắt'],['bằng gỗ','Gỗ'],['','Khác']],show:x=>tangs(x).length>1}),
+  R('cauThangViTri','Cầu thang nằm ở đâu trong nhà',{ph:'VD: giữa nhà, sát tường bên phải',show:x=>tangs(x).length>1,hint:'Trái, phải tính khi đứng ngoài đường nhìn vào nhà.'}),
+  R('cuaChinh','Cửa ra vào chính là',{type:'sel',opts:[['cửa cuốn','Cửa cuốn'],['cửa sắt kéo (cửa xếp)','Cửa sắt kéo (cửa xếp)'],['cửa kính','Cửa kính'],['cửa sắt, cửa gỗ','Cửa sắt / cửa gỗ (cánh mở)'],['khac','Khác']]}),
+  R('cuaSau','Có lối ra phía sau hoặc lối thoát khác ngoài cửa chính không?',{type:'rad',opts:yn}),
+  R('cuaSauMoTa','Lối ra đó ở đâu, ra đâu',{ph:'VD: cửa sau ra hẻm 2m; lối lên sân thượng sang nhà bên',show:x=>x.cuaSau==='co',bl:'Nếu có: ở đâu, ra đâu'}),
+  R('longSat','Ban công, cửa sổ có khung sắt (lồng sắt) bịt kín',{type:'chk'})
+ ]},
+ {t:'4. Hoạt động của cơ sở',f:[
+  R('cn','Nhà đang được dùng để (chọn các ý đúng)',{type:'chks',items:[['cnKd','Bán hàng, kinh doanh, sản xuất'],['cnO','Có người ăn ở, ngủ lại trong nhà'],['cnKho','Có kho chứa hàng'],['cnXe','Để xe máy trong nhà'],['cnVp','Làm văn phòng'],['cnDv','Phục vụ khách tại chỗ (ăn uống, làm đẹp, lưu trú…)']]}),
+  R('khoMoTa','Kho ở đâu, rộng khoảng bao nhiêu m²',{ph:'VD: phía sau tầng trệt, khoảng 20 m²',show:x=>x.cnKho,bl:'Nếu có kho: ở đâu, rộng bao nhiêu m²'}),
+  R('soNguoiLV','Số người làm việc thường xuyên (kể cả chủ)',{type:'int',half:1}),
+  R('soNguoiDem','Số người ngủ lại ban đêm',{type:'int',half:1,show:x=>x.cnO}),
+  R('gioMo','Giờ mở cửa',{ph:'VD: 7 giờ – 21 giờ'}),
+  R('soXeMay','Số xe máy thường để trong nhà',{type:'int',show:x=>x.cnXe}),
+  R('xeDien','Có xe điện, xe đạp điện hoặc sạc pin lớn trong nhà',{type:'chk'}),
+  R('chatChay','Hàng hóa, đồ vật dễ cháy chủ yếu',{type:'ta',hint:'Đã gợi ý theo loại hình kinh doanh, anh/chị sửa lại cho đúng.'}),
+  R('bep','Nấu ăn bằng',{type:'sel',opts:[['','— Chọn —'],['gas','Bếp gas'],['dien','Bếp điện, bếp từ'],['ca2','Cả bếp gas và bếp điện'],['khong','Không nấu ăn trong nhà']]}),
+  R('bepViTri','Bếp đặt ở đâu',{ph:'VD: cuối nhà, tầng trệt',show:x=>x.bep&&x.bep!=='khong'}),
+  R('banTho','Có bàn thờ, thắp nhang',{type:'chk'}),
+  R('banGas','Có bán gas, xăng dầu không?',{type:'rad',opts:yn}),
+  R('chatNH','Có cất giữ xăng dầu, sơn, cồn, hóa chất hoặc chất dễ cháy nổ khác',{type:'chk'}),
+  R('chatNHMoTa','Ghi rõ: loại gì, khoảng bao nhiêu, để ở đâu',{show:x=>x.chatNH,bl:'Nếu có: loại gì, bao nhiêu, để ở đâu'}),
+  R('tuDien','Cầu dao / CB tổng (tủ điện) đặt ở đâu',{ph:'VD: tường bên trái, gần cửa ra vào'})
+ ]},
+ {t:'5. Xung quanh cơ sở',f:[
+  R('huong','Mặt tiền nhà nhìn ra hướng nào?',{type:'sel',pin:1,opts:[['','Không rõ'],['Dong','Đông'],['Tay','Tây'],['Nam','Nam'],['Bac','Bắc']],hint:'Đứng trong nhà nhìn thẳng ra đường. Có thể mở ứng dụng La bàn trên điện thoại, chọn hướng gần nhất.'}),
+  R('duong','Tên đường (hoặc hẻm) trước nhà',{ph:'VD: Nguyễn Oanh; hẻm 12 Lê Đức Thọ'}),
+  R('rongDuong','Đường, hẻm trước nhà rộng khoảng (mét)',{type:'dec',ph:'VD: 8'}),
+  R('xeVao','Xe chữa cháy (xe tải lớn) chạy vào tới trước nhà được không?',{type:'rad',opts:[['duoc','Được'],['khong','Không (hẻm nhỏ)'],['khongro','Không rõ']]}),
+  R('duongChinh','Các tuyến đường lớn gần nhà',{ph:'VD: Phan Văn Trị, Nguyễn Oanh'}),
+  R('truNuoc','Gần nhà có trụ nước chữa cháy (trụ cứu hỏa) không?',{type:'rad',opts:[['co','Có'],['khong','Không có'],['khongro','Không rõ']]}),
+  R('truNuocViTri','Trụ nước ở đâu',{ph:'VD: trước nhà số 150, cùng phía đường',show:x=>x.truNuoc==='co',bl:'Nếu có: trụ nước ở đâu'}),
+  R('truNuocKc','Trụ nước cách nhà khoảng (mét)',{type:'int',show:x=>x.truNuoc==='co',bl:'Cách nhà khoảng (mét)'}),
+  R('bonNuoc','Bồn nước của nhà: dung tích (lít)',{type:'int',half:1,ph:'VD: 1000'}),
+  R('bonNuocViTri','Bồn nước đặt ở đâu',{half:1,ph:'VD: trên sân thượng'}),
+  R('aoHo','Gần đó có ao, hồ, sông, kênh lấy nước được không?',{ph:'VD: Không có / kênh A, cách 300m'})
+ ]},
+ {t:'6. Phương tiện phòng cháy, chữa cháy đang có',hint:'Ghi số lượng đang có trong nhà. Loại nào chưa có thì để trống. Có số lượng thì ghi thêm vị trí đặt, VD: “cạnh cửa ra vào, tầng trệt”.',f:[{blk:'pt'}]},
+ {t:'7. Người tham gia chữa cháy tại chỗ',hint:'Ghi những người thường xuyên có mặt (chủ cơ sở, người nhà, nhân viên). Người đầu tiên là người chỉ huy chữa cháy tại chỗ, thường là chủ cơ sở.',f:[{blk:'doi'}]},
+ {t:'8. Ghi chú và xác nhận',f:[
+  R('ghiChu','Ghi chú thêm (nếu có)',{type:'ta',ph:'Những điều cần lưu ý khác về cơ sở'}),
+  R('nguoiKhai','Người khai phiếu (họ tên)',{ph:'Để trống = chủ cơ sở'}),
+  R('ngayKhai','Ngày khai',{type:'date'}),
+  R('camKet','Tôi xác nhận các thông tin trên là đúng.',{type:'chk'})
+ ]}
+];
+const REQ=[['ten','Tên cơ sở',0],['diaChi','Số nhà, tên đường',0],['phuongXa','Phường / xã',0],['chuCoSo','Chủ cơ sở',0],['sdt','Số điện thoại',0],['rong','Chiều ngang',1],['dai','Chiều dài',1],['soTang','Số tầng',1]];
+const SHOW=[];
+
+/* ===== Vẽ phiếu trên màn hình ===== */
+function fieldHTML(f){
+  const v=d[f.k];let sh='';
+  if(f.show){SHOW.push(f.show);sh=` data-sh="${SHOW.length-1}"`}
+  const lab=`<span class="l">${esc(f.l)}${f.req?' <span class="req">*</span>':''}</span>`,hint=f.hint?`<p class="hint">${esc(f.hint)}</p>`:'';
+  if(f.type==='chk')return `<label class="chk"${sh}><input type="checkbox" data-k="${f.k}" ${v?'checked':''}><span>${esc(f.l)}</span></label>`;
+  if(f.type==='chks')return `<div class="f"${sh}>${lab}${f.items.map(([k,l])=>`<label class="chk"><input type="checkbox" data-k="${k}" ${d[k]?'checked':''}><span>${esc(l)}</span></label>`).join('')}</div>`;
+  let inp;
+  if(f.type==='sel')inp=`<select data-k="${f.k}">${f.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(v??'')===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
+  else if(f.type==='rad')inp=`<div class="rad">${f.opts.map(([a,b])=>`<label class="${v===a?'on':''}"><input type="radio" name="r_${f.k}" data-k="${f.k}" value="${a}" ${v===a?'checked':''}>${esc(b)}</label>`).join('')}</div>`;
+  else if(f.type==='ta')inp=`<textarea data-k="${f.k}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;
+  else{const t=f.type==='tel'?'type="tel" inputmode="tel" autocomplete="tel"':f.type==='int'?'type="text" inputmode="numeric"':f.type==='dec'?'type="text" inputmode="decimal"':f.type==='date'?'type="date"':'type="text"';
+    inp=`<input ${t} data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||'')}">`}
+  return `<label class="f"${sh}>${lab}${inp}${hint}</label>`;
+}
+function render(){
+  SHOW.length=0;
+  $('#form').innerHTML=S.map((s,i)=>{
+    let body='',half=[];
+    const flush=()=>{if(half.length){body+=`<div class="row2">${half.join('')}</div>`;half=[]}};
+    s.f.forEach(f=>{if(f.blk){flush();body+=`<div id="blk_${f.blk}"></div>`;return}const h=fieldHTML(f);if(f.half){half.push(h);if(half.length===2)flush()}else{flush();body+=h}});
+    flush();
+    return `<section class="card" id="sec${i+1}"><h2>${esc(s.t)}</h2>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:''}${body}</section>`;
+  }).join('');
+  renderCN();renderPT();renderDoi();applyShow();status();
+}
+function applyShow(){$$('[data-sh]').forEach(el=>{el.hidden=!SHOW[+el.dataset.sh](d)})}
+function renderCN(){
+  const T=tangsIn(d);
+  $('#blk_cn').innerHTML=`<div class="f"><span class="l">Từng tầng dùng để làm gì</span>${T.map((t,i)=>`<label class="f" style="margin-top:8px"><span class="hint" style="margin:0 0 3px;display:block">${esc(t.t)}</span><input type="text" data-k="cn_${t.k}" value="${esc(d['cn_'+t.k])}" placeholder="${esc(t.k==='tret'?'VD: bán hàng, để xe máy':t.k==='st'?'VD: phơi đồ, đặt bồn nước':'VD: phòng ngủ, sinh hoạt gia đình')}"></label>`).join('')}</div>`;
+}
+function renderPT(){
+  const P=d.pt||{};
+  $('#blk_pt').innerHTML=PTL.map(([k,,dvt,lab])=>{const r=P[k]||{};const on=num(r.sl)>0;return `<div class="ptr"><div class="a"><span>${esc(lab)}</span><input type="text" inputmode="numeric" data-pt="${k}" data-c="sl" value="${esc(r.sl)}" placeholder="SL" aria-label="Số lượng ${esc(lab)}"></div><div class="b" ${on?'':'hidden'}><input type="text" data-pt="${k}" data-c="viTri" value="${esc(r.viTri)}" placeholder="Đặt ở đâu"></div></div>`}).join('')
+   +`<div style="margin-top:8px"><span class="l" style="font-weight:600">Phương tiện khác</span>${(d.pt2||[]).map((r,i)=>`<div class="drow"><div class="t">Loại khác ${i+1}<button class="sm del" data-act="xoaPt2" data-i="${i}">Xóa</button></div><input type="text" data-pt2="${i}" data-c="ten" value="${esc(r.ten)}" placeholder="Tên phương tiện"><div class="row2"><input type="text" inputmode="numeric" data-pt2="${i}" data-c="sl" value="${esc(r.sl)}" placeholder="Số lượng"><input type="text" data-pt2="${i}" data-c="viTri" value="${esc(r.viTri)}" placeholder="Đặt ở đâu"></div></div>`).join('')}<button class="sm" data-act="themPt2" style="margin-top:10px">＋ Thêm loại khác</button></div>`;
+}
+function renderDoi(){
+  $('#blk_doi').innerHTML=(d.doi||[]).map((r,i)=>`<div class="drow"><div class="t">${i===0?'Người 1 – chỉ huy chữa cháy tại chỗ':'Người '+(i+1)}${i>0?`<button class="sm del" data-act="xoaDoi" data-i="${i}">Xóa</button>`:''}</div><input type="text" data-doi="${i}" data-c="hoTen" value="${esc(r.hoTen)}" placeholder="Họ và tên"><div class="row2"><input type="tel" inputmode="tel" data-doi="${i}" data-c="sdt" value="${esc(r.sdt)}" placeholder="Số điện thoại"><select data-doi="${i}" data-c="qh">${['Chủ cơ sở','Người nhà','Nhân viên','Người quản lý'].map(x=>`<option ${r.qh===x?'selected':''}>${x}</option>`).join('')}</select></div></div>`).join('')
+   +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="sm" data-act="themDoi">＋ Thêm người</button><button class="sm" data-act="chuVaoDoi">Điền chủ cơ sở vào người 1</button></div>`;
+}
+function missing(){
+  const m=REQ.filter(([k,,n])=>n?!(num(d[k])>0):!has(d[k])).map(([,l])=>l);
+  return m;
+}
+function secThieu(){const k=(REQ.find(([k,,n])=>n?!(num(d[k])>0):!has(d[k]))||[''])[0];return Math.max(0,S.findIndex(s=>s.f.some(f=>f.k===k)))+1}
+function status(){
+  const m=missing(),tot=REQ.length,ok=tot-m.length;
+  $('#st').innerHTML=m.length?`Đã điền <b>${ok}/${tot}</b> mục chính.<br>Còn thiếu: ${esc(m.slice(0,3).join(', '))}${m.length>3?'…':''}`:`<b>Đã điền đủ các mục chính.</b><br>Tự lưu trên máy này.`;
+}
+
+/* ===== Nhận thao tác ===== */
+const main=$('#app');
+main.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.k&&el.type!=='checkbox'&&el.type!=='radio'&&el.tagName!=='SELECT'){
+    d[el.dataset.k]=el.value;save();status();
+    if(el.dataset.k==='soTang'){renderCN();applyShow()}
+    return;
+  }
+  if(el.dataset.pt){const r=d.pt[el.dataset.pt]=d.pt[el.dataset.pt]||{sl:'',viTri:''};r[el.dataset.c]=el.value;if(el.dataset.c==='sl')el.closest('.ptr').querySelector('.b').hidden=!(num(el.value)>0);save();return}
+  if(el.dataset.pt2){d.pt2[+el.dataset.pt2][el.dataset.c]=el.value;save();return}
+  if(el.dataset.doi&&el.tagName!=='SELECT'){d.doi[+el.dataset.doi][el.dataset.c]=el.value;save();return}
+});
+main.addEventListener('change',e=>{
+  const el=e.target,k=el.dataset.k;
+  if(el.dataset.doi&&el.tagName==='SELECT'){d.doi[+el.dataset.doi].qh=el.value;save();return}
+  if(!k)return;
+  if(el.type==='checkbox')d[k]=el.checked;
+  else if(el.type==='radio'){d[k]=el.value;el.closest('.rad').querySelectorAll('label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked))}
+  else if(el.tagName==='SELECT'){
+    const cu=d[k];d[k]=el.value;
+    if(k==='loaiHinh'){const a=LOAI[cu]||{},b=LOAI[el.value]||{};
+      if(!has(d.nganhNghe)||d.nganhNghe===a.nn){d.nganhNghe=b.nn||'';const x=$('[data-k=nganhNghe]');if(x)x.value=d.nganhNghe}
+      if(!has(d.chatChay)||d.chatChay===a.chat){d.chatChay=b.chat||'';const x=$('[data-k=chatChay]');if(x)x.value=d.chatChay}}
+  }
+  else d[k]=el.value;
+  if(['coLung','sanThuong','soTang'].includes(k))renderCN();
+  applyShow();status();save();
+});
+main.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
+  if(a==='themPt2'){d.pt2.push({ten:'',sl:'',viTri:''});renderPT();save()}
+  if(a==='xoaPt2'){d.pt2.splice(i,1);renderPT();save()}
+  if(a==='themDoi'){d.doi.push({hoTen:'',sdt:'',qh:'Nhân viên'});renderDoi();save()}
+  if(a==='xoaDoi'){d.doi.splice(i,1);renderDoi();save()}
+  if(a==='chuVaoDoi'){if(!has(d.chuCoSo)){toast('Chưa điền họ tên chủ cơ sở ở mục 1');return}d.doi[0]={hoTen:d.chuCoSo.trim(),sdt:(d.sdt||'').trim(),qh:'Chủ cơ sở'};renderDoi();save()}
+  if(a==='moi'){if(!confirm('Xóa toàn bộ phiếu đang điền để làm phiếu mới?'))return;d=blank();save(1);render();scrollTo(0,0);toast('Đã tạo phiếu mới')}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='gui')moGui();
+  if(a==='chepMa')chepMa();
+  if(a==='shareMa')shareMa();
+  if(a==='share')guiShare();
+  if(a==='taiVe')taiVe();
+  if(a==='chep')chep();
+  if(a==='chepLai')chep(1);
+  if(a==='in')inPhieu(false);
+  if(a==='inTrong')inPhieu(true);
+  if(a==='dong')$$('.modal').forEach(m=>m.hidden=true);
+  if(a==='diToi'){e.preventDefault();$$('.modal').forEach(m=>m.hidden=true);const t=document.getElementById(b.dataset.to);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
+});
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.hidden=true}));
+
+function fileName(){const a=norm(d.ten||'co so').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'co-so';return `phieu-PCCC_${a}_${today().replace(/-/g,'')}.json`}
+function makeFile(){const j={app:'hoso_pccc',v:2,nguon:'phieu-co-so',data:[toCS()]};const blob=new Blob([JSON.stringify(j)],{type:'application/json'});return{blob,name:fileName()}}
+
+/* ===== Gửi ===== */
+/* Trình xem trong Zalo, Facebook… thường chặn tải tệp và chia sẻ tệp, nên cách gửi chính là chép phiếu thành tin nhắn chữ có mã. */
+const TRONG_APP=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+let TIN='';
+function moGui(){
+  const m=missing();
+  $('#guiMiss').innerHTML=m.length?`<div class="note miss"><b>Phiếu còn thiếu:</b> ${m.map(x=>esc(x)).join(', ')}. <a href="#" data-act="diToi" data-to="sec${secThieu()}">Điền tiếp</a> hoặc vẫn gửi nếu chưa có thông tin.</div>`:`<div class="note ok">Phiếu đã điền đủ các mục chính.</div>`;
+  TIN='';const bc=$('#bChepMa');bc.disabled=true;bc.textContent='Đang chuẩn bị phiếu…';$('#chepKq').innerHTML='';$('#guiOk').innerHTML='';
+  $('#bShareMa').hidden=!navigator.share;
+  const {blob}=makeFile();
+  $('#guiInfo').textContent=`Tệp: ${fileName()} – khoảng ${Math.max(1,Math.round(blob.size/1024))} KB.${TRONG_APP?' Đang mở trong Zalo/Facebook nên có thể không lưu, không gửi được tệp: hãy dùng cách chép tin nhắn ở trên.':''}`;
+  let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],fileName(),{type:'application/json'})]}))}catch(e){}
+  $('#bShare').hidden=!ok;$('#mGui').hidden=false;
+  taoTin().then(t=>{TIN=t;bc.disabled=false;bc.textContent='📋 Chép phiếu để gửi Zalo'}).catch(e=>{bc.disabled=false;bc.textContent='📋 Chép phiếu để gửi Zalo';console.error(e)});
+}
+const maPhieu=()=>PHIEU.maHoa(d);
+async function taoTin(){
+  const c=toCS(),o=['📋 PHIẾU THÔNG TIN CƠ SỞ – HỒ SƠ PCCC'];
+  o.push('Cơ sở: '+(c.ten||'(chưa ghi tên)'));
+  if(c.diaChi||c.phuongXa)o.push('Địa chỉ: '+[c.diaChi,c.phuongXa].filter(Boolean).join(', '));
+  if(c.chuCoSo||c.sdt)o.push('Chủ cơ sở: '+[c.chuCoSo,c.sdt].filter(Boolean).join(' – '));
+  o.push('Ngày khai: '+dmy(d.ngayKhai||today()));
+  o.push('(Cán bộ chép cả tin nhắn này, dán vào ô “Dán nhanh” của phần mềm hồ sơ rồi bấm “Điền tự động”.)');
+  o.push(await maPhieu());
+  return o.join('\n');
+}
+function chepVao(t){
+  /* chép ngay trong lúc bấm nút (Safari, trình xem trong Zalo chỉ cho chép lúc này); ô chữ tạm để chỉ đọc nên không bật bàn phím */
+  let ok=false;const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:-9999px;width:10px;height:10px;font-size:16px';document.body.appendChild(ta);
+  try{ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand('copy')}catch(e){}
+  ta.remove();try{getSelection().removeAllRanges()}catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){let p;try{p=navigator.clipboard.writeText(t).then(()=>true,()=>ok)}catch(e){p=Promise.resolve(ok)}return ok?Promise.resolve(true):p}
+  return Promise.resolve(ok);
+}
+async function chepMa(){
+  if(!TIN)TIN=await taoTin();
+  const ok=await chepVao(TIN);
+  $('#chepKq').innerHTML=(ok?`<div class="note ok">✅ <b>Đã chép phiếu.</b> Bây giờ mở Zalo, vào khung chat với cán bộ, giữ tay vào ô nhập tin → <b>Dán</b> → <b>Gửi</b>.</div>`
+    :`<div class="note miss">⚠ Máy không cho chép tự động. Giữ tay vào ô chữ bên dưới → <b>Chọn tất cả</b> → <b>Sao chép</b>, rồi dán vào Zalo.</div>`)
+    +`<textarea id="maTxt" aria-label="Nội dung phiếu để gửi"></textarea>`;
+  const m=$('#maTxt');m.value=TIN;
+  if(ok)daGui('Phiếu đã được chép lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'. Dán vào Zalo và bấm Gửi là xong. Nếu sau này sửa phiếu, hãy bấm “Gửi cho cán bộ” để chép và gửi lại.');
+  else{m.focus();m.select()}
+}
+async function shareMa(){
+  if(!TIN)TIN=await taoTin();
+  try{await navigator.share({text:TIN});daGui('Đã mở phần chia sẻ. Chọn Zalo, chọn cán bộ rồi gửi.')}
+  catch(e){if(e&&e.name==='AbortError')return;toast('Máy không mở được phần chia sẻ. Hãy dùng nút “Chép phiếu để gửi Zalo”.',4000)}
+}
+async function guiShare(){
+  const {blob,name}=makeFile(),f=new File([blob],name,{type:'application/json'});
+  try{await navigator.share({files:[f],title:'Phiếu thông tin PCCC',text:'Phiếu thông tin PCCC – '+(d.ten||'')});daGui('Đã mở phần gửi tệp. Nếu đã gửi xong, cán bộ sẽ nhận được tệp '+name+'.')}
+  catch(e){if(e&&e.name==='AbortError')return;taiVe()}
+}
+function taiVe(){
+  try{const {blob,name}=makeFile(),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  daGui('Đã cho lưu tệp '+name+' (mục Tải về). Nếu không thấy tệp, máy này không cho lưu: hãy dùng nút “Chép phiếu để gửi Zalo”.')}catch(e){toast('Máy không cho lưu tệp. Hãy dùng nút “Chép phiếu để gửi Zalo”.',4000)}
+}
+function daGui(m){$('#guiOk').innerHTML=`<div class="note ok">${esc(m)}</div>`;d.daGui=Date.now();save(1)}
+
+/* ===== Tin nhắn chữ (dán được vào ô "Dán nhanh" của phần mềm) ===== */
+function toText(){
+  const x=d,c=toCS(),o=[],A=(l,v)=>{if(has(v))o.push(l+': '+String(v).trim())};
+  o.push('PHIẾU THÔNG TIN CƠ SỞ – LẬP HỒ SƠ PCCC');
+  A('Tên cơ sở',c.ten);A('Loại hình',x.loaiHinh);A('Ngành nghề',c.nganhNghe);A('Địa chỉ',c.diaChi);A('Phường xã',c.phuongXa);A('Tỉnh thành',c.tinhTp);
+  A('Người đứng đầu',c.chuCoSo);A('Điện thoại',c.sdt);A('Năm hoạt động',c.namHD);
+  if(c.rong||c.dai)A('Kích thước',`${(c.rong||'?').replace('.',',')} x ${(c.dai||'?').replace('.',',')} m`);A('Số tầng',c.soTang);if(x.coLung)A('Tầng lửng','Có');A('Kết cấu',c.ketCau);
+  if(x.huong)A('Hướng',TEN_H[x.huong]);A('Đường',c.duong);A('Đường chính',c.duongChinh);
+  A('Chất cháy chủ yếu',c.chatChay);
+  if(x.truNuoc==='co')A('Trụ nước',(x.truNuocViTri||'').trim()+(has(x.truNuocKc)?', cách '+Math.round(num(x.truNuocKc))+'m':''));
+  (c.doi||[]).forEach((r,i)=>A(i?'Đội viên':'Đội trưởng',r.hoTen));
+  o.push('','THÔNG TIN THÊM');
+  const B=(l,v)=>{if(has(v))o.push('• '+l+' — '+String(v).trim().replace(/(\d)\s*:\s*(\d)/g,'$1h$2').replace(/:/g,' –'))};
+  B('Công năng từng tầng',(c.congNang||'').replace(/\n/g,'; '));B('Cầu thang, lối thoát',c.cauThang);
+  B('Đường trước nhà rộng',num(x.rongDuong)>0?vn(num(x.rongDuong))+' m':'');B('Xe chữa cháy vào tới nhà',{duoc:'được',khong:'không (hẻm nhỏ)',khongro:'không rõ'}[x.xeVao]);
+  B('Người làm việc thường xuyên',x.soNguoiLV);B('Người tham gia chữa cháy',(c.doi||[]).map((r,i)=>(i+1)+') '+r.hoTen+(r.sdt?' – '+r.sdt:'')).join('; '));
+  B('Bồn nước',num(x.bonNuoc)>0?Math.round(num(x.bonNuoc))+' lít'+(has(x.bonNuocViTri)?' – '+x.bonNuocViTri.trim():''):'');B('Ao hồ, sông gần đó',x.aoHo);
+  (c.pt||[]).forEach(p=>B(p.ten,p.sl+' '+p.dvt.toLowerCase()+' – '+p.viTri));if(!c.pt)B('Phương tiện PCCC','chưa có');
+  ghiChu(c.pt?1:0).forEach(s=>{const i=s.indexOf(': ');if(i>0)B(s.slice(0,i),s.slice(i+2));else o.push('• '+s)});
+  A('Người khai',c.phieuCS.nguoiKhai);A('Ngày khai',dmy(x.ngayKhai));
+  return o.join('\n');
+}
+async function chep(lai){
+  const t=toText();$('#mGui').hidden=true;$('#chepTxt').value=t;$('#mChep').hidden=false;
+  const ok=await chepVao(t);
+  $('#chepMsg').textContent=ok?'Đã chép bản chữ. Mở Zalo, vào khung chat với cán bộ, giữ tay vào ô nhập tin rồi chọn “Dán”. (Bản chữ chỉ để đọc; muốn cán bộ nạp thẳng vào phần mềm thì dùng nút “Gửi cho cán bộ” → “Chép phiếu để gửi Zalo”.)':'Máy không cho chép tự động: giữ tay vào ô bên dưới, chọn “Chọn tất cả” rồi “Sao chép”.';
+}
+
+
+/* ===== Bản in ===== */
+function inPhieu(trong){$('#print').innerHTML=printHTML(trong);setTimeout(()=>window.print(),60)}
+window.addEventListener('beforeprint',()=>{if(!$('#print').innerHTML)$('#print').innerHTML=printHTML(false)});
+window.addEventListener('afterprint',()=>{$('#print').innerHTML=''});
+function printHTML(trong){
+  const x=trong?{...blank(),tinhTp:'',ketCau:'',cnKd:false,cnO:false,pccc:'',cuaChinh:'',soCauThang:'',cauThangLoai:'',banGas:'',ngayKhai:''}:d;
+  const V=(v,lines=1)=>has(v)&&!trong?`<span class="v">${esc(v)}</span>`:Array(lines).fill('<div class="dl"></div>').join('');
+  const box=(on,l)=>`<span class="op">${on?'☒':'☐'} ${esc(l)}</span>`;
+  const row=(l,v)=>`<tr><td class="k">${l}</td><td>${v}</td></tr>`;
+  let h=`<p class="pt">PHIẾU THÔNG TIN CƠ SỞ</p><p class="ps">(Phục vụ lập hồ sơ quản lý và phương án chữa cháy, cứu nạn, cứu hộ của cơ sở)</p>`;
+  for(const s of S.slice(0,5)){
+    let r='';
+    for(const f of s.f){
+      if(f.blk==='cn'){r+=row('Từng tầng dùng để làm gì',`${(trong?[{t:'Tầng trệt'},{t:'Tầng lửng'},{t:'Tầng lầu 1'},{t:'Tầng lầu 2'},{t:'Sân thượng'}]:tangsIn(x)).map(t=>`<div>${esc(t.t)}: ${trong?'':esc(x['cn_'+t.k]||'')}</div>${trong||!has(x['cn_'+t.k])?'<div class="dl"></div>':''}`).join('')}`);continue}
+      if(f.blk)continue;
+      if(!trong&&f.show&&!f.show(x))continue;
+      const lab=esc(trong&&f.bl?f.bl:f.l)+(f.type==='chk'||f.type==='chks'||/[?:]$/.test(f.l)?'':':')+(trong&&f.pin&&f.hint?`<br><i style="font-size:10.5pt">(${esc(f.hint)})</i>`:'');
+      if(f.type==='chk'){r+=row('',box(x[f.k],f.l));continue}
+      if(f.type==='chks'){r+=row(lab,f.items.map(([k,l])=>box(x[k],l)).join(' '));continue}
+      if((f.type==='sel'&&f.pr!=='line')||f.type==='rad'){const op=f.opts.filter(o=>o[0]!==''||f.k==='huong'||f.k==='cauThangLoai');r+=row(lab,op.map(([a,b])=>box(!trong&&x[f.k]===a,b.replace(/^— .* —$/,''))).join(' '));continue}
+      if(f.type==='sel'){r+=row(lab,V(x[f.k]));continue}
+      r+=row(lab,V(f.type==='date'?dmy(x[f.k]):x[f.k],f.type==='ta'?3:1));
+    }
+    h+=`<div class="sec"><h3>${esc(s.t)}</h3><table class="kv">${r}</table></div>`;
+  }
+  /* 5. phương tiện */
+  const P=x.pt||{},pts=trong?PTL.map(([k,,dvt,l])=>({l,dvt,sl:'',vt:''})).concat([{},{}].map(()=>({l:'',dvt:'',sl:'',vt:''}))):PTL.filter(([k])=>num((P[k]||{}).sl)>0).map(([k,,dvt,l])=>({l,dvt,sl:P[k].sl,vt:P[k].viTri||''})).concat((x.pt2||[]).filter(r=>has(r.ten)).map(r=>({l:r.ten,dvt:'Cái',sl:r.sl,vt:r.viTri||''})));
+  h+=`<div class="sec"><h3>${esc(S[5].t)}</h3>${pts.length?`<table class="g"><tr><th style="width:8%">STT</th><th>Loại phương tiện</th><th style="width:10%">ĐVT</th><th style="width:13%">Số lượng</th><th style="width:32%">Vị trí đặt</th></tr>${pts.map((p,i)=>`<tr><td class="c">${i+1}</td><td>${esc(p.l)}&nbsp;</td><td class="c">${esc(p.dvt)}</td><td class="c">${esc(p.sl)}</td><td>${esc(p.vt)}</td></tr>`).join('')}</table>`:'<p>Chưa có.</p>'}</div>`;
+  /* 6. người */
+  const ng=trong?Array(5).fill({}):(x.doi||[]).filter(r=>has(r.hoTen));
+  h+=`<div class="sec"><h3>${esc(S[6].t)}</h3><p style="margin:0 0 2px;font-style:italic">(Người thứ nhất là người chỉ huy chữa cháy tại chỗ)</p>${ng.length?`<table class="g"><tr><th style="width:8%">STT</th><th>Họ và tên</th><th style="width:22%">Chủ / người nhà / nhân viên</th><th style="width:24%">Số điện thoại</th></tr>${ng.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(TEN(r.hoTen||''))}&nbsp;</td><td>${esc(r.hoTen?r.qh:'')}</td><td>${esc(r.sdt||'')}</td></tr>`).join('')}</table>`:'<p>Chưa ghi.</p>'}</div>`;
+  /* 7. ghi chú */
+  const gc=trong||has(x.ghiChu)?`<div class="sec"><h3>8. Ghi chú thêm</h3>${V(x.ghiChu,3)}</div>`:'';
+  /* ký */
+  const nk=x.ngayKhai&&!trong?x.ngayKhai.split('-'):null;
+  let ky=`<div class="ky"><div><i>${esc(!trong&&has(x.phuongXa)?x.phuongXa.trim():'……………')}, ngày ${nk?nk[2]:'……'} tháng ${nk?nk[1]:'……'} năm ${nk?nk[0]:'20……'}</i><br><b>NGƯỜI KHAI</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br><br><b>${esc(trong?'':UP(x.nguoiKhai||x.chuCoSo||''))}</b></div></div>`;
+  ky+=`<p class="pn" style="margin-top:14px">Phiếu dùng để thu thập thông tin phục vụ lập hồ sơ, không thay thế các biểu mẫu theo quy định.</p>`;
+  const ma=!trong&&MA_IN?`<div class="mai"><b>Dành cho cán bộ</b> – mã nạp vào phần mềm hồ sơ (chép cả phiếu này, dán vào ô “Dán nhanh” rồi bấm “Điền tự động”)<div class="mac">${MA_IN}</div></div>`:'';
+  return h+gc+ky+ma;
+}
+
+/* ===== Khởi động ===== */
+if(TRONG_APP&&/^https?:/.test(location.protocol)){const t=$('#trongApp');t.innerHTML='Anh/chị đang mở phiếu <b>ngay trong Zalo</b>. Vẫn điền và gửi được bình thường. Muốn điền dần nhiều lần cho chắc, nên bấm dấu <b>⋯</b> ở góc trên → <b>Mở bằng trình duyệt</b> rồi mới điền.';t.hidden=false}
+(async()=>{
+  try{await KV.open()}catch(e){KV.db=null}
+  try{d=await Promise.race([KV.get(),new Promise(r=>setTimeout(()=>r(KV.ls()),1500))])}catch(e){d=null}
+  if(!d||!d.id)d=blank();
+  d={...blank(),...d,id:d.id};delete d.anh;if(!Array.isArray(d.doi)||!d.doi.length)d.doi=blank().doi;
+  render();
+  document.documentElement.classList.remove('chuaChay');
+  lamMaIn();
+})();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&d)save(1)});
+window.addEventListener('pagehide',()=>{if(d)save(1)});
+</script>
+</body>
+</html>

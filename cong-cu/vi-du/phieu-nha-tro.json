@@ -1,0 +1,318 @@
+{
+ "_ghiChu": "Cơ sở GIẢ để làm mẫu nhà trọ – mọi tên, địa chỉ, số điện thoại đều bịa. Nhà rộng 5 m, sâu 18 m, 1 trệt + 3 lầu, mặt tiền hướng Tây, hành lang bên trái, cầu thang giữa nhà. Mặt bằng khai bằng soDo.phongTro.",
+ "thongTin": "Tên cơ sở: NHÀ TRỌ HOA MAI (MẪU)\nĐịa chỉ: 25 Đường Số 9\nPhường: Phường Mẫu Thử\nNgười đứng đầu: Nguyễn Văn Mẫu\nĐiện thoại: 0900000000\nLoại hình: Nhà trọ, nhà nghỉ\nKích thước: 5 x 18\nSố tầng: 4\nHướng: Tây\nĐường: Số 9",
+ "cs": {
+  "ten": "NHÀ TRỌ HOA MAI (MẪU)",
+  "loaiHinh": "Nhà trọ, nhà nghỉ",
+  "nganhNghe": "Cho thuê phòng trọ",
+  "soNguoiLV": "1",
+  "trongGio": "03",
+  "ngoaiGio": "10",
+  "diaChi": "25 Đường Số 9",
+  "phuongXa": "Phường Mẫu Thử",
+  "rong": "5",
+  "dai": "18",
+  "soTang": "4",
+  "huong": "Tay",
+  "duong": "Số 9",
+  "rongDuong": "6",
+  "nhaO": true,
+  "soXeMay": "0",
+  "congNang": "01 tầng trệt: phía trước để xe máy, phía sau 02 phòng cho thuê\n03 tầng lầu (lầu 1, lầu 2, lầu 3): mỗi tầng 04 phòng cho thuê, có ban công phía trước\nSân thượng: phơi đồ, bồn nước",
+  "cauThang": "01 cầu thang bộ bê tông cốt thép ở giữa nhà, nối từ tầng trệt lên sân thượng",
+  "giap": {
+   "Tay": "Đường Số 9",
+   "Dong": "Nhà dân (phía sau)",
+   "Bac": "Nhà dân số 27",
+   "Nam": "Nhà dân số 23"
+  },
+  "pt": [
+   {
+    "ten": "Bình bột chữa cháy xách tay loại 4kg",
+    "dvt": "Bình",
+    "sl": "05",
+    "viTri": "Tầng trệt 02 bình (cửa ra vào, chân cầu thang); mỗi tầng lầu 01 bình ở hành lang cạnh cầu thang"
+   },
+   {
+    "ten": "Đèn chiếu sáng sự cố",
+    "dvt": "Cái",
+    "sl": "03",
+    "viTri": "Hành lang các tầng lầu"
+   },
+   {
+    "ten": "Đèn chỉ dẫn thoát nạn",
+    "dvt": "Cái",
+    "sl": "01",
+    "viTri": "Trên cửa ra vào"
+   },
+   {
+    "ten": "Nội quy, tiêu lệnh PCCC",
+    "dvt": "Cái",
+    "sl": "01",
+    "viTri": "Gần cửa ra vào"
+   },
+   {
+    "ten": "Mặt nạ lọc độc",
+    "dvt": "Cái",
+    "sl": "04",
+    "viTri": "Hành lang các tầng"
+   },
+   {
+    "ten": "Thang dây thoát nạn",
+    "dvt": "Cái",
+    "sl": "01",
+    "viTri": "Sân thượng"
+   },
+   {
+    "ten": "Búa tạ",
+    "dvt": "Cái",
+    "sl": "01",
+    "viTri": "Tầng trệt"
+   }
+  ],
+  "doi": [
+   {
+    "hoTen": "Nguyễn Văn Mẫu",
+    "chucDanh": "Đội trưởng",
+    "sdt": "0900000000",
+    "noiCT": ""
+   },
+   {
+    "hoTen": "Trần Thị Thử",
+    "chucDanh": "Đội viên",
+    "sdt": "0900000001",
+    "noiCT": ""
+   },
+   {
+    "hoTen": "Lê Văn Ví Dụ",
+    "chucDanh": "Đội viên",
+    "sdt": "0900000002",
+    "noiCT": ""
+   }
+  ],
+  "th": [
+   {
+    "viTri": "khu vực để xe máy ở tầng trệt",
+    "thoiDiem": "01 giờ 30 ngày X tháng Y năm N",
+    "nguyenNhan": "Cháy do sự cố chập điện khi sạc pin xe máy điện qua đêm",
+    "chatChay": "Xe máy, xe điện (xăng, pin lithium, nhựa, cao su)",
+    "dienTich": "30",
+    "soNguoi": "02",
+    "tang": 1
+   },
+   {
+    "viTri": "phòng P.302",
+    "thoiDiem": "21 giờ 00 ngày X tháng Y năm N",
+    "nguyenNhan": "Cháy do chập điện ổ cắm khi đang sạc điện thoại, quạt điện",
+    "chatChay": "Giường, nệm, chăn màn, quần áo, tủ gỗ",
+    "dienTich": "15",
+    "soNguoi": "02",
+    "tang": 4
+   },
+   {
+    "viTri": "khu vực công tơ điện gần cửa ra vào",
+    "thoiDiem": "14 giờ 00 ngày X tháng Y năm N",
+    "nguyenNhan": "Cháy do quá tải, chập điện tại công tơ, dây dẫn điện chung",
+    "chatChay": "Dây điện, vỏ nhựa công tơ",
+    "dienTich": "10",
+    "soNguoi": "02",
+    "tang": 1
+   }
+  ],
+  "cnch": {
+   "gio": "22 giờ 00 phút ngày X/Y/Z",
+   "viTri": "ban công phía trước (có lồng sắt)",
+   "soNguoi": "01",
+   "tang": 3
+  },
+  "id": "vidu_nhatro",
+  "dtSan": "360"
+ },
+ "soDo": {
+  "bo": [
+   {
+    "L": "c",
+    "t": [
+     "sapdo"
+    ]
+   }
+  ],
+  "phongTro": {
+   "hanhLang": {
+    "trai": 0,
+    "rong": 1.2
+   },
+   "thang": {
+    "sau": 8.0,
+    "dai": 2.5,
+    "trai": 2.4,
+    "rong": 2.6
+   },
+   "tang": [
+    {
+     "f": 1,
+     "xe": [
+      0.3,
+      7.6
+     ],
+     "phong": [
+      [
+       "P.01",
+       10.5,
+       14.2
+      ],
+      [
+       "P.02",
+       14.2,
+       18.0
+      ]
+     ],
+     "binh": [
+      [
+       7.6,
+       0.25
+      ],
+      [
+       1.0,
+       4.75
+      ]
+     ]
+    },
+    {
+     "f": [
+      2,
+      3,
+      4
+     ],
+     "banCong": 1.2,
+     "phong": [
+      [
+       "P.{lau}01",
+       1.2,
+       4.8
+      ],
+      [
+       "P.{lau}02",
+       4.8,
+       8.0
+      ],
+      [
+       "P.{lau}03",
+       10.5,
+       14.2
+      ],
+      [
+       "P.{lau}04",
+       14.2,
+       18.0
+      ]
+     ],
+     "wc": true,
+     "binh": 1,
+     "den": 1,
+     "thoatBanCong": true
+    }
+   ]
+  },
+  "them": [
+   {
+    "t": "cuakeo",
+    "f": 1,
+    "sau": 0.1,
+    "trai": 2.5,
+    "w": 0.2,
+    "h": 4.6
+   },
+   {
+    "t": "tu_dien",
+    "f": 1,
+    "sau": 0.5,
+    "trai": 0.25,
+    "l": "CÔNG TƠ"
+   },
+   {
+    "t": "nq",
+    "f": 1,
+    "sau": 0.5,
+    "trai": 4.85
+   },
+   {
+    "t": "exit",
+    "f": 1,
+    "sau": 0.25,
+    "trai": 3.6,
+    "r": 0
+   },
+   {
+    "t": "chu",
+    "f": 4,
+    "sau": 9.25,
+    "trai": 1.8,
+    "l": "LÊN SÂN THƯỢNG",
+    "fs": 11
+   }
+  ],
+  "doi": [
+   {
+    "tim": {
+     "L": "h0",
+     "t": "vc"
+    },
+    "sau": 4.6,
+    "trai": 3.1,
+    "rm": 1.4
+   },
+   {
+    "tim": {
+     "L": "h0",
+     "t": "nguoi"
+    },
+    "sau": 3.6,
+    "trai": 0.6
+   },
+   {
+    "tim": {
+     "L": "h1",
+     "t": "vc"
+    },
+    "sau": 6.4,
+    "trai": 3.3,
+    "rm": 1.0
+   },
+   {
+    "tim": {
+     "L": "h1",
+     "t": "nguoi"
+    },
+    "sau": 4.8,
+    "trai": 0.6
+   },
+   {
+    "tim": {
+     "L": "h2",
+     "t": "vc"
+    },
+    "sau": 1.3,
+    "trai": 1.0,
+    "rm": 0.7
+   },
+   {
+    "tim": {
+     "L": "h2",
+     "t": "nguoi"
+    },
+    "sau": 3.6,
+    "trai": 0.6
+   },
+   {
+    "tim": {
+     "L": "c",
+     "t": "nannhan"
+    },
+    "thu": 0,
+    "sau": 0.6,
+    "trai": 3.5
+   }
+  ]
+ }
+}
