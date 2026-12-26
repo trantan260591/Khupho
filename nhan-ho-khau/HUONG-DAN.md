@@ -18,6 +18,16 @@ Giao diện làm theo phần mềm cũ của người dùng (màu xanh than, th�
 4. **Cuối kỳ**: bấm 📄, xử lý các dòng cảnh báo, bấm vào số tăng, giảm để kiểm tên từng người, nhập các số khác (lưu trú, kiểm tra, vi phạm), 📊 Xuất file, rồi Chốt kỳ.
 5. **Hai máy**: bấm 💾. Tạo file ở máy này, chọn file đó ở máy kia để gộp. Hai máy không tự nối với nhau.
 6. **Đối tượng chú ý, xác minh từ đơn vị khác**: bấm ✏️ ở người đó, cuối biểu mẫu. Tên trường giữ như phần mềm cũ (`p.hs`, `p.xm`). Phần này lưu mã hóa cùng dữ liệu, không ghi vào file Excel xuất ra.
+7. **Quét giấy tờ**: nút **+**, chọn 📷 Quét giấy tờ. Xem mục dưới.
+
+## Quét giấy tờ
+
+- **Nhận**: mã QR trên căn cước (camera hoặc ảnh), ảnh chụp giấy tờ, PDF, Word `.docx`, `.txt`, chữ dán vào. Quét được nhiều thẻ một lần (cả hộ).
+- **Có nút ở**: tấm Thêm mới, tấm chọn loại khi thêm người, từng người mới trong biểu mẫu biến động, màn hình ✏️ sửa, màn hình bổ sung người sót, mục xác minh.
+- **Kết quả luôn là bản nháp**: hiện màn hình soát, đối chiếu với người đã có (số định danh, CMND cũ, họ tên và ngày sinh), rồi điền vào biểu mẫu. Chỉ khi người dùng bấm Lưu ở biểu mẫu mới ghi. Giữ đúng nguyên tắc này khi sửa.
+- **Độ tin cậy**: mã QR đúng từng chữ. Đọc chữ từ ảnh có thể sai dấu, sai số; ô nghi sai có ⚠️. Số định danh được đối chiếu với năm sinh, giới tính. Chữ viết tay, ảnh nhòe đọc kém.
+- **Riêng tư**: mọi thứ chạy trên máy, không gửi ảnh đi đâu. Ảnh căn cước không được lưu. Ảnh văn bản xác minh chỉ lưu khi để dấu tích đính kèm.
+- **Máy cũ**: đọc chữ cần Chrome từ bản 91, Safari từ 16.4. Camera quét QR cần mở phần mềm từ trang web (https); mở từ tệp đã tải về trên điện thoại thì dùng nút chụp ảnh.
 
 ## Cách tính báo cáo
 
@@ -44,6 +54,10 @@ Giao diện làm theo phần mềm cũ của người dùng (màu xanh than, th�
 | `nguon/xlsx.js` | Đọc, ghi Excel; điền mẫu CT12, KV8, CV777 |
 | `nguon/nhap.js` | Đọc file quản lý của khu phố hoặc danh sách bất kỳ, so với dữ liệu đang có |
 | `nguon/kho.js` | Cất dữ liệu đã mã hóa trên máy, sao lưu |
+| `nguon/boc-tin.js` | Tách họ tên, ngày sinh, số định danh, địa chỉ… từ mã QR hoặc từ chữ |
+| `nguon/doc-giay.js` | Mở ảnh, PDF, Word; gọi bộ đọc; gom các trang thành từng người |
+| `nguon/quet-may.js` | Chạy ở luồng phụ: cân sáng, xoay thẳng, đọc chữ, đọc mã QR |
+| `nguon/thu-vien/` | Bộ đọc của bên khác, giấy phép ở `GIAY-PHEP.md` |
 | `nguon/giao-dien.js`, `kieu.css`, `khung.html` | Màn hình |
 
 ```
@@ -52,5 +66,7 @@ node cong-cu/kiem-thu.js [mau.json]            # kiểm thử bằng dữ liệu
 python3 -I cong-cu/lam-sach-mau.py mau-goc.xlsx mau.json     # làm sạch mẫu báo cáo, mau.json để ngoài kho
 node cong-cu/tao-goi.js danh-sach.xlsx mau.json 2026-12 /ngoai/kho/ma.txt    # mã hóa dữ liệu mới, sinh mã kích hoạt mới
 ```
+
+`index.html` nặng khoảng 5 MB vì có sẵn bộ đọc giấy tờ, nên mỗi lần đóng gói lại làm kho nặng thêm vài MB: gom sửa đổi rồi đóng gói một lần. Ảnh giấy tờ thật không được đưa vào kho, kể cả để thử.
 
 Sửa giao diện không cần mã kích hoạt: `dong-goi.js` dùng lại gói đã mã hóa. Máy đã kích hoạt giữ dữ liệu của máy, bản phần mềm mới không ghi đè.

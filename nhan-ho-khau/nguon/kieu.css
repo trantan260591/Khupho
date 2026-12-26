@@ -249,6 +249,28 @@ table.sl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
 #bao>div.loi-nhac{background:#7c231a}
 #bao button{pointer-events:auto;color:#ffe08a;font-weight:700;white-space:nowrap;min-height:28px;text-decoration:underline;text-underline-offset:3px}
 
+/* quét giấy tờ */
+.q-chay{height:8px;border-radius:4px;background:var(--vien);overflow:hidden}
+.q-chay i{display:block;height:100%;background:var(--navy);border-radius:4px;transition:width .3s}
+.q-trang{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.q-trang>span{display:grid;gap:4px;justify-items:center}
+.q-trang .btn-sm{width:auto;padding:4px 10px;white-space:nowrap;font-size:.74rem}
+.q-trang img{width:96px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--vien);display:block}
+.q-them{width:96px;height:72px;border:1.5px dashed var(--navy);border-radius:8px;display:grid;place-items:center;font-size:.76rem;font-weight:600;color:var(--navy);cursor:pointer;text-align:center}
+.q-ng{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.q-ng>[role=tab]{padding:7px 12px;border:1px solid var(--vien);border-radius:20px;background:#fff;font-size:.78rem;min-height:36px}
+.q-ng>[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.q-ngo{color:var(--amber-dark,#9a5b00);text-transform:none;letter-spacing:0}
+.o.ngo input,.o.ngo select{border-color:var(--amber);background:var(--nennhac)}
+.o.vua-dien input,.o.vua-dien select{border-color:var(--tot);background:var(--nentot)}
+.q-so{border:1px solid var(--vien);border-radius:10px;padding:10px 12px 2px}
+.q-so .dau-tich{align-items:center}
+.q-chu{width:100%;margin-top:8px;font-size:.8rem;line-height:1.5}
+.q-cam{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:1;max-height:56dvh;margin:0 auto;width:100%}
+.q-cam video{width:100%;height:100%;object-fit:cover;display:block}
+.q-cam i{position:absolute;inset:19%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.q-da{min-height:1.5em;font-weight:600;text-align:center}
+
 /* màn hình khóa */
 .man-khoa{min-height:100dvh;background:linear-gradient(160deg,var(--navy),var(--navy-dark));display:flex;align-items:center;justify-content:center;padding:20px}
 .lock-box{background:#fff;border-radius:18px;padding:28px 24px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}

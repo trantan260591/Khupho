@@ -63,6 +63,22 @@ function ngauNhienBD(S, ngay) {
     const h = [['DANH SÁCH'], ['TT', 'Họ và tên', 'Quan hệ với chủ hộ', 'Ngày tháng năm sinh', '', 'Quê quán', 'Số định danh cá nhân'], ['', '', '', 'Nam', 'Nữ', '', ''], ['Hộ gia đình     -     Số hồ sơ cư trú: H1     -     Địa chỉ cư trú: 1/2 Đường Bịa, Khu phố 10'], [1, 'BỊA MỘT', 'Chủ hộ', '01/02/1980', '', '', '079080000001'], [2, 'BỊA HAI', 'Vợ', '', '03/04/1981', '', '079181000001'], ['Hộ gia đình     -     Số hồ sơ cư trú: H2     -     Địa chỉ cư trú: 9 Đường Bịa'], [3, 'BỊA BA', 'Chủ hộ', '', '1950', '', '']], d = H.doanCot(h), r = H.docBang(h, d.dong, d.cot, 'TT', N.CD_MAC_DINH);
     assert.deepEqual(r.map(p => [p.ten, p.gt, p.ns, p.so, p.dc]), [['BỊA MỘT', 'Nam', '1980-02-01', 'H1', '1/2 Đường Bịa, Khu phố 10'], ['BỊA HAI', 'Nữ', '1981-04-03', 'H1', '1/2 Đường Bịa, Khu phố 10'], ['BỊA BA', 'Nữ', '1950', 'H2', '9 Đường Bịa']]);
   });
+  await thu('bóc tin từ mã QR căn cước', () => {
+    const B = require(g + 'boc-tin.js'), a = B.docQR('079190000123|020000123|Nguyễn Thị Bịa Một|05031990|Nữ|256/18 Đường Bịa Một, Phường Bịa, TP. Hồ Chí Minh|12082021');
+    assert.deepEqual(a, { cc: '079190000123', cm: '020000123', ten: 'NGUYỄN THỊ BỊA MỘT', ns: '1990-03-05', gt: 'Nữ', noTT: '256/18 Đường Bịa Một, Phường Bịa, TP. Hồ Chí Minh', ngayCap: '2021-08-12' });
+    const b = B.docQR('079315000456||Trần Văn Thử|09112015|Nam|12 Đường Mẫu|01082024||Trần Văn Cha|Lê Thị Mẹ|'); assert.equal(b.cha, 'TRẦN VĂN CHA'); assert.equal(b.me, 'LÊ THỊ MẸ'); assert.equal(b.cm, undefined);
+    for (const x of ['', 'https://vi-du.vn/a?b=1|2|3|4|5|6', '123|a|b|c|d|e']) assert.equal(B.docQR(x), null);
+  });
+  await thu('bóc tin từ chữ đọc trên giấy tờ', () => {
+    const B = require(g + 'boc-tin.js');
+    const c = B.docChu('CĂN CƯỚC CÔNG DÂN\nSố / No.: 079190000123\nHọ và tên / Full name:\nNGUYÊN THỊ BỊA MỘT\nNgày sinh / Date of birth: 05/03/1990\nGiới tính / Sex: Nữ Quốc tịch / Nationality: Việt Nam\nQuê quán / Place of origin:\nXã Giả Định, Huyện Thử, Lâm Đông\nNơi thường trú / Place of residence: 256/18 Đường Bịa Một\nKhu phố 10, Phường Gò Vấp, TP. Hỗ Chí Minh');
+    assert.equal(c.loai, 'cancuoc'); assert.deepEqual(c.ng, { cc: '079190000123', ten: 'NGUYỄN THỊ BỊA MỘT', ns: '1990-03-05', gt: 'Nữ', que: 'Xã Giả Định, Huyện Thử, Lâm Đồng', noTT: '256/18 Đường Bịa Một, Khu phố 10, Phường Gò Vấp, TP. Hồ Chí Minh' });
+    const k = B.docChu('GIẤY KHAI SINH\nHọ, chữ đệm, tên: LÊ NGỌC BÉ BỊA\nNgày, tháng, năm sinh: 15/11/2026. ghi bằng chữ: Ngày mười lăm\nGiớitính: Nữ Dântộc: Kinh Quốc tịch: Việt Nam\nNơi sinh: Bệnh viện Bịa\nSố định danh cá nhân: 079326000789\nHọ, chữ đệm, tên người mẹ: TRẦN THỊ MẪU\nNăm sinh: 1996 Dân tộc: Hoa\nNơi cư trú: 23/14 Đường Bịa Một, Khu phố 10, Phường Gò Vấp\nHọ, chữ đệm, tên người cha: LÊ VĂN GIẢ\nNăm sinh: 1993');
+    assert.equal(k.loai, 'khaisinh'); for (const [t, v] of Object.entries({ ten: 'LÊ NGỌC BÉ BỊA', ns: '2026-11-15', gt: 'Nữ', dt: 'Kinh', cc: '079326000789', me: 'TRẦN THỊ MẪU', cha: 'LÊ VĂN GIẢ', diaChiNha: '23/14 Đường Bịa Một, Khu phố 10, Phường Gò Vấp' })) assert.equal(k.ng[t], v, t); assert.equal(k.ng.noTT, undefined);
+    const x = B.docChu('CÔNG AN TỈNH BỊA CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT\nCÔNG AN XÃ GIẢ ĐỊNH NAM\nSố: 125/CAX-QLHC\nGiả Định, ngày 18 tháng 12 năm 2026\nKính gửi: Công an phường Gò Vấp\nPhúc đáp Công văn số 88/CAP ngày 02/12/2026 về việc xác minh\nHọ và tên: PHẠM VĂN THỦỬ; Giới tính: Nam\nSinh ngày: 04/07/1988\nSố CCCD: 068088000321\nQua xác minh, công dân có đăng ký thường trú.\nVậy Công an xã trao đổi.\nNơi nhận:\nTrung tá Nguyễn Văn Mẫu');
+    assert.equal(x.loai, 'xacminh'); assert.deepEqual(x.xm, { donVi: 'Công an xã Giả Định', ngay: '2026-12-18', so: '125/CAX-QLHC', nguoi: 'Trung tá Nguyễn Văn Mẫu', noiDung: 'Qua xác minh, công dân có đăng ký thường trú.' }); assert.equal(x.ng.cc, '068088000321'); assert.ok(x.ngo.includes('ten'));
+    const s = B.docChu('Họ và tên: Đỗ Thị Dán\nNgày sinh: 1/2/1988\nCCCD: 079288000222'); assert.ok(s.ngo.includes('cc') && /thế kỷ/.test(s.loi)); assert.deepEqual(B.docChu('hôm nay trời đẹp').ng, {});
+  });
   if (process.argv[2]) await thu('biểu mẫu: công thức khớp số đếm, chốt kỳ giữ số', async () => {
     const mau = JSON.parse(require('fs').readFileSync(process.argv[2])), S = bia(80); for (let i = 0; i < 60; i++) ngauNhienBD(S, '2026-12-' + (10 + nn(20)));
     N.datTay(S, '2026-12', 'CT12!I37', 9); N.datTay(S, '2026-12', 'CT12!I38', 2); N.datTay(S, '2026-12', 'KV8!G85', 25);
