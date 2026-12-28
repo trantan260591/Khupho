@@ -1,0 +1,27 @@
+# Ứng dụng Bé tập nói tiếng Anh
+
+Đường link: https://trantan260591.github.io/Khupho/be-hoc/ (chạy từ nhánh `main`, thư mục `be-hoc/`). Ứng dụng này độc lập với phần mềm Hồ sơ PCCC, không dùng chung tệp nào.
+
+## Các tệp
+
+- `be-hoc/index.html`: toàn bộ ứng dụng (phông, hình, 572 đoạn tiếng, mã). Sửa giao diện ngay trong tệp này.
+- `be-hoc/sw.js`: giữ sẵn ứng dụng trên máy để học khi mất mạng. Mở bản đã lưu trước, tải bản mới ngầm, nên bản mới hiện ra ở **lần mở thứ hai**.
+- `be-hoc/app.webmanifest`, `be-hoc/icon-*.png`: để cài ra màn hình chính.
+- `cong-cu/be-hoc/loi-doc.json`: lời của mọi đoạn tiếng.
+- `cong-cu/be-hoc/tao-giong.py`: thu giọng và gắn vào trang.
+
+## Thêm hoặc sửa một từ
+
+1. Trong `be-hoc/index.html`, thêm từ vào `CHU_DE`: `[từ, nghĩa, hình, câu ngắn, dịch câu, câu hỏi]`. Hình mới thì thêm vào `HINH` (bộ Fluent Emoji kiểu flat).
+2. Trong `loi-doc.json`, thêm các khóa `w: s: p: q:` (tiếng Anh) và `n: f: vp: h:` (tiếng Việt) của từ đó. Sửa lời một đoạn cũ thì cũng sửa ở đây.
+3. `python tao-giong.py lay ../../be-hoc/index.html mp3`, bỏ tệp mp3 của đoạn cần thu lại, rồi `thu`, rồi `gan`.
+4. Nghe lại các đoạn mới. Chữ có thanh hỏi hoặc tận cùng bằng t, ch (quyển sách, giỏi, mặt) giọng máy đọc dễ lẫn: đổi lời khác hoặc đổi `VIET` rồi thu lại. `s:duck` và `s:no` đọc ở tốc độ .68 mới rõ.
+
+## Mô hình giọng đọc
+
+- Tiếng Anh: Kokoro-82M, giọng `af_heart`, giấy phép Apache 2.0 (gói npm `kokoro-q8-shards`, tệp giọng trong `kokoro-js`; phiên âm từ `misaki` trên PyPI).
+- Tiếng Việt: Supertonic 3, giọng nữ số 3, mô hình theo giấy phép OpenRAIL-M (gói npm `@3sln/donki-lle-voice-multi`, `-2`, `-3`), chạy bằng `sherpa-onnx`.
+
+## Trước khi đưa bản mới lên
+
+Thử trên điện thoại khổ dọc và ngang: mở một chủ đề, bấm nút đỏ nói thử, chơi đủ bốn trò, mở quà, rồi tắt mạng và mở lại. Đổi danh sách `TEP` trong `sw.js` thì tăng số trong `KHO`.
