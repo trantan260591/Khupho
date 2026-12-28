@@ -4,7 +4,7 @@
 
 ## Các tệp
 
-- `be-hoc/index.html`: toàn bộ ứng dụng (phông, hình, 572 đoạn tiếng, mã). Sửa giao diện ngay trong tệp này.
+- `be-hoc/index.html`: toàn bộ ứng dụng (phông, hình, 614 đoạn tiếng, mã). Sửa giao diện ngay trong tệp này.
 - `be-hoc/sw.js`: giữ sẵn ứng dụng trên máy để học khi mất mạng. Mở bản đã lưu trước, tải bản mới ngầm, nên bản mới hiện ra ở **lần mở thứ hai**.
 - `be-hoc/app.webmanifest`, `be-hoc/icon-*.png`: để cài ra màn hình chính.
 - `cong-cu/be-hoc/loi-doc.json`: lời của mọi đoạn tiếng.
@@ -17,6 +17,13 @@
 3. `python tao-giong.py lay ../../be-hoc/index.html mp3`, bỏ tệp mp3 của đoạn cần thu lại, rồi `thu`, rồi `gan`.
 4. Nghe lại các đoạn mới. Chữ có thanh hỏi hoặc tận cùng bằng t, ch (quyển sách, giỏi, mặt) giọng máy đọc dễ lẫn: đổi lời khác hoặc đổi `VIET` rồi thu lại. `s:duck` và `s:no` đọc ở tốc độ .68 mới rõ.
 
+## Trò Nuôi mèo
+
+- Mèo là hình tự vẽ bằng mã (`MEO(màu lông, cỡ)` và bảng `LONG`), không dùng hình hay tên của nhân vật có bản quyền như mèo Tom.
+- Bốn nhu cầu `an, sach, khoe, vui` giảm dần theo giờ thật nhưng dừng ở mức thấp, mèo không ốm và không bỏ đi. Điểm `lon` qua các mốc `MOC` thì mèo lớn thêm một cỡ. Mỗi màu lông được nhớ riêng trong `nho.meo.ds`.
+- Mèo nhại giọng: `ghi()` thu tới khi bé ngừng 0,8 giây (tối đa 18 giây), `doiGiong()` nâng cao giọng mà giữ nhịp hát, `baoGiong()` cho miệng há theo. Micro tắt trước khi mèo nói, nên mèo không tự nhại mình; biến `diec` để micro bỏ qua tiếng động của máy. Bản thu chỉ nằm trong bộ nhớ và bỏ đi ngay sau khi phát.
+- Câu mèo nói dùng khóa `c:` (tiếng Anh, thu xong được nâng giọng theo `MEO` trong `tao-giong.py`) và `cv:` (lời giải thích tiếng Việt).
+
 ## Mô hình giọng đọc
 
 - Tiếng Anh: Kokoro-82M, giọng `af_heart`, giấy phép Apache 2.0 (gói npm `kokoro-q8-shards`, tệp giọng trong `kokoro-js`; phiên âm từ `misaki` trên PyPI).
@@ -24,4 +31,4 @@
 
 ## Trước khi đưa bản mới lên
 
-Thử trên điện thoại khổ dọc và ngang: mở một chủ đề, bấm nút đỏ nói thử, chơi đủ bốn trò, mở quà, rồi tắt mạng và mở lại. Đổi danh sách `TEP` trong `sw.js` thì tăng số trong `KHO`.
+Thử trên điện thoại khổ dọc và ngang: mở một chủ đề, bấm nút đỏ nói thử, chơi đủ năm trò, để mèo nhại một câu nói và một câu hát, mở quà, rồi tắt mạng và mở lại. Đổi danh sách `TEP` trong `sw.js` thì tăng số trong `KHO`.

@@ -12,6 +12,7 @@ và các tệp của Supertonic 3 trong st/. Xem GHI-CHU.md để biết lấy �
 import json, re, subprocess, os, sys, base64, pathlib
 DAY = pathlib.Path(__file__).parent
 LOI = json.load(open(DAY / 'loi-doc.json', encoding='utf-8'))
+MEO = 1.32   # giọng mèo (khóa c:) cao hơn giọng thường bấy nhiêu lần, tốc độ gần như giữ nguyên
 VIET = dict(giong=3, tocdo=.92, buoc=12)   # giọng nữ; tăng buoc hoặc đổi tocdo khi một đoạn nghe chưa rõ
 ten = lambda k: re.sub('[^a-z0-9-]', '_', k.lower())
 
@@ -39,11 +40,12 @@ def thu(mh, ra, phan=0, tong=1, chi=None):
         r = np.sqrt(np.mean(a ** 2)); return a * min(.11 / r, .92 / np.abs(a).max())
     def ghi(k, a, sr, kbps):
         w = f'{ra}/{ten(k)}.wav'; sf.write(w, cat_lang(a, sr), sr)
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-ac', '1', '-ar', '24000', '-b:a', kbps, '-map_metadata', '-1', '-write_xing', '0', '-id3v2_version', '0', w[:-3] + 'mp3'], check=True); os.remove(w)
+        loc = ['-af', f'asetrate={int(sr * MEO)},atempo={1.04 / MEO:.4f},aresample=24000'] if k.startswith('c:') else []
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, *loc, '-ac', '1', '-ar', '24000', '-b:a', kbps, '-map_metadata', '-1', '-write_xing', '0', '-id3v2_version', '0', w[:-3] + 'mp3'], check=True); os.remove(w)
 
     if any(n == 'en' for n, _, _ in viec):   # tiếng Anh: Kokoro, giọng af_heart
         vang, bac = (json.load(open(f'{mh}/{f}.json')) for f in ('us_gold', 'us_silver')); V = json.load(open(f'{mh}/config.json'))['vocab']
-        SUA = {'a': 'ɐ', 'an': 'ɐn', 'the': 'ðə', 'i': 'ˌI', 'my': 'mI', 'where': 'wˌɛɹ', 'me': 'mˌi', 'go': 'ɡˈO', 'have': 'hæv', 'chicks': 'ʧˈɪks', 'chick': 'ʧˈɪk', 'animals': 'ˈænəmᵊlz', 'these': 'ðˌiz', 'this': 'ðˌɪs', 'see': 'sˈi', 'you': 'ju', 'yay': 'jˈA', 'hooray': 'həɹˈA', "let's": 'lˌɛts', 'yummy': 'jˈʌmi', 'outside': 'ˌWtsˈId', 'found': 'fˈWnd', 'count': 'kˈWnt', 'mouth': 'mˈWθ', 'bye-bye': 'bˌI bˈI', "it's": 'ɪts', 'is': 'ɪz', 'are': 'ɑɹ', 'your': 'jʊɹ', 'show': 'ʃˈO', 'am': 'ˈæm', 'here': 'hˈɪɹ'}
+        SUA = {'a': 'ɐ', 'an': 'ɐn', 'the': 'ðə', 'i': 'ˌI', 'my': 'mI', 'where': 'wˌɛɹ', 'me': 'mˌi', 'go': 'ɡˈO', 'have': 'hæv', 'chicks': 'ʧˈɪks', 'chick': 'ʧˈɪk', 'animals': 'ˈænəmᵊlz', 'these': 'ðˌiz', 'this': 'ðˌɪs', 'see': 'sˈi', 'you': 'ju', 'yay': 'jˈA', 'hooray': 'həɹˈA', "let's": 'lˌɛts', 'yummy': 'jˈʌmi', 'outside': 'ˌWtsˈId', 'found': 'fˈWnd', 'count': 'kˈWnt', 'mouth': 'mˈWθ', 'bye-bye': 'bˌI bˈI', "it's": 'ɪts', 'is': 'ɪz', 'are': 'ɑɹ', 'your': 'jʊɹ', 'show': 'ʃˈO', 'am': 'ˈæm', 'here': 'hˈɪɹ', "i'm": 'ˌIm', 'meow': 'miˈW', 'ha': 'hˈɑ', 'whee': 'wˈi'}
         def am_vi(t):
             o = ''
             for x in re.findall(r"[A-Za-z'-]+|[.,!?]|\s+", t):
