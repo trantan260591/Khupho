@@ -4,7 +4,7 @@
 
 ## Các tệp
 
-- `be-hoc/index.html`: toàn bộ ứng dụng (phông, hình, 673 đoạn tiếng, 10 bài hát, mã). Sửa giao diện ngay trong tệp này.
+- `be-hoc/index.html`: toàn bộ ứng dụng (phông, hình, 672 đoạn tiếng, 10 bài hát, mã). Sửa giao diện ngay trong tệp này.
 - `be-hoc/sw.js`: giữ sẵn ứng dụng trên máy để học khi mất mạng. Mở bản đã lưu trước, tải bản mới ngầm, nên bản mới hiện ra ở **lần mở thứ hai**.
 - `be-hoc/app.webmanifest`, `be-hoc/icon-*.png`: để cài ra màn hình chính.
 - `cong-cu/be-hoc/loi-doc.json`: lời của mọi đoạn tiếng.
@@ -17,6 +17,12 @@
 2. Trong `loi-doc.json`, thêm các khóa `w: s: p: q:` (tiếng Anh) và `n: f: vp: h:` (tiếng Việt) của từ đó. Sửa lời một đoạn cũ thì cũng sửa ở đây.
 3. `python tao-giong.py lay ../../be-hoc/index.html mp3`, bỏ tệp mp3 của đoạn cần thu lại, rồi `thu`, rồi `gan`.
 4. Nghe lại các đoạn mới. Chữ có thanh hỏi hoặc tận cùng bằng t, ch (quyển sách, giỏi, mặt) giọng máy đọc dễ lẫn: đổi lời khác hoặc đổi `VIET` rồi thu lại. `s:duck` và `s:no` đọc ở tốc độ .68 mới rõ.
+
+## Màn học từ
+
+- Màn này không dùng micro (người dùng yêu cầu bỏ). Nút đỏ “Nghe lại” (`ngheLai()`): đọc từ, im một lúc theo độ dài của từ cho bé nói theo, rồi đọc lại. Ba lần đầu có câu “Bé nói theo nhé!”.
+- Mỗi từ được sao, một cà rốt và lời khen một lần trong ngày; các lần nghe sau không có lời khen chen vào.
+- Học xong một chủ đề thì tự chuyển sang trò không cần micro (`troSau()`). Micro chỉ còn dùng ở trò Trốn tìm và Nuôi mèo.
 
 ## Trò Nuôi mèo
 
@@ -42,4 +48,4 @@
 
 ## Trước khi đưa bản mới lên
 
-Thử trên điện thoại khổ dọc và ngang: mở một chủ đề, bấm nút đỏ nói thử, chơi đủ năm trò, để mèo nhại một câu nói và một câu hát, hát hết một bài và chạm nghe nghĩa giữa bài, mở quà, rồi tắt mạng và mở lại. Đổi danh sách `TEP` trong `sw.js` thì tăng số trong `KHO`.
+Thử trên điện thoại khổ dọc và ngang: mở một chủ đề, bấm “Nghe lại”, chơi đủ năm trò, để mèo nhại một câu nói và một câu hát, hát hết một bài và chạm nghe nghĩa giữa bài, mở quà, rồi tắt mạng và mở lại. Đổi danh sách `TEP` trong `sw.js` thì tăng số trong `KHO`.
