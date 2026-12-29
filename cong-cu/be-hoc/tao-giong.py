@@ -4,6 +4,7 @@
   python tao-giong.py lay ../../be-hoc/index.html <thư mục mp3>      lấy các đoạn đang có trong trang ra tệp mp3
   python tao-giong.py thu <thư mục mô hình> <thư mục mp3> [phần] [tổng phần] [khóa,khóa...]
   python tao-giong.py gan <thư mục mp3> ../../be-hoc/index.html
+Bài hát (khóa b:) do hat.py tạo, lệnh gan gắn cả tiếng hát lẫn lời và giờ của từng chữ.
 
 Luôn chạy lay trước, vì lệnh thu bỏ qua đoạn đã có tệp mp3 (nhiều đoạn đã được chọn từ vài lần thu). Cần: pip install numpy onnxruntime sherpa-onnx soundfile, và ffmpeg.
 Thư mục mô hình có: model.onnx, af_heart.bin, config.json (Kokoro-82M), us_gold.json, us_silver.json (misaki),
@@ -24,10 +25,14 @@ def lay(trang, mp3):
 
 def gan(mp3, trang):
     h = open(trang, encoding='utf-8').read(); a = h.index('const TIENG = {\n') + len('const TIENG = {\n'); b = h.index('\n};', a)
-    khoa = [*LOI['en'], *LOI['vi']]; thieu = [k for k in khoa if not os.path.exists(f'{mp3}/{ten(k)}.mp3')]
+    bai = json.load(open(DAY / 'bai-hat.json', encoding='utf-8')); gio = json.load(open(DAY / 'gio-hat.json', encoding='utf-8'))   # bài hát do hat.py tạo
+    khoa = [*LOI['en'], *LOI['vi'], *('b:' + b['id'] for b in bai)]; thieu = [k for k in khoa if not os.path.exists(f'{mp3}/{ten(k)}.mp3')]
     assert not thieu, ('thiếu tiếng', thieu)
     dong = ',\n'.join(f'{json.dumps(k, ensure_ascii=False)}: "{base64.b64encode(open(f"{mp3}/{ten(k)}.mp3", "rb").read()).decode()}"' for k in khoa)
-    open(trang, 'w', encoding='utf-8').write(h[:a] + dong + h[b:]); print('đã gắn', len(khoa), 'đoạn')
+    h = h[:a] + dong + h[b:]; a = h.index('const BAI_HAT = ['); b = h.index('];', a) + 2
+    hat = [dict(id=x['id'], ten=x['ten'], vi=x['vi'], hinh=x['hinh'], **{k: gio[x['id']][k] for k in ('nhip', 'da')}, dong=[dict(t, vi=d['vi'], v=d['v'], h=d['hinh']) for d, t in zip(x['dong'], gio[x['id']]['dong'])]) for x in bai]
+    h = h[:a] + 'const BAI_HAT = [\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') for x in hat) + '\n];' + h[b:]
+    open(trang, 'w', encoding='utf-8').write(h); print('đã gắn', len(khoa), 'đoạn')
 
 def thu(mh, ra, phan=0, tong=1, chi=None):
     import numpy as np, onnxruntime as ort, sherpa_onnx as so, soundfile as sf

@@ -4,11 +4,12 @@
 
 ## Các tệp
 
-- `be-hoc/index.html`: toàn bộ ứng dụng (phông, hình, 614 đoạn tiếng, mã). Sửa giao diện ngay trong tệp này.
+- `be-hoc/index.html`: toàn bộ ứng dụng (phông, hình, 673 đoạn tiếng, 10 bài hát, mã). Sửa giao diện ngay trong tệp này.
 - `be-hoc/sw.js`: giữ sẵn ứng dụng trên máy để học khi mất mạng. Mở bản đã lưu trước, tải bản mới ngầm, nên bản mới hiện ra ở **lần mở thứ hai**.
 - `be-hoc/app.webmanifest`, `be-hoc/icon-*.png`: để cài ra màn hình chính.
 - `cong-cu/be-hoc/loi-doc.json`: lời của mọi đoạn tiếng.
 - `cong-cu/be-hoc/tao-giong.py`: thu giọng và gắn vào trang.
+- `cong-cu/be-hoc/bai-hat.json`: lời, nốt, hợp âm và nghĩa của 10 bài hát. `hat.py` hát và phối nhạc, ghi giờ của từng chữ vào `gio-hat.json`.
 
 ## Thêm hoặc sửa một từ
 
@@ -26,6 +27,14 @@
 - Mèo nhại giọng: `ngheBe()` thu tới khi bé ngừng 0,65 giây (tối đa 18 giây), tự đo tiếng nền để bỏ qua quạt; `doiGiong()` nâng cao giọng mà giữ nhịp hát, `baoGiong()` cho miệng há theo. Lúc mèo nói thì bỏ qua tiếng thu được (biến `diec` và `x.nhan`), nên mèo không tự nhại mình. Không bật lọc vọng vì điện thoại sẽ vặn nhỏ loa. Bản thu chỉ nằm trong bộ nhớ và bỏ đi ngay sau khi phát.
 - Câu mèo nói dùng khóa `c:` (tiếng Anh, thu xong được nâng giọng theo `MEO` trong `tao-giong.py`) và `cv:` (lời giải thích tiếng Việt).
 
+## Mục Hát
+
+- Mười bài đều là đồng dao cổ hoặc bài đã hết bản quyền (Twinkle, ABC, Row, Old MacDonald, Mary, Are you sleeping, Itsy Bitsy Spider, Rain, London Bridge, Happy Birthday). Tiếng hát và nhạc đệm tự tạo, không dùng bản thu nào của người khác. Đừng thêm bài còn bản quyền như Baby Shark, If You're Happy hay nhạc phim.
+- Thêm hoặc sửa bài: sửa `bai-hat.json`. Mỗi dòng có `chu` (dấu `-` tách âm tiết, `|` tách mà không hiện), `am` (phiên âm, số âm tiết phải khớp `chu`), `not` (nốt và số phách, `G4:2` là hai phách), `hinh`, `vi`, và `v` là tên đoạn tiếng `bv:` đọc nghĩa trong `loi-doc.json`. Nốt phải chắc chắn đúng, không nhớ rõ thì bỏ bài đó.
+- Tạo tiếng: `python hat.py <thư mục mô hình> mp3 [bài]`, rồi `python tao-giong.py gan mp3 ../../be-hoc/index.html`.
+- Máy hát được nhờ sửa mô hình Kokoro để đặt thẳng độ dài, cao độ và độ mạnh của từng âm. Hát thấp hơn 3 nửa cung rồi nâng cả giọng lên (`NANG`) thì nốt cao không rè. `kieu` của từng dòng là cặp số cho máy nghe ra lời rõ nhất, đã thử sáu cặp cho mỗi dòng.
+- Trong trang: `hatTu()` phát và tua, `theoLoi()` tô chữ và cho nhân vật nhún theo `nhip`, `nghiaDong()` dừng đọc nghĩa rồi hát lại từ đầu câu. Hát xong được một cà rốt; hết giờ chơi thì hát nốt bài rồi mới nghỉ.
+
 ## Mô hình giọng đọc
 
 - Tiếng Anh: Kokoro-82M, giọng `af_heart`, giấy phép Apache 2.0 (gói npm `kokoro-q8-shards`, tệp giọng trong `kokoro-js`; phiên âm từ `misaki` trên PyPI).
@@ -33,4 +42,4 @@
 
 ## Trước khi đưa bản mới lên
 
-Thử trên điện thoại khổ dọc và ngang: mở một chủ đề, bấm nút đỏ nói thử, chơi đủ năm trò, để mèo nhại một câu nói và một câu hát, mở quà, rồi tắt mạng và mở lại. Đổi danh sách `TEP` trong `sw.js` thì tăng số trong `KHO`.
+Thử trên điện thoại khổ dọc và ngang: mở một chủ đề, bấm nút đỏ nói thử, chơi đủ năm trò, để mèo nhại một câu nói và một câu hát, hát hết một bài và chạm nghe nghĩa giữa bài, mở quà, rồi tắt mạng và mở lại. Đổi danh sách `TEP` trong `sw.js` thì tăng số trong `KHO`.

@@ -1,0 +1,1030 @@
+[
+ {
+  "id": "twinkle",
+  "ten": "Twinkle Twinkle",
+  "vi": "Ngôi sao nhỏ",
+  "hinh": "star",
+  "bpm": 92,
+  "doi": 0,
+  "nhip": 4,
+  "hop": "C C F C F C G C C F C G C F C G C C F C F C G C",
+  "dong": [
+   {
+    "chu": "Twin-kle, twin-kle, lit-tle star,",
+    "am": "twˈɪŋ kᵊl twˈɪŋ kᵊl lˈɪ ɾᵊl stˈɑɹ",
+    "not": "C4 C4 G4 G4 A4 A4 G4:2",
+    "vi": "Lấp lánh, lấp lánh, ngôi sao nhỏ ơi!",
+    "hinh": "star",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "twinkle-0"
+   },
+   {
+    "chu": "how I won-der what you are!",
+    "am": "hˌW I wˈʌn dəɹ wˌʌt ju ˈɑɹ",
+    "not": "F4 F4 E4 E4 D4 D4 C4:2",
+    "vi": "Bé muốn biết bạn là gì quá!",
+    "hinh": "crescent-moon",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "twinkle-1"
+   },
+   {
+    "chu": "Up a-bove the world so high,",
+    "am": "ˈʌp ə bˈʌv ðə wˈɜɹld sˌO hˈI",
+    "not": "G4 G4 F4 F4 E4 E4 D4:2",
+    "vi": "Ở trên trời cao thật là cao.",
+    "hinh": "globe-showing-asia-australia",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "twinkle-2"
+   },
+   {
+    "chu": "like a dia-mond in the sky.",
+    "am": "lˌIk ə dˈI mənd ɪn ðə skˈI",
+    "not": "G4 G4 F4 F4 E4 E4 D4:2",
+    "vi": "Như viên kim cương trên bầu trời.",
+    "hinh": "gem-stone",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "twinkle-3"
+   },
+   {
+    "chu": "Twin-kle, twin-kle, lit-tle star,",
+    "am": "twˈɪŋ kᵊl twˈɪŋ kᵊl lˈɪ ɾᵊl stˈɑɹ",
+    "not": "C4 C4 G4 G4 A4 A4 G4:2",
+    "vi": "Lấp lánh, lấp lánh, ngôi sao nhỏ ơi!",
+    "hinh": "star",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "twinkle-0"
+   },
+   {
+    "chu": "how I won-der what you are!",
+    "am": "hˌW I wˈʌn dəɹ wˌʌt ju ˈɑɹ",
+    "not": "F4 F4 E4 E4 D4 D4 C4:2",
+    "vi": "Bé muốn biết bạn là gì quá!",
+    "hinh": "crescent-moon",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "twinkle-1"
+   }
+  ],
+  "moi": 2,
+  "lay": 0
+ },
+ {
+  "id": "abc",
+  "ten": "ABC",
+  "vi": "Bảng chữ cái",
+  "hinh": "input-latin-uppercase",
+  "bpm": 96,
+  "doi": 0,
+  "nhip": 4,
+  "hop": "C C F C F C G C C F C G C F C G C C F C F C G C",
+  "dong": [
+   {
+    "chu": "A B C D E F G,",
+    "am": "ˈA bˈi sˈi dˈi ˈi ˈɛf ʤˈiː",
+    "not": "C4 C4 G4 G4 A4 A4 G4:2",
+    "vi": "Đây là bảy chữ cái đầu tiên.",
+    "hinh": "red-apple",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "abc-0"
+   },
+   {
+    "chu": "H I J K L M N O P,",
+    "am": "ˈAʧ ˈI ʤˈA kˈA ˈɛl ˈɛm ˈɛn ˈO pˈi",
+    "not": "F4 F4 E4 E4 D4:.5 D4:.5 D4:.5 D4:.5 C4:2",
+    "vi": "Thêm chín chữ cái nữa.",
+    "hinh": "kite",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "abc-1"
+   },
+   {
+    "chu": "Q R S, T U V,",
+    "am": "kjˈu ˈɑɹ ˈɛs tˈi jˈu vˈi",
+    "not": "G4 G4 F4:2 E4 E4 D4:2",
+    "vi": "Thêm sáu chữ cái nữa.",
+    "hinh": "sun-with-face",
+    "kieu": [
+     0,
+     0.95
+    ],
+    "v": "abc-2"
+   },
+   {
+    "chu": "W, X, Y and Z.",
+    "am": "dˈʌ|bᵊl|ju ˈɛks wˈI ænd ˌzˈi",
+    "not": "G4:.5|G4:.5|G4 F4:2 E4 E4 D4:2",
+    "vi": "Bốn chữ cái cuối cùng.",
+    "hinh": "zebra",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "abc-3"
+   },
+   {
+    "chu": "Now I know my A B Cs.",
+    "am": "nˌW I nˈO mI ˈA bˈi sˈiz",
+    "not": "C4 C4 G4 G4 A4 A4 G4:2",
+    "vi": "Bây giờ bé biết hết chữ cái rồi!",
+    "hinh": "open-book",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "abc-4"
+   },
+   {
+    "chu": "Next time, won't you sing with me?",
+    "am": "nˈɛkst tˈIm wˈOnt ju sˈɪŋ wɪð mˈi",
+    "not": "F4 F4 E4 E4 D4 D4 C4:2",
+    "vi": "Lần sau hát cùng bé nhé!",
+    "hinh": "microphone",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "abc-5"
+   }
+  ],
+  "moi": 2,
+  "lay": 0
+ },
+ {
+  "id": "row",
+  "ten": "Row Your Boat",
+  "vi": "Chèo thuyền",
+  "hinh": "sailboat",
+  "bpm": 228,
+  "doi": -3,
+  "nhip": 6,
+  "hop": "C C C C C C G G C C C C G G C C C C C C C C G G C C C C G G C C",
+  "dong": [
+   {
+    "chu": "Row, row, row your boat,",
+    "am": "ɹˈO ɹˈO ɹˈO jəɹ bˈOt",
+    "not": "C4:3 C4:3 C4:2 D4 E4:3",
+    "vi": "Mình cùng chèo thuyền nào!",
+    "hinh": "sailboat",
+    "kieu": [
+     0,
+     0.7
+    ],
+    "v": "row-0"
+   },
+   {
+    "chu": "gent-ly down the stream.",
+    "am": "ʤˈɛnt li dˈWn ðə stɹˈim",
+    "not": "E4:2 D4 E4:2 F4 G4:6",
+    "vi": "Thuyền trôi nhẹ nhàng trên dòng suối.",
+    "hinh": "water-wave",
+    "kieu": [
+     1,
+     0.95
+    ],
+    "v": "row-1"
+   },
+   {
+    "chu": "Mer-ri-ly, mer-ri-ly, mer-ri-ly, mer-ri-ly,",
+    "am": "mˈɛ ɹə li mˈɛ ɹə li mˈɛ ɹə li mˈɛ ɹə li",
+    "not": "C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4",
+    "vi": "Vui quá, vui quá!",
+    "hinh": "smiling-face-with-hearts",
+    "kieu": [
+     0,
+     0.95
+    ],
+    "v": "row-2"
+   },
+   {
+    "chu": "life is but a dream!",
+    "am": "lˈIf ɪz bˌʌt ə dɹˈim",
+    "not": "G4:2 F4 E4:2 D4 C4:6",
+    "vi": "Cuộc sống như một giấc mơ!",
+    "hinh": "sleeping-face",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "row-3"
+   },
+   {
+    "chu": "Row, row, row your boat,",
+    "am": "ɹˈO ɹˈO ɹˈO jəɹ bˈOt",
+    "not": "C4:3 C4:3 C4:2 D4 E4:3",
+    "vi": "Mình cùng chèo thuyền nào!",
+    "hinh": "sailboat",
+    "kieu": [
+     0,
+     0.7
+    ],
+    "v": "row-0"
+   },
+   {
+    "chu": "gent-ly down the stream.",
+    "am": "ʤˈɛnt li dˈWn ðə stɹˈim",
+    "not": "E4:2 D4 E4:2 F4 G4:6",
+    "vi": "Thuyền trôi nhẹ nhàng trên dòng suối.",
+    "hinh": "water-wave",
+    "kieu": [
+     1,
+     0.95
+    ],
+    "v": "row-1"
+   },
+   {
+    "chu": "Mer-ri-ly, mer-ri-ly, mer-ri-ly, mer-ri-ly,",
+    "am": "mˈɛ ɹə li mˈɛ ɹə li mˈɛ ɹə li mˈɛ ɹə li",
+    "not": "C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4",
+    "vi": "Vui quá, vui quá!",
+    "hinh": "smiling-face-with-hearts",
+    "kieu": [
+     0,
+     0.95
+    ],
+    "v": "row-2"
+   },
+   {
+    "chu": "life is but a dream!",
+    "am": "lˈIf ɪz bˌʌt ə dɹˈim",
+    "not": "G4:2 F4 E4:2 D4 C4:6",
+    "vi": "Cuộc sống như một giấc mơ!",
+    "hinh": "sleeping-face",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "row-3"
+   }
+  ],
+  "moi": 3,
+  "lay": 0
+ },
+ {
+  "id": "macdonald",
+  "ten": "Old MacDonald",
+  "vi": "Nông trại vui vẻ",
+  "hinh": "cow-face",
+  "bpm": 136,
+  "doi": 0,
+  "nhip": 4,
+  "hop": "F F Bb F F C F F F F Bb F F C F F F F F F F F F F F F Bb F F C F F F F Bb F F C F F F F F F F F F F F F Bb F F C F F",
+  "dong": [
+   {
+    "chu": "Old Mac-Don-ald had a farm,",
+    "am": "ˈOld mæk dˈɑ nᵊld hˌæd ə fˈɑɹm",
+    "not": "F4 F4 F4 C4 D4 D4 C4:2",
+    "vi": "Bác nông dân có một nông trại.",
+    "hinh": "tractor",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "macdonald-0"
+   },
+   {
+    "chu": "E - I - E - I - O!",
+    "am": "ˈi ˈI ˈi ˈI ˈO",
+    "not": "A4 A4 G4 G4 F4:3",
+    "vi": "Câu này hát cho vui thôi!",
+    "hinh": "farmer-light",
+    "kieu": [
+     0,
+     0.95
+    ],
+    "v": "macdonald-1"
+   },
+   {
+    "chu": "And on that farm he had a cow,",
+    "am": "ænd ˌɑn ðˌæt fˈɑɹm hi hˌæd ə kˈW",
+    "not": "C4 F4 F4 F4 C4 D4 D4 C4:2",
+    "vi": "Trong nông trại có một con bò.",
+    "hinh": "cow-face",
+    "kieu": [
+     0,
+     0.7
+    ],
+    "v": "macdonald-2"
+   },
+   {
+    "chu": "E - I - E - I - O!",
+    "am": "ˈi ˈI ˈi ˈI ˈO",
+    "not": "A4 A4 G4 G4 F4:3",
+    "vi": "Câu này hát cho vui thôi!",
+    "hinh": "farmer-light",
+    "kieu": [
+     0,
+     0.95
+    ],
+    "v": "macdonald-1"
+   },
+   {
+    "chu": "with a moo moo here, and a moo moo there,",
+    "am": "wɪð ə mˈu mˈu hˈɪɹ ænd ə mˈu mˈu ðˈɛɹ",
+    "not": "C4:.5 C4:.5 F4 F4 F4 C4:.5 C4:.5 F4 F4 F4:2",
+    "vi": "Chỗ này kêu ùm bò, chỗ kia kêu ùm bò.",
+    "hinh": "cow-face",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "macdonald-4"
+   },
+   {
+    "chu": "here a moo, there a moo, ev-ery-where a moo moo!",
+    "am": "hˈɪɹ ə mˈu ðˈɛɹ ə mˈu ˈɛv ɹi wˌɛɹ ə mˈu mˈu",
+    "not": "F4:.5 F4:.5 F4 F4:.5 F4:.5 F4 F4:.5 F4:.5 F4:.5 F4:.5 F4 F4",
+    "vi": "Chỗ nào cũng kêu ùm bò!",
+    "hinh": "cow-face",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "macdonald-5"
+   },
+   {
+    "chu": "Old Mac-Don-ald had a farm,",
+    "am": "ˈOld mæk dˈɑ nᵊld hˌæd ə fˈɑɹm",
+    "not": "F4 F4 F4 C4 D4 D4 C4:2",
+    "vi": "Bác nông dân có một nông trại.",
+    "hinh": "tractor",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "macdonald-0"
+   },
+   {
+    "chu": "E - I - E - I - O!",
+    "am": "ˈi ˈI ˈi ˈI ˈO",
+    "not": "A4 A4 G4 G4 F4:3",
+    "vi": "Câu này hát cho vui thôi!",
+    "hinh": "farmer-light",
+    "kieu": [
+     0,
+     0.95
+    ],
+    "v": "macdonald-1"
+   },
+   {
+    "chu": "And on that farm he had a duck,",
+    "am": "ænd ˌɑn ðˌæt fˈɑɹm hi hˌæd ə dˈʌk",
+    "not": "C4 F4 F4 F4 C4 D4 D4 C4:2",
+    "vi": "Trong nông trại có một con vịt.",
+    "hinh": "duck",
+    "kieu": [
+     1,
+     0.95
+    ],
+    "v": "macdonald-8"
+   },
+   {
+    "chu": "E - I - E - I - O!",
+    "am": "ˈi ˈI ˈi ˈI ˈO",
+    "not": "A4 A4 G4 G4 F4:3",
+    "vi": "Câu này hát cho vui thôi!",
+    "hinh": "farmer-light",
+    "kieu": [
+     0,
+     0.95
+    ],
+    "v": "macdonald-1"
+   },
+   {
+    "chu": "with a quack quack here, and a quack quack there,",
+    "am": "wɪð ə kwˈæk kwˈæk hˈɪɹ ænd ə kwˈæk kwˈæk ðˈɛɹ",
+    "not": "C4:.5 C4:.5 F4 F4 F4 C4:.5 C4:.5 F4 F4 F4:2",
+    "vi": "Con vịt này kêu cạp cạp, con vịt kia kêu cạp cạp.",
+    "hinh": "duck",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "macdonald-10"
+   },
+   {
+    "chu": "here a quack, there a quack, ev-ery-where a quack quack!",
+    "am": "hˈɪɹ ə kwˈæk ðˈɛɹ ə kwˈæk ˈɛv ɹi wˌɛɹ ə kwˈæk kwˈæk",
+    "not": "F4:.5 F4:.5 F4 F4:.5 F4:.5 F4 F4:.5 F4:.5 F4:.5 F4:.5 F4 F4",
+    "vi": "Chỗ nào cũng kêu cạp cạp!",
+    "hinh": "duck",
+    "kieu": [
+     1,
+     0.95
+    ],
+    "v": "macdonald-11"
+   },
+   {
+    "chu": "Old Mac-Don-ald had a farm,",
+    "am": "ˈOld mæk dˈɑ nᵊld hˌæd ə fˈɑɹm",
+    "not": "F4 F4 F4 C4 D4 D4 C4:2",
+    "vi": "Bác nông dân có một nông trại.",
+    "hinh": "tractor",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "macdonald-0"
+   },
+   {
+    "chu": "E - I - E - I - O!",
+    "am": "ˈi ˈI ˈi ˈI ˈO",
+    "not": "A4 A4 G4 G4 F4:4",
+    "vi": "Câu này hát cho vui thôi!",
+    "hinh": "farmer-light",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "macdonald-1"
+   }
+  ],
+  "moi": 2,
+  "lay": 0
+ },
+ {
+  "id": "mary",
+  "ten": "Mary's Lamb",
+  "vi": "Cừu con của Mary",
+  "hinh": "ewe",
+  "bpm": 112,
+  "doi": 2,
+  "nhip": 4,
+  "hop": "C C C C G G C C C C C C G G C C C C C C G G C C C C C C G G C C",
+  "dong": [
+   {
+    "chu": "Ma-ry had a lit-tle lamb,",
+    "am": "mˈɛ ɹi hˌæd ə lˈɪ ɾᵊl lˈæm",
+    "not": "E4 D4 C4 D4 E4 E4 E4:2",
+    "vi": "Bạn Mary có một con cừu nhỏ.",
+    "hinh": "ewe",
+    "kieu": [
+     1,
+     0.95
+    ],
+    "v": "mary-0"
+   },
+   {
+    "chu": "lit-tle lamb, lit-tle lamb.",
+    "am": "lˈɪ ɾᵊl lˈæm lˈɪ ɾᵊl lˈæm",
+    "not": "D4 D4 D4:2 E4 G4 G4:2",
+    "vi": "Con cừu nhỏ dễ thương!",
+    "hinh": "ewe",
+    "kieu": [
+     0,
+     0.95
+    ],
+    "v": "mary-1"
+   },
+   {
+    "chu": "Ma-ry had a lit-tle lamb, its",
+    "am": "mˈɛ ɹi hˌæd ə lˈɪ ɾᵊl lˈæm ɪts",
+    "not": "E4 D4 C4 D4 E4 E4 E4 E4",
+    "vi": "Bạn Mary có một con cừu nhỏ.",
+    "hinh": "girl-light",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "mary-0"
+   },
+   {
+    "chu": "fleece was white as snow.",
+    "am": "flˈis wʌz wˈIt æz snˈO",
+    "not": "D4 D4 E4 D4 C4:4",
+    "vi": "Bộ lông của nó trắng như bông.",
+    "hinh": "snowflake",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "mary-3"
+   },
+   {
+    "chu": "Ev-ery-where that Ma-ry went,",
+    "am": "ˈɛv ɹi wˌɛɹ ðˌæt mˈɛ ɹi wˈɛnt",
+    "not": "E4 D4 C4 D4 E4 E4 E4:2",
+    "vi": "Bạn Mary đi tới đâu,",
+    "hinh": "girl-light",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "mary-4"
+   },
+   {
+    "chu": "Ma-ry went, Ma-ry went,",
+    "am": "mˈɛ ɹi wˈɛnt mˈɛ ɹi wˈɛnt",
+    "not": "D4 D4 D4:2 E4 G4 G4:2",
+    "vi": "Bạn ấy đi tới đâu,",
+    "hinh": "house-with-garden",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "mary-5"
+   },
+   {
+    "chu": "ev-ery-where that Ma-ry went, the",
+    "am": "ˈɛv ɹi wˌɛɹ ðˌæt mˈɛ ɹi wˈɛnt ðə",
+    "not": "E4 D4 C4 D4 E4 E4 E4 E4",
+    "vi": "Bạn Mary đi tới đâu,",
+    "hinh": "girl-light",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "mary-4"
+   },
+   {
+    "chu": "lamb was sure to go.",
+    "am": "lˈæm wʌz ʃˈʊɹ tə ɡˈO",
+    "not": "D4 D4 E4 D4 C4:4",
+    "vi": "Con cừu cũng đi theo bạn ấy.",
+    "hinh": "ewe",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "mary-7"
+   }
+  ],
+  "moi": 2,
+  "lay": 0
+ },
+ {
+  "id": "sleeping",
+  "ten": "Are You Sleeping?",
+  "vi": "Dậy thôi nào",
+  "hinh": "bell",
+  "bpm": 108,
+  "doi": 2,
+  "nhip": 4,
+  "hop": "C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C",
+  "dong": [
+   {
+    "chu": "Are you sleep-ing? Are you sleep-ing?",
+    "am": "ˌɑɹ ju slˈi pɪŋ ˌɑɹ ju slˈi pɪŋ",
+    "not": "C4 D4 E4 C4 C4 D4 E4 C4",
+    "vi": "Bạn còn ngủ à? Bạn còn ngủ à?",
+    "hinh": "sleeping-face",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "sleeping-0"
+   },
+   {
+    "chu": "Bro-ther John, Bro-ther John!",
+    "am": "bɹˈʌ ðəɹ ʤˈɑn bɹˈʌ ðəɹ ʤˈɑn",
+    "not": "E4 F4 G4:2 E4 F4 G4:2",
+    "vi": "Bạn John ơi! Bạn John ơi!",
+    "hinh": "boy-light",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "sleeping-1"
+   },
+   {
+    "chu": "Morn-ing bells are ring-ing! Morn-ing bells are ring-ing!",
+    "am": "mˈɔɹ nɪŋ bˈɛlz ɑɹ ɹˈɪŋ ɪŋ mˈɔɹ nɪŋ bˈɛlz ɑɹ ɹˈɪŋ ɪŋ",
+    "not": "G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4",
+    "vi": "Trời sáng rồi, chuông reo rồi!",
+    "hinh": "sun-with-face",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "sleeping-2"
+   },
+   {
+    "chu": "Ding, ding, dong! Ding, ding, dong!",
+    "am": "dˈɪŋ dˈɪŋ dˈɔŋ dˈɪŋ dˈɪŋ dˈɔŋ",
+    "not": "C4 G3 C4:2 C4 G3 C4:2",
+    "vi": "Chuông đang kêu đấy!",
+    "hinh": "bell",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "sleeping-3"
+   },
+   {
+    "chu": "Are you sleep-ing? Are you sleep-ing?",
+    "am": "ˌɑɹ ju slˈi pɪŋ ˌɑɹ ju slˈi pɪŋ",
+    "not": "C4 D4 E4 C4 C4 D4 E4 C4",
+    "vi": "Bạn còn ngủ à? Bạn còn ngủ à?",
+    "hinh": "sleeping-face",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "sleeping-0"
+   },
+   {
+    "chu": "Bro-ther John, Bro-ther John!",
+    "am": "bɹˈʌ ðəɹ ʤˈɑn bɹˈʌ ðəɹ ʤˈɑn",
+    "not": "E4 F4 G4:2 E4 F4 G4:2",
+    "vi": "Bạn John ơi! Bạn John ơi!",
+    "hinh": "boy-light",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "sleeping-1"
+   },
+   {
+    "chu": "Morn-ing bells are ring-ing! Morn-ing bells are ring-ing!",
+    "am": "mˈɔɹ nɪŋ bˈɛlz ɑɹ ɹˈɪŋ ɪŋ mˈɔɹ nɪŋ bˈɛlz ɑɹ ɹˈɪŋ ɪŋ",
+    "not": "G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4",
+    "vi": "Trời sáng rồi, chuông reo rồi!",
+    "hinh": "sun-with-face",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "sleeping-2"
+   },
+   {
+    "chu": "Ding, ding, dong! Ding, ding, dong!",
+    "am": "dˈɪŋ dˈɪŋ dˈɔŋ dˈɪŋ dˈɪŋ dˈɔŋ",
+    "not": "C4 G3 C4:2 C4 G3 C4:2",
+    "vi": "Chuông đang kêu đấy!",
+    "hinh": "bell",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "sleeping-3"
+   }
+  ],
+  "moi": 2,
+  "lay": 0
+ },
+ {
+  "id": "spider",
+  "ten": "Itsy Bitsy Spider",
+  "vi": "Chú nhện nhỏ",
+  "hinh": "spider",
+  "bpm": 216,
+  "doi": -3,
+  "nhip": 6,
+  "hop": "F F F F C C F F F F F F C C F F F F F F C C F F F F F F C C F F",
+  "dong": [
+   {
+    "chu": "The it-sy bit-sy spi-der climbed up the wa-ter spout.",
+    "am": "ði ˈɪt si bˈɪt si spˈI dəɹ klˈImd ˈʌp ðə wˈɔ ɾəɹ spˈWt",
+    "not": "C4 F4:2 F4 F4:2 G4 A4:3 A4:2 A4 G4:2 F4 G4:2 A4 F4:6",
+    "vi": "Con nhện nhỏ leo lên ống nước.",
+    "hinh": "spider",
+    "kieu": [
+     0,
+     0.95
+    ],
+    "v": "spider-0"
+   },
+   {
+    "chu": "Down came the rain and washed the spi-der out.",
+    "am": "dˈWn kˈAm ðə ɹˈAn ænd wˈɑʃt ðə spˈI dəɹ ˈWt",
+    "not": "A4:3 A4:2 Bb4 C5:5 C5 Bb4:2 A4 Bb4:2 C5 A4:6",
+    "vi": "Mưa rơi xuống, con nhện bị trôi ra ngoài.",
+    "hinh": "cloud-with-rain",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "spider-1"
+   },
+   {
+    "chu": "Out came the sun and dried up all the rain,",
+    "am": "ˈWt kˈAm ðə sˈʌn ænd dɹˈId ˈʌp ˈɔl ðə ɹˈAn",
+    "not": "F4:3 F4:2 G4 A4:5 A4 G4:2 F4 G4:2 A4 F4:4",
+    "vi": "Mặt trời mọc, nước mưa khô hết rồi.",
+    "hinh": "sun-with-face",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "spider-2"
+   },
+   {
+    "chu": "and the it-sy bit-sy spi-der climbed up the spout a-gain.",
+    "am": "ænd ði ˈɪt si bˈɪt si spˈI dəɹ klˈImd ˈʌp ðə spˈWt ə ɡˈɛn",
+    "not": "C4 C4 F4:2 F4 F4:2 G4 A4:3 A4:2 A4 G4:2 F4 G4:2 A4 F4:6",
+    "vi": "Con nhện nhỏ lại leo lên ống nước.",
+    "hinh": "spider-web",
+    "kieu": [
+     1,
+     0.95
+    ],
+    "v": "spider-3"
+   }
+  ],
+  "moi": 3,
+  "lay": 1
+ },
+ {
+  "id": "rain",
+  "ten": "Rain, Rain, Go Away",
+  "vi": "Mưa ơi, tạnh đi",
+  "hinh": "cloud-with-rain",
+  "bpm": 84,
+  "doi": 0,
+  "nhip": 4,
+  "hop": "C Am C C C Am C C C Am C C C Am C C",
+  "dong": [
+   {
+    "chu": "Rain, rain, go a-way,",
+    "am": "ɹˈAn ɹˈAn ɡˌO ə wˈA",
+    "not": "G4 E4 G4:.5 G4:.5 E4",
+    "vi": "Mưa ơi, mưa đi chỗ khác nhé!",
+    "hinh": "cloud-with-rain",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "rain-0"
+   },
+   {
+    "chu": "come a-gain some oth-er day.",
+    "am": "kˈʌm ə ɡˈɛn sˌʌm ˈʌ ðəɹ dˈA",
+    "not": "G4:.5 G4:.5 E4:.5 A4:.5 G4:.5 G4:.5 E4",
+    "vi": "Hôm khác mưa hãy quay lại.",
+    "hinh": "rainbow",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "rain-1"
+   },
+   {
+    "chu": "Lit-tle ba-by wants to play.",
+    "am": "lˈɪ ɾᵊl bˈA bi wˈɑnts tə plˈA",
+    "not": "G4:.5 G4:.5 E4:.5 A4:.5 G4:.5 G4:.5 E4",
+    "vi": "Em bé muốn ra ngoài chơi.",
+    "hinh": "front-facing-baby-chick",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "rain-2"
+   },
+   {
+    "chu": "Rain, rain, go a-way!",
+    "am": "ɹˈAn ɹˈAn ɡˌO ə wˈA",
+    "not": "G4 E4 G4:.5 G4:.5 E4",
+    "vi": "Mưa ơi, mưa đi chỗ khác nhé!",
+    "hinh": "sun-with-face",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "rain-0"
+   },
+   {
+    "chu": "Rain, rain, go a-way,",
+    "am": "ɹˈAn ɹˈAn ɡˌO ə wˈA",
+    "not": "G4 E4 G4:.5 G4:.5 E4",
+    "vi": "Mưa ơi, mưa đi chỗ khác nhé!",
+    "hinh": "cloud-with-rain",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "rain-0"
+   },
+   {
+    "chu": "come a-gain some oth-er day.",
+    "am": "kˈʌm ə ɡˈɛn sˌʌm ˈʌ ðəɹ dˈA",
+    "not": "G4:.5 G4:.5 E4:.5 A4:.5 G4:.5 G4:.5 E4",
+    "vi": "Hôm khác mưa hãy quay lại.",
+    "hinh": "rainbow",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "rain-1"
+   },
+   {
+    "chu": "Mom-my, Dad-dy want to play.",
+    "am": "mˈɑ mi dˈæ di wˈɑnt tə plˈA",
+    "not": "G4:.5 G4:.5 E4:.5 A4:.5 G4:.5 G4:.5 E4",
+    "vi": "Bố mẹ cũng muốn ra ngoài chơi.",
+    "hinh": "house-with-garden",
+    "kieu": [
+     0,
+     0.7
+    ],
+    "v": "rain-6"
+   },
+   {
+    "chu": "Rain, rain, go a-way!",
+    "am": "ɹˈAn ɹˈAn ɡˌO ə wˈA",
+    "not": "G4 E4 G4:.5 G4:.5 E4",
+    "vi": "Mưa ơi, mưa đi chỗ khác nhé!",
+    "hinh": "sun-with-face",
+    "kieu": [
+     1,
+     0.7
+    ],
+    "v": "rain-0"
+   }
+  ],
+  "moi": 2,
+  "lay": 0
+ },
+ {
+  "id": "london",
+  "ten": "London Bridge",
+  "vi": "Cây cầu Luân Đôn",
+  "hinh": "bridge-at-night",
+  "bpm": 116,
+  "doi": 0,
+  "nhip": 4,
+  "hop": "C C C C G G C C C C C C G G C C C C C C G G C C C C C C G G C C",
+  "dong": [
+   {
+    "chu": "Lon-don Bridge is fall-ing down,",
+    "am": "lˈʌn dən bɹˈɪʤ ɪz fˈɔl ɪŋ dˈWn",
+    "not": "G4:1.5 A4:.5 G4 F4 E4 F4 G4:2",
+    "vi": "Cầu Luân Đôn đang đổ xuống.",
+    "hinh": "bridge-at-night",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "london-0"
+   },
+   {
+    "chu": "fall-ing down, fall-ing down.",
+    "am": "fˈɔl ɪŋ dˈWn fˈɔl ɪŋ dˈWn",
+    "not": "D4 E4 F4:2 E4 F4 G4:2",
+    "vi": "Cầu đang đổ xuống rồi!",
+    "hinh": "bridge-at-night",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "london-1"
+   },
+   {
+    "chu": "Lon-don Bridge is fall-ing down,",
+    "am": "lˈʌn dən bɹˈɪʤ ɪz fˈɔl ɪŋ dˈWn",
+    "not": "G4:1.5 A4:.5 G4 F4 E4 F4 G4:2",
+    "vi": "Cầu Luân Đôn đang đổ xuống.",
+    "hinh": "bridge-at-night",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "london-0"
+   },
+   {
+    "chu": "my fair la-dy!",
+    "am": "mˌI fˈɛɹ lˈA di",
+    "not": "D4:2 G4:2 E4 C4:3",
+    "vi": "Cô gái xinh đẹp ơi!",
+    "hinh": "crown",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "london-3"
+   },
+   {
+    "chu": "Build it up with wood and clay,",
+    "am": "bˈɪld ɪt ˈʌp wɪð wˈʊd ænd klˈA",
+    "not": "G4:1.5 A4:.5 G4 F4 E4 F4 G4:2",
+    "vi": "Xây lại bằng gỗ và đất sét nào.",
+    "hinh": "wood",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "london-4"
+   },
+   {
+    "chu": "wood and clay, wood and clay.",
+    "am": "wˈʊd ænd klˈA wˈʊd ænd klˈA",
+    "not": "D4 E4 F4:2 E4 F4 G4:2",
+    "vi": "Dùng gỗ và đất sét nhé!",
+    "hinh": "brick",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "london-5"
+   },
+   {
+    "chu": "Build it up with wood and clay,",
+    "am": "bˈɪld ɪt ˈʌp wɪð wˈʊd ænd klˈA",
+    "not": "G4:1.5 A4:.5 G4 F4 E4 F4 G4:2",
+    "vi": "Xây lại bằng gỗ và đất sét nào.",
+    "hinh": "hammer",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "london-4"
+   },
+   {
+    "chu": "my fair la-dy!",
+    "am": "mˌI fˈɛɹ lˈA di",
+    "not": "D4:2 G4:2 E4 C4:3",
+    "vi": "Cô gái xinh đẹp ơi!",
+    "hinh": "crown",
+    "kieu": [
+     1,
+     0.8
+    ],
+    "v": "london-3"
+   }
+  ],
+  "moi": 2,
+  "lay": 0
+ },
+ {
+  "id": "birthday",
+  "ten": "Happy Birthday",
+  "vi": "Chúc mừng sinh nhật",
+  "hinh": "birthday-cake",
+  "bpm": 104,
+  "doi": -2,
+  "nhip": 3,
+  "hop": "F C C F F Bb C F",
+  "dong": [
+   {
+    "chu": "Hap-py birth-day to you!",
+    "am": "hˈæ pi bˈɜɹθ dˌA tə jˈu",
+    "not": "C4:.75 C4:.25 D4 C4 F4 E4:2",
+    "vi": "Chúc mừng sinh nhật!",
+    "hinh": "birthday-cake",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "birthday-0"
+   },
+   {
+    "chu": "Hap-py birth-day to you!",
+    "am": "hˈæ pi bˈɜɹθ dˌA tə jˈu",
+    "not": "C4:.75 C4:.25 D4 C4 G4 F4:2",
+    "vi": "Chúc mừng sinh nhật!",
+    "hinh": "balloon",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "birthday-0"
+   },
+   {
+    "chu": "Hap-py birth-day, dear ba-by!",
+    "am": "hˈæ pi bˈɜɹθ dˌA dˌɪɹ bˈA bi",
+    "not": "C4:.75 C4:.25 C5 A4 F4 E4 D4",
+    "vi": "Chúc mừng sinh nhật em bé yêu!",
+    "hinh": "wrapped-gift",
+    "kieu": [
+     1,
+     0.95
+    ],
+    "v": "birthday-2"
+   },
+   {
+    "chu": "Hap-py birth-day to you!",
+    "am": "hˈæ pi bˈɜɹθ dˌA tə jˈu",
+    "not": "Bb4:.75 Bb4:.25 A4 F4 G4 F4:3",
+    "vi": "Chúc mừng sinh nhật!",
+    "hinh": "party-popper",
+    "kieu": [
+     0,
+     0.8
+    ],
+    "v": "birthday-0"
+   }
+  ],
+  "moi": 3,
+  "lay": 1
+ }
+]
