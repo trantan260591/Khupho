@@ -21,7 +21,9 @@
 
 - Mèo là hình tự vẽ bằng mã (`MEO(màu lông, cỡ)` và bảng `LONG`), không dùng hình hay tên của nhân vật có bản quyền như mèo Tom.
 - Bốn nhu cầu `an, sach, khoe, vui` giảm dần theo giờ thật nhưng dừng ở mức thấp, mèo không ốm và không bỏ đi. Điểm `lon` qua các mốc `MOC` thì mèo lớn thêm một cỡ. Mỗi màu lông được nhớ riêng trong `nho.meo.ds`.
-- Mèo nhại giọng: `ghi()` thu tới khi bé ngừng 0,8 giây (tối đa 18 giây), `doiGiong()` nâng cao giọng mà giữ nhịp hát, `baoGiong()` cho miệng há theo. Micro tắt trước khi mèo nói, nên mèo không tự nhại mình; biến `diec` để micro bỏ qua tiếng động của máy. Bản thu chỉ nằm trong bộ nhớ và bỏ đi ngay sau khi phát.
+- Bé không phải bấm nút micro: `moTai()` mở micro một lần ngay trong cú chạm vào trò mèo rồi giữ tới lúc rời trò (`dongTai()`, gọi khi đổi màn hoặc ẩn ứng dụng). iPhone chỉ dễ dàng cho mở micro lúc vừa chạm và hay hỏi lại nếu tắt đi mở lại, nên đừng xin micro sau khi mèo đã nói xong. Máy ngắt micro giữa chừng thì chạm chỗ nào trong trò cũng nối lại.
+- Vào phòng nói chuyện mèo nghe ngay, bé im 5 giây mèo mới gợi chuyện, rồi thưa dần.
+- Mèo nhại giọng: `ngheBe()` thu tới khi bé ngừng 0,65 giây (tối đa 18 giây), tự đo tiếng nền để bỏ qua quạt; `doiGiong()` nâng cao giọng mà giữ nhịp hát, `baoGiong()` cho miệng há theo. Lúc mèo nói thì bỏ qua tiếng thu được (biến `diec` và `x.nhan`), nên mèo không tự nhại mình. Không bật lọc vọng vì điện thoại sẽ vặn nhỏ loa. Bản thu chỉ nằm trong bộ nhớ và bỏ đi ngay sau khi phát.
 - Câu mèo nói dùng khóa `c:` (tiếng Anh, thu xong được nâng giọng theo `MEO` trong `tao-giong.py`) và `cv:` (lời giải thích tiếng Việt).
 
 ## Mô hình giọng đọc
