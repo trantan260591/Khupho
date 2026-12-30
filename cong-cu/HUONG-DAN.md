@@ -30,6 +30,7 @@ Mẫu nhà trọ: `cong-cu/vi-du/phieu-nha-tro.json`. Cơ sở giả: nhà 5 × 
 2. **Vẽ mặt bằng ra mét.**
    - Dựa trên bản vẽ tay có số đo. Ảnh chỉ dùng để biết vật gì ở đâu.
    - Với mỗi tầng: cửa, cầu thang, kệ, quầy, xe máy, bếp, gas, tủ điện, bình chữa cháy, đèn, nội quy, phòng.
+   - **Không vẽ sơ sài** (người dùng yêu cầu): lập bảng đối chiếu ảnh, clip rồi vẽ đủ từ đường vào tới cuối nhà. Xem mục "Vẽ chi tiết từ đường vào" dưới đây.
 3. **Viết phiếu** theo mục dưới đây. Tình huống cháy và tai nạn đặt ở chỗ hợp lý:
    - cháy ở khu nhiều hàng hóa hoặc chỗ có điện;
    - người chữa cháy đứng gần bình chữa cháy;
@@ -41,6 +42,37 @@ Mẫu nhà trọ: `cong-cu/vi-du/phieu-nha-tro.json`. Cơ sở giả: nhà 5 × 
    - Phiếu giữ `cs.id`: lần chạy đầu công cụ tự ghi vào.
    - Nhờ đó tệp mới **thay** cơ sở cũ khi nhập, không sinh bản trùng.
    - Nhắc người dùng: những gì họ tự sửa trong phần mềm sau lần nhập trước sẽ bị thay.
+
+### Vẽ chi tiết từ đường vào
+
+Người dùng yêu cầu: **xem kỹ ảnh, clip để vẽ thật chi tiết, không vẽ sơ sài cho có.** Lỗi đã gặp: nhà có sân mà vẽ cửa phòng sát hẻm, mất sân và cổng; coi cổng ngoài và cửa trong là một.
+
+**1. Lập bảng đối chiếu trước khi vẽ** (để trong thư mục tạm). Xem **từng** ảnh và hết clip, mỗi vật một dòng: vật gì, số lượng, ở đâu, căn cứ (ảnh số mấy, giây thứ mấy), chắc chắn hay chưa rõ. Phóng to chỗ tối, chỗ khuất, mép khung hình (bình chữa cháy hay nằm ở đó). Ảnh chụp từ ngoài cũng phải soi tầng trên: ban công, cửa sổ, lồng sắt.
+
+**2. Vẽ theo thứ tự đi từ ngoài vào**, có thật thì vẽ, không có thì bỏ qua:
+
+1. Đường, hẻm.
+2. Hàng rào và **cổng ngoài**. Nhiều cổng thì vẽ từng cái, ghi loại (cửa sắt xếp, cổng 2 cánh…).
+3. **Sân**: mái che, chỗ để xe, giàn phơi, cây, đồ đạc; lối đi và sân bên hông.
+4. Thềm, rồi **cửa trong** (cửa nhà, cửa từng phòng, cửa bên hông). Không gộp với cổng.
+5. Trong nhà: vách, phòng, cầu thang, hàng hóa, thiết bị.
+6. Tầng trên: ban công, cửa ra ban công, sảnh đầu cầu thang; ghi rõ phía dưới là sân hay lối đi.
+
+**3. Nhà có sân thì khung sơ đồ là cả khu đất**, không phải riêng phần nhà: mép trái khung là hàng rào, cổng; tường trước của nhà vẽ bằng `vach` lùi vào trong. Phần mềm chia khung theo `cs.dai`, `cs.rong`, nên quy đổi:
+
+- `sau` = số mét tính từ cổng × `cs.dai` ÷ chiều sâu khu đất;
+- `trai` = số mét tính từ ranh trái × `cs.rong` ÷ chiều ngang khu đất;
+- `w`, `h` nhân cùng tỷ lệ với `sau`, `trai`.
+
+`cs.dai`, `cs.rong` giữ đúng kích thước nhà trong phiếu. Chưa có số đo sân thì báo người dùng là ước lượng và hỏi lại.
+
+**4. Lối thoát nạn** vẽ liền mạch: phòng → cửa trong → sân → cổng → đường. Hỏi cổng nào dùng hằng ngày, ban đêm có khóa không, ai giữ chìa khóa.
+
+**5. Người chữa cháy đứng phía cửa ra**, không để đám cháy nằm giữa họ và lối ra.
+
+**6. Chỗ chưa có hình** thì để trống hoặc ghi "chưa rõ", nhờ quay thêm; không tự bịa đồ đạc cho đầy.
+
+**7. Trước khi gửi**, so từng dòng trong bảng đối chiếu với sơ đồ. Vật đã thấy mà không vẽ phải có lý do.
 
 ### Soát hồ sơ trước khi gửi
 
